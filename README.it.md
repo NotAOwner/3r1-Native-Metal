@@ -1,5 +1,10 @@
 # 3r1 Native Metal — Italiano
 
+## Aggiornamento V39 — 30 novembre 2026
+
+V37.5: 4/4 coppie live, 16/16 confronti byte-exact, 8/8 writeback riusciti. V38.1: 156 dispatch nativi completati; benchmark A/B/A 0,8/1,2/1,2 FPS, senza vantaggio causale dimostrato. V39: recuperata una metallib su tre shader ricercati; due artefatti ancora mancanti. Nessun riavvio, ricattura o ricompilazione in questo checkpoint. Stima orientativa della roadmap: 55–60%, non misura di giocabilità. Obiettivo 30 FPS reali, non raggiunto. Risultati locali riportati dallo sviluppatore, non riprodotti indipendentemente. Il codice V39 non è pubblicato con questo aggiornamento.
+
+
 [English](README.md) · [Roadmap](docs/ROADMAP.md) · [Architettura](docs/ARCHITECTURE.md) · [Validazione](docs/VALIDATION.md)
 
 Progetto sperimentale per sviluppare un backend grafico Metal ARM64 su Apple Silicon, in parallelo a VIctory. L'obiettivo è ridurre progressivamente il lavoro di traduzione D3D12/D3DMetal, preservando compatibilità, stabilità e qualità visiva.
