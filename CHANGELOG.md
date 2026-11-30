@@ -1,0 +1,36 @@
+# Changelog
+
+All entries describe experimental local development. A compiled component is not necessarily validated in gameplay, and a checkpoint is not a packaged release.
+
+## 2026-11-30 — V37 development update
+
+### V37 / V37.1
+- Compiled the ARM64 service and x86-64 Unix bridge with producer and consumer pipeline support.
+- Added RG32Float support and transport/decoding for the producer's 112-byte constant payload.
+- Proposed V37.1 Rust integration with separate producer and consumer job IDs, producer original-output comparisons and existing consumer replacement. Pending compilation/live evidence.
+
+### V36.9
+- Persistent XPC connection, service preloading, three reusable Metal buffers.
+- Four successful replacement jobs; first enqueue 10.784 ms in the reported run (not a controlled A/B).
+- No sustained FPS gain verified.
+
+### V36.8 / V36.8.1
+- Coalesced writeback fence with subsequent same-queue submission; first V36.8 run stayed synchronous.
+- V36.8.1 merged four synthetic gates and reported four shared-fence completions.
+- Preserved retained resources until completion.
+
+### V36.7
+- Omitted four original consumer dispatches and completed four native replacements.
+- Admission fallback before suppression; fail-closed after suppression.
+
+### V36.6 / V36.6.1
+- Added execute-only mode and bounded completion acknowledgement.
+- Four ordered writebacks validated while the original dispatch remained active.
+
+### V36.5.1–V36.5.3
+- Compiled native service, integrated Rust live shadow and repaired missing reference-path configuration through embedded fallback.
+- Four live GPU shadow jobs, eight exact output textures (3 MiB compared).
+
+### V31–V36.4
+- Native engine, replay and resource interoperability; isolated queue synchronization; V35 replay comparison; live routing and four live resource sets.
+- Historical source and original validation caveats preserved.

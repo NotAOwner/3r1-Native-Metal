@@ -1,54 +1,41 @@
-# Architecture
+# Architecture — V37 checkpoint
 
-## Existing graphics path
+## Scope
 
-Xbox x86-64
--> VIctory HLE
--> Wine/Rosetta
--> D3D12
--> D3DMetal
--> Metal
--> Apple GPU
+The reference runtime reaches free roam. The native graphics effort is a selective compute backend, not a complete ARM64 game port. Wine/Rosetta and D3DMetal remain in the path for unhandled work.
 
-## Experimental native path
+## Execution path
 
-VIctory dispatch router
--> PE/Unix bridge
--> XPC transport
--> ARM64 Metal engine
--> Metal command queue
--> Apple GPU
+VIctory draw/dispatch routing → PE/Unix bridge → persistent XPC → ARM64 Metal service → native queue → IOSurface-backed staging outputs → ordered D3D12 GPU writeback.
 
-## Shared resources
+V36.5.3 used shadow execution: original dispatch remained authoritative, GPU outputs were read back for an independent live comparison. V36.6 introduced execute-only mode. V36.6.1 wrote native outputs back while retaining the original. V36.7 omitted only eligible original consumer dispatches. V36.8.1 merged the synthetic recording gate and coalesced writeback completion with the next same-queue fence. V36.9 reused a connection and three argument/descriptor buffers.
 
-IOSurface-backed RG16Float and RGBA16Float textures
-were validated in isolated D3D12 interoperability tests.
+## Resource contract
 
-## Validated consumer shader
+| Pipeline | Identifier | Groups | Threads per group | Inputs | Outputs | Extra constants |
+| --- | --- | --- | --- | --- | --- | --- |
+| Producer | ddff4833d895caf0 | 1×256×1 | 256×1×1 | RG32Float | RGBA16Float, RG16Float | 112 bytes |
+| Consumer | 811d22a5c9d794db | 256×1×1 | 1×256×1 | RG16Float, RGBA16Float | RG16Float, RGBA16Float | None in current contract |
 
-Identifier: 811d22a5c9d794db
+All listed textures are 256×256, one mip, array slice and sample in the accepted contract. Producer and consumer resources must be matched by actual identity and dependency, not by matching sizes or shader identifiers alone.
 
-- Input 0: RG16_FLOAT, 256x256
-- Input 1: RGBA16_FLOAT, 256x256
-- Output 2: RG16_FLOAT, 256x256
-- Output 3: RGBA16_FLOAT, 256x256
-- Dispatch groups: 256x1x1
-- Threads per group: 1x256x1
+Producer constants originate from a deferred descriptor fill; the proposed V37.1 path reads them after submission, while the scratch allocation remains owned. Do not read uninitialized record-time memory or reuse historical constants as live input.
 
-Shader binaries are not included.
+## Synchronization and safety
 
-## Correctness requirements
+- Check descriptor type, format, dimensions, ownership and state before admission.
+- Preserve original dispatch when admission fails.
+- Record pre-dispatch staging copies; ensure GPU inputs are complete before native execution.
+- Require native GPU completion acknowledgement before writeback.
+- Retain command allocator, shared resources and job objects through their covering fence.
+- Do not remove real title waits; synthetic boundaries must be distinguishable and satisfied.
+- Failure after dispatch omission is fail-closed in the current experimental candidate, not a transparent fallback. A five-second caller timeout does not cancel already-running GPU work.
+- Serialize reuse of Metal buffers until their prior GPU commands complete.
 
-- Explicit resource ownership and lifetime.
-- Valid GPU completion ordering.
-- Exact descriptor bindings.
-- No unverified game dispatch suppression.
-- Preserve the original rendering fallback.
-- Validate correctness before performance claims.
+## Remaining overhead and risks
 
-## Current limitations
+The path still involves CPU-assisted synchronization, XPC, per-job shared staging allocations and GPU copies. It is not zero-copy end-to-end. The bounded experiment does not demonstrate indefinite resource reuse, all shader variants, correctness across scenes, or stable throughput. The older pair-06 original-capture discrepancy remains open. Unsupported 64-bit atomic operations and graphics shader compatibility remain research tasks.
 
-CPU-assisted completion synchronization remains.
-V35 comparisons use the V32 native replay reference.
-The original capture discrepancy for pair 06 is open.
-Live native dispatch replacement is not yet validated.
+## Next design
+
+Validate live producer outputs against the original. Then substitute it only for exact contracts. Fuse producer/consumer on one native queue only if intervening reads, writes, barriers, aliases, constants and resource lifetimes permit. Expand to measured hot pipelines and compare end-to-end frame time before scaling offload.

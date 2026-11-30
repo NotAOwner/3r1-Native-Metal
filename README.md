@@ -1,99 +1,79 @@
 # 3r1 Native Metal
 
-Experimental ARM64-native Metal graphics backend for
-Apple Silicon, developed alongside VIctory.
+**Experimental ARM64-native Metal graphics backend for Apple Silicon, developed alongside VIctory.**
 
-## Project objective
+[Italiano](README.it.md) · [Roadmap](docs/ROADMAP.md) · [Architecture](docs/ARCHITECTURE.md) · [Validation](docs/VALIDATION.md) · [Changelog](CHANGELOG.md)
 
-Progressively replace the D3D12/D3DMetal graphics
-translation path with native Metal resource management,
-shader execution and GPU submission.
+![Status](https://img.shields.io/badge/status-experimental-orange)
+![Platform](https://img.shields.io/badge/platform-Apple%20Silicon-black)
+![Backend](https://img.shields.io/badge/backend-Metal%20ARM64-blue)
+![Checkpoint](https://img.shields.io/badge/checkpoint-V37-555)
 
-Reference hardware: Apple M1 Max, 32 GB unified memory.
+## Development update — November 30, 2026
 
-## Current status - November 30, 2026
+**V36.9: live consumer replacement validated in a bounded experiment. V37: two-pipeline native engine compiled. V37.1: live producer integration pending validation.**
 
-**V36.5 - Live Native GPU Shadow: implementation pending validation.**
+The reference runtime has reached free roam. The project is now focused on graphics compatibility and performance, rather than title boot. Selected game compute dispatches have been omitted from D3DMetal, executed by an ARM64 Metal service and written back into the live host resources in queue order.
 
-Verified milestones:
+| Milestone | Evidence |
+| --- | --- |
+| V35 native replay | 6/6 jobs; 24/24 textures exact against V32 replay |
+| V36.3 live routing | 12/12 accepted routes |
+| V36.5.3 live shadow | 4/4 jobs; 8/8 output textures byte-exact against live D3DMetal |
+| V36.6.1 ordered writeback | 4/4 completed; original dispatch retained |
+| V36.7 native replacement | 4/4 original dispatches omitted and native writebacks completed |
+| V36.8.1 fence coalescing | 4/4 shared-fence completions |
+| V36.9 persistent engine | 4/4 replacements, one XPC connection, three reusable Metal buffers |
+| V37 multi-pipeline | ARM64 service and x86-64 Unix bridge compiled |
+| V37.1 live producer | Integration proposed; build and live result pending |
 
-- Persistent ARM64 Metal execution engine.
-- 374 compute pipeline creations.
-- Native execution of selected real game shaders.
-- Cross-architecture Metal resource interoperability.
-- Bidirectional D3D12/IOSurface interoperability.
-- Nonblocking D3D12 queue wait in an isolated probe.
-- V35: 6/6 native shader jobs, 24/24 exact textures.
-- V36.3: 12/12 accepted live runtime routing jobs.
-- V36.4: four distinct live resource sets identified.
-
-The experimental runtime has reached 3D rendering.
-Free roam was already achieved with the reference runtime.
-
-Native replacement of live game dispatches has not yet
-been validated. No FPS improvement is claimed.
+These are developer-reported local results, not independently reproduced CI results. The four-job cap is deliberate; continuous native rendering is not yet implemented.
 
 ## Architecture
 
-Current:
-VIctory -> Wine/Rosetta -> D3D12 -> D3DMetal -> Metal
+```mermaid
+flowchart LR
+    A[VIctory / Wine / Rosetta] --> B{Eligible compute dispatch?}
+    B -->|No| C[D3D12 / D3DMetal]
+    B -->|Yes| D[Ordered command-list boundary]
+    D --> E[PE / Unix bridge]
+    E --> F[Persistent XPC]
+    F --> G[ARM64 Metal service]
+    G --> H[IOSurface outputs]
+    H --> I[Ordered GPU writeback]
+    I --> J[Subsequent game commands]
+    C --> J
+```
 
-Target graphics architecture:
-VIctory -> Native graphics interface -> ARM64 Metal
+The current path uses shared staging textures and GPU copies. It is not a fully zero-copy or fully native game port. Wine, Rosetta and D3DMetal still handle the rest of the runtime.
 
-Removing Wine and Rosetta from the entire runtime is
-outside the scope of the current graphics milestone.
+## Performance
 
-## Performance targets
+Reference device: **Apple M1 Max, 32 GB unified memory**. Graphics V5 is preserved as the reference configuration.
 
-10, 20, 30 and ultimately 60 real FPS, subject to
-hardware capabilities and implementation feasibility.
+V36.9 recorded a median of approximately **3.05 FPS** in 12 selected high-draw samples, with pipelines/textures still preparing. These are diagnostic samples, not a stable benchmark. Native consumer GPU execution averaged about 0.109 ms; this is not a frame time. No overall FPS improvement is claimed.
 
-These are engineering targets, not achieved benchmarks.
+| Target | Frame budget | Status |
+| --- | ---: | --- |
+| 15 real FPS | 66.67 ms | Not achieved |
+| 30 real FPS | 33.33 ms | Not achieved |
+| 60 real FPS | 16.67 ms | Long-term research target |
 
-## Repository structure
+The next objective is correctness of the producer, then dependency-safe fusion, broader pipeline coverage and controlled benchmarks. Scaling synchronous per-dispatch offload without measuring cost may reduce FPS.
 
-- native/: experimental native source checkpoints.
-- docs/: architecture, roadmap and project continuity.
-- reports/: source manifest and technical validation.
-- upstream-notices/: available upstream license notices.
+## Repository and reproduction
 
-This is a development snapshot, not a standalone
-playable release or complete build distribution.
+- [Architecture](docs/ARCHITECTURE.md): execution, resources and synchronization.
+- [Development checkpoint](docs/CHECKPOINT.md): exact verified vs pending state.
+- [Roadmap](docs/ROADMAP.md): engineering gates and goals.
+- [Validation report](docs/VALIDATION.md): measurements and limitations.
+- [Reproduction guide](docs/REPRODUCE.md): evidence collection and local requirements.
+- [Contributing](CONTRIBUTING.md): report quality and publication rules.
+- [Machine-readable status](reports/validation-summary.json).
+- [Historical source snapshots](native/): earlier experimental native components.
 
-No game files, extracted shader binaries, proprietary
-runtime binaries or copyrighted game assets are supplied.
+**Source availability:** this update records the newer local milestones. The historical source snapshots and source manifest are retained; the exact V36.5.3–V37 local source revisions and patches have not yet been synchronized to this repository. This is not a standalone build distribution or a playable release.
 
-Third-party code remains subject to its respective
-license. Distribution and license compatibility must
-be reviewed before packaging a release.
+No game files, extracted shader binaries, proprietary runtime binaries, keys, or game assets should be distributed here. Use legally obtained inputs and review third-party licensing before publication. See [upstream notices](upstream-notices/).
 
----
-
-## Italiano
-
-3r1 Native Metal e un progetto sperimentale dedicato
-allo sviluppo di un backend grafico Metal nativo ARM64
-per Apple Silicon.
-
-L'obiettivo e sostituire progressivamente il percorso
-grafico D3D12/D3DMetal mantenendo compatibilita,
-stabilita e qualita visiva.
-
-Abbiamo validato il motore ARM64 persistente,
-l'interoperabilita delle risorse IOSurface, l'esecuzione
-di shader reali e il collegamento live con VIctory.
-
-La V35 ha raggiunto 6/6 job e 24/24 texture esatte.
-La V36.3 ha verificato 12/12 richieste live.
-
-La V36.5 deve ancora validare l'esecuzione nativa
-sui dati correnti del gameplay.
-
-Il nostro obiettivo principale e raggiungere 30 FPS
-reali, puntando successivamente a 60 FPS se possibile.
-
-Nessun file del gioco viene distribuito.
-
-Independent experimental project.
-Not affiliated with Rockstar Games or Apple.
+Independent experimental research; not affiliated with Rockstar Games, Apple, or the VIctory maintainers.
