@@ -1,5 +1,15 @@
 # 3r1 Native Metal
 
+## V39 local development update — November 30, 2026
+
+- V37.5: 4/4 live pairs, 16/16 byte-exact comparisons, 8/8 successful writebacks.
+- V38.1: 156 native dispatches completed. A/B/A diagnostic samples: 0.8/1.2/1.2 FPS; no causal performance improvement established.
+- V39: one of three targeted shader libraries located with reflection/log artifacts; two remain missing. No game restart, shader recapture or rebuild in this checkpoint.
+- Rough roadmap estimate: 55–60% (subjective engineering estimate, not gameplay readiness or measured code completion). 30 real gameplay FPS remains unachieved.
+
+These are developer-reported local checkpoints, not independently reproduced results. This documentation update does not publish V39 source or binaries. Earlier results below are retained as historical evidence.
+
+
 **Experimental ARM64-native Metal graphics backend for Apple Silicon, developed alongside VIctory.**
 
 [Italiano](README.it.md) · [Roadmap](docs/ROADMAP.md) · [Architecture](docs/ARCHITECTURE.md) · [Validation](docs/VALIDATION.md) · [Changelog](CHANGELOG.md)
@@ -7,7 +17,7 @@
 ![Status](https://img.shields.io/badge/status-experimental-orange)
 ![Platform](https://img.shields.io/badge/platform-Apple%20Silicon-black)
 ![Backend](https://img.shields.io/badge/backend-Metal%20ARM64-blue)
-![Checkpoint](https://img.shields.io/badge/checkpoint-V37-555)
+![Checkpoint](https://img.shields.io/badge/checkpoint-V39-555)
 
 ## Development update — November 30, 2026
 
