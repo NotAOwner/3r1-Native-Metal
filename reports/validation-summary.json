@@ -1,0 +1,19 @@
+{
+  "date": "2026-11-30",
+  "hardware": "Apple M1 Max",
+  "compute_pipelines_created": 374,
+  "observed_compute_dispatches": 5412,
+  "v35_native_jobs": 6,
+  "v35_native_jobs_expected": 6,
+  "v35_exact_textures": 24,
+  "v35_expected_textures": 24,
+  "v35_reference": "V32 native replay",
+  "v363_live_routes": 12,
+  "v363_accepted_jobs": 12,
+  "v364_unique_resource_sets": 4,
+  "v365_validated": false,
+  "gpu_only_d3dmetal_sync_verified": false,
+  "original_capture_pair06_resolved": false,
+  "live_native_dispatch_replacement": false,
+  "fps_gain_verified": false
+}

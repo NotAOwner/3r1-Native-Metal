@@ -1,0 +1,307 @@
+[
+  {
+    "path": "native/native-game-replay-v16-20261130-092252/native-replay.m",
+    "bytes": 8746,
+    "sha256": "4b53ee6b3d556dc5f563bf113e8bfb2ed4dfb7039aaa7ee96f1566589e1b934d"
+  },
+  {
+    "path": "native/native-multipass-v20-20261130-095621/native-multipass.m",
+    "bytes": 9867,
+    "sha256": "a3ea01e8baa539e38e099078154d395c40e5416a9a4257f5ef778315e79efbec"
+  },
+  {
+    "path": "native/native-multipass-v21-20261130-095818/native-v21.m",
+    "bytes": 11125,
+    "sha256": "4ff535f450e2777ef946423063524a21cc3e5eea00dbcdaef20f57b1c46fa776"
+  },
+  {
+    "path": "native/native-binding-v22-20261130-100037/native-compact.m",
+    "bytes": 11227,
+    "sha256": "524812cacbf3f1bba1845189011d57d4c7320b28e1099ab325d4d1196fd8b318"
+  },
+  {
+    "path": "native/native-execution-v31-20261130-120218/src/validate.m",
+    "bytes": 4841,
+    "sha256": "fa1fe1e21fa459d15c0878ba8848588b58bd793968da89437c7e047cafd8ac84"
+  },
+  {
+    "path": "native/native-execution-v31-20261130-120218/src/NativeEngine.m",
+    "bytes": 2619,
+    "sha256": "5b44c16c269f0f90a84b4642b7cb40cbc1ade0ecbc2e97ffc2fdebb5079d3fc6"
+  },
+  {
+    "path": "native/native-execution-v31-20261130-120218/src/NativeEngine.h",
+    "bytes": 948,
+    "sha256": "1e550b487d6f486246bbccd6404357c305a77cc77851c938b32f99661e6ce961"
+  },
+  {
+    "path": "native/native-shader-integration-v32-20261130-120520/src/Replay.m",
+    "bytes": 15798,
+    "sha256": "11bc59039f2042616c96411aab344c33ff87362b3c5807e6d1828ee3ec3f8203"
+  },
+  {
+    "path": "native/native-resource-interop-v33-20261130-120923/src/Producer.m",
+    "bytes": 5035,
+    "sha256": "43cc17b78faba6d287d28011e29e6fc4f4ac5e13dc9438880557a2fa1e7e47be"
+  },
+  {
+    "path": "native/native-resource-interop-v33-20261130-120923/src/Protocol.h",
+    "bytes": 1470,
+    "sha256": "0f14206be403095b17fc08bf28ab810f3db9eaee295c828ad8ee83bf169876d1"
+  },
+  {
+    "path": "native/native-resource-interop-v33-20261130-120923/src/NativeEngine.m",
+    "bytes": 2797,
+    "sha256": "ccbeb48bcb9c14f8a6b3fc21ad08cf1be6370b267792ae3de647d92587f1f6b5"
+  },
+  {
+    "path": "native/native-resource-interop-v33-20261130-120923/src/BindingARM.h",
+    "bytes": 9173,
+    "sha256": "2eb0710463bf29a1ed4a674e4b986af741eb6b5df2805185b77660c810e3452a"
+  },
+  {
+    "path": "native/native-resource-interop-v33-20261130-120923/src/Service.m",
+    "bytes": 6347,
+    "sha256": "2fb30e7e2635f9639694c0e4ac7a2164ae82b934c7be1cd94b88192a49a10704"
+  },
+  {
+    "path": "native/native-resource-interop-v33-20261130-120923/src/BindingX86.h",
+    "bytes": 6238,
+    "sha256": "e88bae93de3da6979ba381c7db900abd988d0ce244b2f97695f3a70cdf42355b"
+  },
+  {
+    "path": "native/native-resource-interop-v33-20261130-120923/src/NativeEngine.h",
+    "bytes": 998,
+    "sha256": "af103e43bdcb56a8512a3221de99ce60eaf41114fb76b7a7da8f86589873ac68"
+  },
+  {
+    "path": "native/d3d12-resource-foundation-v34-20261130-121246/src/probe.cpp",
+    "bytes": 10292,
+    "sha256": "140153564b0e728b3ec4853d16912dc4accc98de0dfcaa883e90fec89ba3865e"
+  },
+  {
+    "path": "native/native-allocation-adapter-v34-20261130-121626/src/Protocol.h",
+    "bytes": 567,
+    "sha256": "5b8c44795e4137fd1229d0f8c8149d4642d3259a6f12a7909e3267b7cb8a7e42"
+  },
+  {
+    "path": "native/native-allocation-adapter-v34-20261130-121626/src/probe-adapter.cpp",
+    "bytes": 11341,
+    "sha256": "606ca388bfa03b1c1702b9d9c07d44b03ce3a2115aa16a57001b68c5004ea449"
+  },
+  {
+    "path": "native/native-allocation-adapter-v34-20261130-121626/src/Service.m",
+    "bytes": 3660,
+    "sha256": "aba5f943e12b55dbd91129a37935c3b540c34bba0ddf149fc3feae47e9d66792"
+  },
+  {
+    "path": "native/native-allocation-adapter-v34-20261130-121626/src/Adapter.m",
+    "bytes": 6188,
+    "sha256": "6fb77a2efe85a9beb5627d6ccd86802a1b5c169c0b5c280b5791bab7183de837"
+  },
+  {
+    "path": "native/native-wine-interface-v344-20261130-122429/src/BridgeABI.h",
+    "bytes": 240,
+    "sha256": "44c86941f7c4b9b39a0f52b095d7ca740b307871360edaedc75f3838923ae683"
+  },
+  {
+    "path": "native/native-wine-interface-v344-20261130-122429/src/probe.cpp",
+    "bytes": 11964,
+    "sha256": "e1ee6d6185b1eaf71fc0d46b98eadda675e55f537372179282c055c14dc42b1d"
+  },
+  {
+    "path": "native/native-wine-interface-v344-20261130-122429/src/Bridge.cpp",
+    "bytes": 1614,
+    "sha256": "87590dfd69afcb43c1c7c5446e318c97af500ca5aeda486717ea1ef19c9b07d6"
+  },
+  {
+    "path": "native/native-wine-interface-v344-20261130-122429/src/UnixBridge.c",
+    "bytes": 1157,
+    "sha256": "11fa4a9f81c447729d5fb0dfbe11bdfae93649c4f78d29e81f6f937688580bb1"
+  },
+  {
+    "path": "native/native-allocation-discovery-v347-20261130-123912/src/BridgeABI.h",
+    "bytes": 240,
+    "sha256": "44c86941f7c4b9b39a0f52b095d7ca740b307871360edaedc75f3838923ae683"
+  },
+  {
+    "path": "native/native-allocation-discovery-v347-20261130-123912/src/probe.cpp",
+    "bytes": 11177,
+    "sha256": "948b07e3b579985f9ad50a648bcebed62f5c424e80e74e295917577ba14f0c86"
+  },
+  {
+    "path": "native/native-allocation-discovery-v347-20261130-123912/src/Observer.m",
+    "bytes": 8278,
+    "sha256": "ad294b8094602717a8108111a5b6b66bfd947254aa83b068d98e6059d17886c3"
+  },
+  {
+    "path": "native/native-allocation-discovery-v347-20261130-123912/src/UnixBridge.c",
+    "bytes": 1303,
+    "sha256": "3d0f034efbe8c87036082e461626aacee589029789bb97b4b385ef6ab514ef31"
+  },
+  {
+    "path": "native/native-resource-ownership-v348-20261130-124234/src/probe.cpp",
+    "bytes": 13325,
+    "sha256": "b7d0fba6feae13d4f21a7d146ba077a2a99cf250f9ae83e520f6907fc0787cf8"
+  },
+  {
+    "path": "native/native-resource-ownership-v348-20261130-124234/src/Service.m",
+    "bytes": 6917,
+    "sha256": "1c4afce93edfa8d536cf507882d736964f84026355de7b463e85331af687f78b"
+  },
+  {
+    "path": "native/native-resource-ownership-v348-20261130-124234/src/Adapter.m",
+    "bytes": 7917,
+    "sha256": "3f91e38f796f367f8d90fe1c9c1461011adf6bce01d9dbb9580b0a294ef9e12a"
+  },
+  {
+    "path": "native/native-resource-ownership-v348-20261130-124524/src/probe.cpp",
+    "bytes": 13325,
+    "sha256": "b7d0fba6feae13d4f21a7d146ba077a2a99cf250f9ae83e520f6907fc0787cf8"
+  },
+  {
+    "path": "native/native-resource-ownership-v348-20261130-124524/src/Service.m",
+    "bytes": 6917,
+    "sha256": "1c4afce93edfa8d536cf507882d736964f84026355de7b463e85331af687f78b"
+  },
+  {
+    "path": "native/native-resource-ownership-v348-20261130-124524/src/Adapter.m",
+    "bytes": 7917,
+    "sha256": "3f91e38f796f367f8d90fe1c9c1461011adf6bce01d9dbb9580b0a294ef9e12a"
+  },
+  {
+    "path": "native/native-gpu-sync-v349-20261130-124729/src/Protocol.h",
+    "bytes": 782,
+    "sha256": "3b2fea4f88170dce05d8c0862aa8f5ba98d28894b46592f90f323f1a344b901a"
+  },
+  {
+    "path": "native/native-gpu-sync-v349-20261130-124729/src/GpuHooks.inc",
+    "bytes": 9058,
+    "sha256": "40bb61e8dbe953bee251216c9d3297dacdd6b150fa8ab36c73d735d1ca2b3379"
+  },
+  {
+    "path": "native/native-gpu-sync-v349-20261130-124729/src/probe.cpp",
+    "bytes": 11732,
+    "sha256": "68aa0e35af0f82fc18a0dbc11d4bc9e8c57c4fcd1bbf3e074c47e3ef103c9ea5"
+  },
+  {
+    "path": "native/native-gpu-sync-v349-20261130-124729/src/Service.m",
+    "bytes": 6121,
+    "sha256": "315302ad52ff197d394a658578b3d3ef53bb4c40131461ff479a3b77d4df6f36"
+  },
+  {
+    "path": "native/native-gpu-sync-v349-20261130-124729/src/Adapter.m",
+    "bytes": 4963,
+    "sha256": "abc25197f67e5dc26a51f52b397d90c85e6243290a496bd2982db875a3e0caa1"
+  },
+  {
+    "path": "native/native-gpu-sync-v3491-20261130-124936/src/Protocol.h",
+    "bytes": 818,
+    "sha256": "1381e750605afd30b2247a935176ae53c7731efe29ee3a9226e53d634130ee60"
+  },
+  {
+    "path": "native/native-gpu-sync-v3491-20261130-124936/src/GpuHooks.inc",
+    "bytes": 9058,
+    "sha256": "40bb61e8dbe953bee251216c9d3297dacdd6b150fa8ab36c73d735d1ca2b3379"
+  },
+  {
+    "path": "native/native-gpu-sync-v3491-20261130-124936/src/probe.cpp",
+    "bytes": 11732,
+    "sha256": "68aa0e35af0f82fc18a0dbc11d4bc9e8c57c4fcd1bbf3e074c47e3ef103c9ea5"
+  },
+  {
+    "path": "native/native-gpu-sync-v3491-20261130-124936/src/header-check.m",
+    "bytes": 148,
+    "sha256": "49edc61798277b2113ea1f5c09e4f9e86eb359222a27ba104ed3e8787369073a"
+  },
+  {
+    "path": "native/native-gpu-sync-v3491-20261130-124936/src/Service.m",
+    "bytes": 6121,
+    "sha256": "315302ad52ff197d394a658578b3d3ef53bb4c40131461ff479a3b77d4df6f36"
+  },
+  {
+    "path": "native/native-gpu-sync-v3491-20261130-124936/src/Adapter.m",
+    "bytes": 4963,
+    "sha256": "abc25197f67e5dc26a51f52b397d90c85e6243290a496bd2982db875a3e0caa1"
+  },
+  {
+    "path": "native/native-fence-bridge-v3493-20261130-125736/src/probe.cpp",
+    "bytes": 16048,
+    "sha256": "52ce43c687ac3105bb8445cfd0b9e5db709c63d2ed571a2c4e8ec7166c0389f1"
+  },
+  {
+    "path": "native/native-fence-bridge-v3493-20261130-125736/src/FenceJob.inc",
+    "bytes": 3316,
+    "sha256": "15d23d5b35f149e2e76557cab9f11180e8e53d56a25b532b26a24ca08f39834c"
+  },
+  {
+    "path": "native/native-real-shader-offload-v35-20261130-130315/src/probe.cpp",
+    "bytes": 8114,
+    "sha256": "82b8b7339301b5746b2fb72bfde6131bd475ba5ef0c70a1d204ea90a58aa7d25"
+  },
+  {
+    "path": "native/native-real-shader-offload-v35-20261130-130315/src/Replay.inc",
+    "bytes": 6583,
+    "sha256": "079789534c2045722051b21a48248c1bb75b2d3a3d4c041e32eadc25c6c19ec7"
+  },
+  {
+    "path": "native/native-real-shader-offload-v35-20261130-130315/src/Service.m",
+    "bytes": 6167,
+    "sha256": "12f62c8b4c78d133c88b5632192f2e6c6349df1cc5033afeb84e03e59d21df9b"
+  },
+  {
+    "path": "native/native-real-shader-offload-v35-20261130-130315/src/Adapter.m",
+    "bytes": 5023,
+    "sha256": "96f4d735d7cde287259762dd6e64445028a4cadf2c3048b8aaef99b4b4745be8"
+  },
+  {
+    "path": "native/native-real-shader-offload-v35-20261130-130315/src/BatchTransport.inc",
+    "bytes": 4116,
+    "sha256": "2e88e6b481141d3af23e2c0144c07afb4cf7f393fdf570b2d859fa437d56ae5e"
+  },
+  {
+    "path": "native/native-live-routing-v36-20261130-130918/src/Service.m",
+    "bytes": 3558,
+    "sha256": "25fe4f9a462e195479ca5f44ca6a47086739a9f29f484f01c6a5f0bde5c8819a"
+  },
+  {
+    "path": "native/native-live-routing-v36-20261130-130918/src/BridgeCheck-v363.cpp",
+    "bytes": 1595,
+    "sha256": "de925311128eeb1a2ab29c47c7b764812f40aa1d502f62fd74f0f2eb49be3529"
+  },
+  {
+    "path": "native/native-live-routing-v36-20261130-130918/src/UnixBridge.c",
+    "bytes": 2175,
+    "sha256": "f75b2b8114a276c457451cf79ecee8bfe5356b9c49620393113370215eeea737"
+  },
+  {
+    "path": "native/native-live-routing-v36-20261130-130918/src/LiveRouter.rs.inc",
+    "bytes": 4235,
+    "sha256": "2ef43ec16a234c24abf08c2110e3d3a45e39ad9fee755beb4f788684290293a2"
+  },
+  {
+    "path": "native/native-live-gpu-shadow-v365-20261130-133919/src/BindingARM.h",
+    "bytes": 9203,
+    "sha256": "fe502871774e3d824c3b9ce8337898eaebfb75b464fcfac459ad95816400755a"
+  },
+  {
+    "path": "native/native-live-gpu-shadow-v365-20261130-133919/src/Service.m",
+    "bytes": 8200,
+    "sha256": "e6a4ea2fef35f64c2be4871c07dd560cc0655cbe5a92d0919cb62a5e1d666c97"
+  },
+  {
+    "path": "native/native-live-gpu-shadow-v365-20261130-133919/src/Adapter.m",
+    "bytes": 4950,
+    "sha256": "897ff621bc07b1cd78fa9500971648f73278980abd4ef2a9dc38abc865d0e0d5"
+  },
+  {
+    "path": "native/native-live-gpu-shadow-v365-20261130-133919/src/ScopedSurfaces.inc",
+    "bytes": 1302,
+    "sha256": "d52db5ee0c485b85ba42ea8c47b5b7647fb466f226f1246e748119d0851e6f16"
+  },
+  {
+    "path": "native/native-live-gpu-shadow-v365-20261130-133919/src/UnixBridge.m",
+    "bytes": 5619,
+    "sha256": "681aba8f6f0e14a8e2364ca0c637fd6c2d4627383739a6cbbf293338f07ed0c7"
+  }
+]
