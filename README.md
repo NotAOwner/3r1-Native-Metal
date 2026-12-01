@@ -31,19 +31,24 @@ All measurements are developer-reported local results. They are not independentl
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    A[VIctory / Wine / Rosetta] --> B{Eligible validated dispatch?}
-    B -->|Default| C[D3D12 / D3DMetal]
-    B -->|Bounded experimental route| D[PE / Unix bridge]
-    D --> E[Persistent XPC]
-    E --> F[ARM64 Metal service]
-    F --> G[Ordered staging and writeback]
-    C --> H[Game rendering]
-    G --> H
-    A -. V41.2 contract hook .-> I[Typed buffer binding research]
-    I -. Import and synchronization pending .-> F
+```text
+VIctory / Wine / Rosetta
+  |
+  +-- Default route --> D3D12 / D3DMetal --------------------+
+  |                                                         |
+  +-- Eligible validated dispatch                           |
+  |     --> PE / Unix bridge --> Persistent XPC             |
+  |     --> ARM64 Metal service                             |
+  |     --> Ordered staging and writeback ------------------+
+  |                                                         |
+  |                                                   Game rendering
+  |
+  +-- V41.2 contract hook (compile-only)
+        --> Typed buffer binding research
+        ..> ARM64 Metal service (import / synchronization pending)
 ```
+
+The solid routes above describe the default and bounded experimental execution paths; the dotted connection (`..>`) is not yet validated live.
 
 The current experimental path still relies on Wine, Rosetta, D3DMetal, CPU-assisted synchronization and GPU copies. Unified memory does not automatically make resources shareable across APIs or processes.
 
