@@ -9,3 +9,11 @@ Never attach proprietary game data, extracted shader binaries, copyrighted asset
 Keep experimental changes isolated, preserve the reference runtime, and avoid suppressing unverified dispatches. Explain fallback behavior and GPU lifetime assumptions. For performance changes, include comparable frame-time measurements and report regressions as well as improvements.
 
 The public source snapshots are historical. Exact newer local patches need review and synchronization before a runnable public distribution can be considered.
+
+## Review checklist
+
+- Use a focused branch and describe the component, failure mode, ownership and fallback behavior.
+- For performance claims, include matched gameplay runs and full frame-time context; no percentage or kernel-only speedup as proof of FPS.
+- For resource changes, document format, offsets, aliasing, generation, synchronization and lifetime.
+- For documentation changes, mark evidence as proposed, compiled, bounded live validation or controlled gameplay benchmark.
+- Keep exact source provenance and never upload the complete local Project Master. See [structure](docs/PROJECT_STRUCTURE.md).

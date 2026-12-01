@@ -2,6 +2,20 @@
 
 All entries describe experimental local development. A compiled component is not necessarily validated in gameplay, and a checkpoint is not a packaged release.
 
+## 2026-12-01 — V41.2 local checkpoint and public project organization
+
+- V41 ARM64 typed-buffer view library compiled; bounded cache for shared-buffer views.
+- V41.1 existing shadow buffer and descriptor mapping paths identified.
+- V41.2 isolated Rust runtime build succeeded in 86 seconds with 12 warnings. Original dispatch and reference runtime retained; live binding and FPS gain pending.
+- Created local Project Master inventory and continuity checkpoint without relocating heavy files.
+- Updated bilingual documentation, architecture, roadmap, reproduction and public status. Historical sources retained; newer local source export still pending.
+
+## 2026-11-30 — V37.5–V40 research
+
+- Bounded paired live execution and persistent scheduling experiments; 156 native dispatch completions reported in V38.1. No controlled FPS gain established.
+- V39.2 recovered three shader inputs locally. V39.7.3 ARM64 assembler positive control passed; two target conversion failures remain.
+- Persistent buffer research progressed; full Metal capture attempts were incomplete and are not being repeated.
+
 ## 2026-11-30 — V37 development update
 
 ### V37 / V37.1

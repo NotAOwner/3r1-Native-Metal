@@ -1,89 +1,81 @@
 # 3r1 Native Metal
 
-## V39 local development update — November 30, 2026
+**Experimental ARM64 Metal graphics backend for Apple Silicon and VIctory.**
 
-- V37.5: 4/4 live pairs, 16/16 byte-exact comparisons, 8/8 successful writebacks.
-- V38.1: 156 native dispatches completed. A/B/A diagnostic samples: 0.8/1.2/1.2 FPS; no causal performance improvement established.
-- V39: one of three targeted shader libraries located with reflection/log artifacts; two remain missing. No game restart, shader recapture or rebuild in this checkpoint.
-- Rough roadmap estimate: 55–60% (subjective engineering estimate, not gameplay readiness or measured code completion). 30 real gameplay FPS remains unachieved.
+[Italiano](README.it.md) · [Current status](docs/CHECKPOINT.md) · [Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md) · [Contributing](CONTRIBUTING.md)
 
-These are developer-reported local checkpoints, not independently reproduced results. This documentation update does not publish V39 source or binaries. Earlier results below are retained as historical evidence.
-
-
-**Experimental ARM64-native Metal graphics backend for Apple Silicon, developed alongside VIctory.**
-
-[Italiano](README.it.md) · [Roadmap](docs/ROADMAP.md) · [Architecture](docs/ARCHITECTURE.md) · [Validation](docs/VALIDATION.md) · [Changelog](CHANGELOG.md)
-
-![Status](https://img.shields.io/badge/status-experimental-orange)
+![Status](https://img.shields.io/badge/status-research-orange)
 ![Platform](https://img.shields.io/badge/platform-Apple%20Silicon-black)
 ![Backend](https://img.shields.io/badge/backend-Metal%20ARM64-blue)
-![Checkpoint](https://img.shields.io/badge/checkpoint-V39-555)
+![Local checkpoint](https://img.shields.io/badge/local%20checkpoint-V41.2-555)
+![Stars](https://img.shields.io/github/stars/fabriziodee/3r1-Native-Metal?style=flat)
 
-## Development update — November 30, 2026
+## Where we are — December 1, 2026
 
-**V36.9: live consumer replacement validated in a bounded experiment. V37: two-pipeline native engine compiled. V37.1: live producer integration pending validation.**
+The reference GTA VI research runtime has reached free roam. We are investigating native Metal execution, resource ownership, descriptor reuse and synchronization on an Apple M1 Max with 32 GB of unified memory.
 
-The reference runtime has reached free roam. The project is now focused on graphics compatibility and performance, rather than title boot. Selected game compute dispatches have been omitted from D3DMetal, executed by an ARM64 Metal service and written back into the live host resources in queue order.
+**V41.2 is a successfully compiled local runtime candidate, not a playable release or a complete native port.** The new buffer contract and dispatch hook are compiled; live binding, actual Metal resource import and performance gains remain unverified.
 
-| Milestone | Evidence |
-| --- | --- |
-| V35 native replay | 6/6 jobs; 24/24 textures exact against V32 replay |
-| V36.3 live routing | 12/12 accepted routes |
-| V36.5.3 live shadow | 4/4 jobs; 8/8 output textures byte-exact against live D3DMetal |
-| V36.6.1 ordered writeback | 4/4 completed; original dispatch retained |
-| V36.7 native replacement | 4/4 original dispatches omitted and native writebacks completed |
-| V36.8.1 fence coalescing | 4/4 shared-fence completions |
-| V36.9 persistent engine | 4/4 replacements, one XPC connection, three reusable Metal buffers |
-| V37 multi-pipeline | ARM64 service and x86-64 Unix bridge compiled |
-| V37.1 live producer | Integration proposed; build and live result pending |
+| Milestone | Local evidence | Status |
+| --- | --- | --- |
+| V36.5.3 | Four shadow jobs, eight byte-exact live output textures | Bounded validation |
+| V36.7–V36.9 | Four native replacements, ordered writeback, persistent XPC and reusable buffers | Bounded validation |
+| V37.5 | Four live pairs, 16 exact comparisons and eight writebacks reported | Bounded validation; not independent original-output proof |
+| V38.1 | 156 native dispatch completions reported | No controlled FPS improvement |
+| V39.2–V39.7.3 | Three DXIL inputs recovered locally; two conversion failures remain; ARM64 assembler positive control passed | Partial shader compatibility |
+| V40 | Persistent buffer experiments; full GPU capture abandoned after incomplete attempts | Research |
+| V41 | ARM64 typed-buffer view library compiled | Compile-only |
+| V41.2 | Rust runtime candidate compiled in 86 seconds, original dispatch retained | Compile-only |
 
-These are developer-reported local results, not independently reproduced CI results. The four-job cap is deliberate; continuous native rendering is not yet implemented.
+All measurements are developer-reported local results. They are not independently reproduced CI GPU results.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    A[VIctory / Wine / Rosetta] --> B{Eligible compute dispatch?}
-    B -->|No| C[D3D12 / D3DMetal]
-    B -->|Yes| D[Ordered command-list boundary]
-    D --> E[PE / Unix bridge]
-    E --> F[Persistent XPC]
-    F --> G[ARM64 Metal service]
-    G --> H[IOSurface outputs]
-    H --> I[Ordered GPU writeback]
-    I --> J[Subsequent game commands]
-    C --> J
+    A[VIctory / Wine / Rosetta] --> B{Eligible validated dispatch?}
+    B -->|Default| C[D3D12 / D3DMetal]
+    B -->|Bounded experimental route| D[PE / Unix bridge]
+    D --> E[Persistent XPC]
+    E --> F[ARM64 Metal service]
+    F --> G[Ordered staging and writeback]
+    C --> H[Game rendering]
+    G --> H
+    A -. V41.2 contract hook .-> I[Typed buffer binding research]
+    I -. Import and synchronization pending .-> F
 ```
 
-The current path uses shared staging textures and GPU copies. It is not a fully zero-copy or fully native game port. Wine, Rosetta and D3DMetal still handle the rest of the runtime.
+The current experimental path still relies on Wine, Rosetta, D3DMetal, CPU-assisted synchronization and GPU copies. Unified memory does not automatically make resources shareable across APIs or processes.
 
 ## Performance
 
-Reference device: **Apple M1 Max, 32 GB unified memory**. Graphics V5 is preserved as the reference configuration.
-
-V36.9 recorded a median of approximately **3.05 FPS** in 12 selected high-draw samples, with pipelines/textures still preparing. These are diagnostic samples, not a stable benchmark. Native consumer GPU execution averaged about 0.109 ms; this is not a frame time. No overall FPS improvement is claimed.
-
-| Target | Frame budget | Status |
+| Goal | Frame budget | Status |
 | --- | ---: | --- |
-| 15 real FPS | 66.67 ms | Not achieved |
-| 30 real FPS | 33.33 ms | Not achieved |
-| 60 real FPS | 16.67 ms | Long-term research target |
+| 15 real gameplay FPS | 66.67 ms | Not achieved |
+| 30 real gameplay FPS | 33.33 ms | Not achieved |
+| 60 real gameplay FPS | 16.67 ms | Long-term research goal |
 
-The next objective is correctness of the producer, then dependency-safe fusion, broader pipeline coverage and controlled benchmarks. Scaling synchronous per-dispatch offload without measuring cost may reduce FPS.
+The latest retained V38.4.1 diagnostic sample set has a median of 2.3 FPS (five samples). Older V36.9 samples reported 3.05 FPS under different workloads. Neither is a controlled comparison. No sustained FPS improvement is claimed, and no completion percentage is presented as measured readiness.
 
-## Repository and reproduction
+## Explore the project
 
-- [Architecture](docs/ARCHITECTURE.md): execution, resources and synchronization.
-- [Development checkpoint](docs/CHECKPOINT.md): exact verified vs pending state.
-- [Roadmap](docs/ROADMAP.md): engineering gates and goals.
-- [Validation report](docs/VALIDATION.md): measurements and limitations.
-- [Reproduction guide](docs/REPRODUCE.md): evidence collection and local requirements.
-- [Contributing](CONTRIBUTING.md): report quality and publication rules.
-- [Machine-readable status](reports/validation-summary.json).
-- [Historical source snapshots](native/): earlier experimental native components.
+| Resource | Purpose |
+| --- | --- |
+| [Checkpoint](docs/CHECKPOINT.md) | Current state and next engineering gate |
+| [Architecture](docs/ARCHITECTURE.md) | Runtime, native service and resource contracts |
+| [Roadmap](docs/ROADMAP.md) | Evidence-based development milestones |
+| [Validation](docs/VALIDATION.md) | Results, benchmark rules and failed experiments |
+| [Project structure](docs/PROJECT_STRUCTURE.md) | Public tree and local Project Master layout |
+| [Reproduction](docs/REPRODUCE.md) | Requirements and local validation workflow |
+| [Source catalog](native/README.md) | Historical source and publication boundaries |
+| [Machine-readable status](reports/current-checkpoint.json) | Latest local checkpoint |
+| [Changelog](CHANGELOG.md) | Historical progression |
+| [Contributing](CONTRIBUTING.md) | Contribution and review standards |
 
-**Source availability:** this update records the newer local milestones. The historical source snapshots and source manifest are retained; the exact V36.5.3–V37 local source revisions and patches have not yet been synchronized to this repository. This is not a standalone build distribution or a playable release.
+Related project: [3r1 Graphics macOS](https://github.com/fabriziodee/3r1-Graphics-macOS) is the reference graphics/runtime optimization effort. Native Metal investigates a separate ARM64 execution path; it is not a renamed build of Graphics V5.
 
-No game files, extracted shader binaries, proprietary runtime binaries, keys, or game assets should be distributed here. Use legally obtained inputs and review third-party licensing before publication. See [upstream notices](upstream-notices/).
+## Availability and responsible research
 
-Independent experimental research; not affiliated with Rockstar Games, Apple, or the VIctory maintainers.
+The repository contains historical native source snapshots, development documentation and local log-analysis tools. The exact newer V41/V41.2 sources and runtime patches have not yet been exported and reviewed. A clone alone is not a runnable build. No game executable, extracted shader binary, proprietary runtime, keys or assets are provided. Use legally obtained inputs; retain applicable third-party notices and review redistribution rights.
+
+Independent research, not affiliated with Rockstar Games, Apple or the VIctory maintainers. Thank you to everyone following, testing and contributing.

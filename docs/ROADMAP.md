@@ -1,51 +1,40 @@
-# Native Metal roadmap
+# Engineering roadmap
 
-## Verified foundation (bounded local experiments)
+Checkpoints describe evidence, not percentage of completion. All targets require real gameplay measurements.
 
-- [x] V31 persistent ARM64 Metal engine
-- [x] V32–V33 selected native shader execution and shared resources
-- [x] V34.6–V34.8 Wine PE/Unix bridge, allocation discovery, IOSurface interoperability
-- [x] V34.9.3 nonblocking queue wait in isolated probe
-- [x] V35 6/6 jobs and 24/24 textures against V32 replay
-- [x] V36.3 12/12 accepted live routes
-- [x] V36.4 four live resource sets
-- [x] V36.5.3 live consumer shadow: 8/8 exact output textures
-- [x] V36.6 execute-only native service
-- [x] V36.6.1 ordered live writeback
-- [x] V36.7 selective original-dispatch omission
-- [x] V36.8.1 synthetic gate merge and shared fence
-- [x] V36.9 persistent XPC, preloaded service and reusable buffers
-- [x] V37 multi-pipeline service and bridge compilation
+## Established foundation (bounded local evidence)
 
-## Current work — V37.1–V37.3
+- [x] V31–V35: ARM64 execution, resource interoperability, Wine bridge, replay comparisons.
+- [x] V36.5.3: independent live consumer shadow comparison, eight exact outputs.
+- [x] V36.7–V36.9: selected dispatch replacement, ordered writeback and persistent service.
+- [x] V37: multi-pipeline native service compiled; V37.5 bounded paired execution reported.
+- [x] V38.1: native runtime switch and bounded completions; no causal performance gain.
+- [x] V39.2–V39.7.3: shader recovery and assembler positive control; two conversions still refused.
+- [x] V41: typed-buffer view library compiled.
+- [x] V41.2: buffer-contract hook compiled in isolated candidate.
 
-- [ ] V37.1 producer live shadow comparison, 112-byte constants and RG32Float import
-- [ ] V37.2 producer substitution only after correctness gate
-- [ ] V37.3 prove producer/consumer dependency and fuse eligible passes
-- [ ] Synchronize reviewed local sources and patches to the public repository
-- [ ] Investigate unresolved pair-06 original capture discrepancy where relevant
+## V41.3 — Live contract
 
-## V38 — Scheduling and sustained execution
+- [ ] Confirm target shader, live descriptors and CBV layout on the actual candidate.
+- [ ] Resolve exact backing allocation, view range, generation and aliasing.
+- [ ] Validate ARM64 import and synchronization; preserve original dispatch until independent output comparison passes.
 
-- [ ] Identify hot pipelines using reliable GPU timestamps or trace attribution
-- [ ] Bounded reusable IOSurface pool with explicit ownership
-- [ ] Batched native dispatch, fewer cross-process round trips
-- [ ] Reduce staging copies and CPU-assisted synchronization
-- [ ] Measure cold and warm latency separately
-- [ ] Test sustained execution and controlled A/B free-roam frame times
+## V42–V45 — Proposed milestones
 
-## V39–V40 — Broader graphics coverage
+- [ ] V42: dependency-safe reuse, remove redundant copies and CPU waits where proven safe.
+- [ ] V43: group eligible native dispatches only with verified dependency and lifetime contracts.
+- [ ] V44: address descriptor churn, resource residency, shader refusals and graphics compatibility without degrading quality.
+- [ ] V45: repeated matched free-roam runs; report stability, frame-time distribution, memory pressure and visual fidelity.
+- [ ] Review, sanitize and synchronize exact local source/patch revisions; reproducible build instructions.
+- [ ] Resolve remaining conversion failures without unverified precision changes.
+- [ ] Investigate earlier pair-06 capture discrepancy if relevant to current execution.
 
-- [ ] Expand compute and graphics shader bindings, vertex/fragment compatibility
-- [ ] Address unsupported operations including i64 atomics
-- [ ] Optimize descriptor churn, texture residency and resource barriers
-- [ ] Validate visual fidelity, stability and memory pressure across scenes
-- [ ] Package only redistributable source and dependencies after license review
+Full gpucapture is not a prerequisite and is not scheduled for repetition. Use targeted instrumentation where it directly supports the next gate.
 
 ## Acceptance targets
 
-- [ ] 15 real gameplay FPS (66.67 ms/frame)
-- [ ] 30 real gameplay FPS (33.33 ms/frame)
-- [ ] 60 real gameplay FPS (16.67 ms/frame; aspirational)
+- [ ] 15 real FPS (66.67 ms/frame).
+- [ ] 30 real FPS (33.33 ms/frame).
+- [ ] 60 real FPS (16.67 ms/frame), aspirational.
 
-Use reproducible warm free-roam runs, matched scene/settings and real present/frame metrics. No date or hardware-independent guarantee is implied.
+Version numbers are proposed engineering steps, not dates or guarantees. See [validation](VALIDATION.md) for measurement rules.

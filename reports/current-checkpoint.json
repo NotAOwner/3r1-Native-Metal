@@ -1,0 +1,83 @@
+{
+  "schema_version": 2,
+  "date": "2026-12-01",
+  "project": "3r1 Native Metal ARM64 UMA",
+  "hardware": {
+    "chip": "Apple M1 Max",
+    "unified_memory_gib": 32
+  },
+  "reference": "Graphics V5",
+  "recovery_candidate": "V38.4.1",
+  "latest_local_checkpoint": "V41.2",
+  "evidence": "Developer-reported local terminal results; not independently reproduced",
+  "free_roam_reached": true,
+  "full_native_game_port": false,
+  "continuous_native_backend_verified": false,
+  "end_to_end_zero_copy_verified": false,
+  "latest_local_sources_synced": false,
+  "fps_gain_verified": false,
+  "diagnostic_baseline": {
+    "version": "V38.4.1",
+    "samples_fps": [
+      1.9,
+      2.3,
+      2.4,
+      2.4,
+      2.1
+    ],
+    "median_fps": 2.3,
+    "controlled_benchmark": false
+  },
+  "v392": {
+    "command_streams": 6,
+    "target_dispatches": 420,
+    "dxil_recovered": 3,
+    "conversion_refused": 2
+  },
+  "v3973": {
+    "arm64_assembler_positive_control": true,
+    "recovered_refused_pipelines": 0
+  },
+  "v41": {
+    "arm64_library_compiled": true,
+    "formats": [
+      "RGBA16Uint",
+      "RGBA32Uint"
+    ],
+    "cache_entry_limit": 64,
+    "cache_retention_limit_mib": 64,
+    "live_binding_verified": false
+  },
+  "v412": {
+    "runtime_architecture": "x86-64 Windows PE",
+    "build_pass": true,
+    "build_seconds": 86,
+    "compiler_warnings": 12,
+    "original_dispatch_preserved": true,
+    "live_contract_verified": false,
+    "arm64_resource_import_verified": false,
+    "game_restarted": false
+  },
+  "project_master": {
+    "local_only": true,
+    "build_directories": 79,
+    "linked_components": 19,
+    "local_repositories_found": 2,
+    "heavy_files_relocated": false
+  },
+  "next_gate": "V41.3: validate actual live bindings and ownership; retain original dispatch",
+  "targets": [
+    {
+      "fps": 15,
+      "achieved": false
+    },
+    {
+      "fps": 30,
+      "achieved": false
+    },
+    {
+      "fps": 60,
+      "achieved": false
+    }
+  ]
+}

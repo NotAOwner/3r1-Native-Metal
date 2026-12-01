@@ -1,4 +1,10 @@
-# Architecture — V37 checkpoint
+# Architecture — V41.2 checkpoint
+
+## Current buffer integration
+
+V41 adds an ARM64 typed-view cache for existing shared Metal buffers (RGBA16Uint / RGBA32Uint). V41.2 adds a separate Rust diagnostic hook to resolve a target UAV view through the existing shadow-buffer path. These components compile but are not yet connected by a verified live import. The view resolver may select a different backing allocation; descriptor staging, mirroring and generation must be respected.
+
+Do not cast D3D12 resources into Metal objects or infer sharing from UMA. Validate exact backing allocation and layout, Metal alignment and usage, aliasing, lifetime and cross-queue visibility. A recorded pointer is not a durable identity. The default path keeps the original dispatch.
 
 ## Scope
 
@@ -38,4 +44,4 @@ The path still involves CPU-assisted synchronization, XPC, per-job shared stagin
 
 ## Next design
 
-Validate live producer outputs against the original. Then substitute it only for exact contracts. Fuse producer/consumer on one native queue only if intervening reads, writes, barriers, aliases, constants and resource lifetimes permit. Expand to measured hot pipelines and compare end-to-end frame time before scaling offload.
+Resolve the live typed-buffer contract and verify import before comparing independent outputs. Preserve the original dispatch. For pipeline fusion, prove intervening reads, writes, barriers, aliases, constants and resource lifetimes. Expand only to measured candidates and compare end-to-end frame time before scaling offload.

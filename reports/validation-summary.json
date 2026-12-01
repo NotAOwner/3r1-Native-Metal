@@ -78,5 +78,7 @@
     30,
     60
   ],
-  "latest_local_sources_synced": false
+  "latest_local_sources_synced": false,
+  "record_scope": "Historical V37-era snapshot; see current-checkpoint.json for latest local state",
+  "current_checkpoint_file": "current-checkpoint.json"
 }

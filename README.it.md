@@ -1,36 +1,45 @@
 # 3r1 Native Metal — Italiano
 
-## Aggiornamento V39 — 30 novembre 2026
+**Backend grafico Metal ARM64 sperimentale per Apple Silicon e VIctory.**
 
-V37.5: 4/4 coppie live, 16/16 confronti byte-exact, 8/8 writeback riusciti. V38.1: 156 dispatch nativi completati; benchmark A/B/A 0,8/1,2/1,2 FPS, senza vantaggio causale dimostrato. V39: recuperata una metallib su tre shader ricercati; due artefatti ancora mancanti. Nessun riavvio, ricattura o ricompilazione in questo checkpoint. Stima orientativa della roadmap: 55–60%, non misura di giocabilità. Obiettivo 30 FPS reali, non raggiunto. Risultati locali riportati dallo sviluppatore, non riprodotti indipendentemente. Il codice V39 non è pubblicato con questo aggiornamento.
+[English](README.md) · [Checkpoint](docs/CHECKPOINT.md) · [Roadmap](docs/ROADMAP.md) · [Architettura](docs/ARCHITECTURE.md) · [Contribuire](CONTRIBUTING.md)
 
+## Aggiornamento — 1 dicembre 2026
 
-[English](README.md) · [Roadmap](docs/ROADMAP.md) · [Architettura](docs/ARCHITECTURE.md) · [Validazione](docs/VALIDATION.md)
+Il runtime di riferimento GTA VI ha raggiunto il free roam. La ricerca si concentra su esecuzione Metal nativa, proprietà delle risorse, riutilizzo dei descrittori e sincronizzazione sul MacBook Pro M1 Max con 32 GB di memoria unificata.
 
-Progetto sperimentale per sviluppare un backend grafico Metal ARM64 su Apple Silicon, in parallelo a VIctory. L'obiettivo è ridurre progressivamente il lavoro di traduzione D3D12/D3DMetal, preservando compatibilità, stabilità e qualità visiva.
+**V41.2 è compilata localmente, ma non è ancora validata in gameplay.** Il nuovo contratto dei buffer e il collegamento al dispatch sono compilati; l'importazione effettiva delle risorse Metal e i vantaggi prestazionali restano da dimostrare.
 
-## Aggiornamento del 30 novembre 2026
+| Versione | Risultato locale |
+| --- | --- |
+| V36.5.3 | 4 job shadow e 8 texture di output identiche byte per byte a D3DMetal live |
+| V36.7–V36.9 | 4 sostituzioni native, writeback ordinato, XPC persistente e buffer riutilizzabili |
+| V37.5 | 4 coppie live, 16 confronti esatti riportati e 8 writeback; non prova indipendente del risultato originale |
+| V38.1 | 156 dispatch nativi completati; nessun miglioramento FPS causale dimostrato |
+| V39 | Recupero locale di 3 input DXIL; 2 conversioni ancora rifiutate; controllo positivo assemblatore ARM64 riuscito |
+| V40 | Esperimenti buffer persistenti; acquisizione GPU completa abbandonata |
+| V41 | Libreria ARM64 per viste tipizzate compilata |
+| V41.2 | Runtime Rust compilato in 86 secondi; dispatch originale preservato |
 
-Il runtime di riferimento ha già raggiunto il free roam. Sul MacBook Pro M1 Max con 32 GB di memoria unificata sono stati verificati quattro dispatch compute sostituiti con il motore ARM64, reinserimento ordinato degli output, condivisione delle fence, connessione XPC persistente e riutilizzo di tre buffer Metal.
+I risultati sono riportati dallo sviluppatore e non sono stati riprodotti indipendentemente. L'attuale percorso è ibrido: Wine, Rosetta e D3DMetal gestiscono le operazioni non sostituite. UMA non implica automaticamente zero-copy.
 
-- V36.5.3: 4/4 job shadow; 8/8 texture identiche byte per byte rispetto a D3DMetal live.
-- V36.6.1: 4/4 writeback completati, mantenendo il dispatch originale.
-- V36.7: 4/4 sostituzioni del dispatch originale.
-- V36.8.1: 4/4 completamenti con fence condivisa.
-- V36.9: motore persistente verificato su quattro job.
-- V37: servizio ARM64 e bridge Unix x86-64 multi-pipeline compilati.
-- V37.1: integrazione live del producer proposta; risultato ancora da verificare.
+## Prestazioni
 
-## Obiettivi
+La baseline diagnostica V38.4.1 ha riportato 2,3 FPS mediani su cinque campioni, senza confronto controllato. L'obiettivo rimane 15, poi 30 e infine 60 FPS reali in gameplay, mantenendo la qualità Graphics V5. Nessuno di questi traguardi è ancora validato. Nessuna percentuale di completamento viene presentata come misura di giocabilità.
 
-15 FPS reali (66,67 ms/frame), poi 30 FPS (33,33 ms/frame) e, se tecnicamente fattibile, 60 FPS (16,67 ms/frame). La V36.9 ha riportato circa 3,05 FPS mediani in 12 campioni diagnostici ad alto numero di draw, non a regime. Nessun incremento FPS complessivo è ancora verificato.
+## Organizzazione e sviluppo
 
-L'attuale sostituzione è limitata a quattro job per avvio. Il percorso usa texture IOSurface temporanee e copie GPU; non è un porting ARM64 completo del gioco e non è ancora zero-copy end-to-end.
+- [Checkpoint](docs/CHECKPOINT.md): stato e prossimo intervento V41.3.
+- [Architettura](docs/ARCHITECTURE.md): risorse, bridge e sincronizzazione.
+- [Roadmap](docs/ROADMAP.md): criteri di accettazione.
+- [Validazione](docs/VALIDATION.md): risultati e limiti.
+- [Struttura](docs/PROJECT_STRUCTURE.md): repository pubblica e cartella master locale.
+- [Riproduzione](docs/REPRODUCE.md): guida operativa e requisiti.
+- [Catalogo sorgenti](native/README.md): snapshot pubblici e limiti.
+- [Changelog](CHANGELOG.md): cronologia.
 
-## Come proseguire
+Il progetto [3r1 Graphics macOS](https://github.com/fabriziodee/3r1-Graphics-macOS) mantiene il percorso grafico di riferimento. Native Metal è un lavoro distinto di ricerca sull'esecuzione ARM64.
 
-Consultare il [checkpoint](docs/CHECKPOINT.md), la [roadmap](docs/ROADMAP.md) e la [guida di riproduzione](docs/REPRODUCE.md). Le revisioni locali più recenti non sono ancora state sincronizzate integralmente nei sorgenti pubblici: il repository conserva gli snapshot storici e documenta il progresso corrente.
+La repository non è un installer. I sorgenti esatti più recenti V41/V41.2 non sono ancora sincronizzati e revisionati per la pubblicazione. Non vengono distribuiti file del gioco, shader estratti, runtime proprietari o chiavi. Utilizzare input ottenuti legalmente e rispettare le licenze dei componenti terzi.
 
-Nessun file del gioco, shader binario estratto o runtime proprietario viene fornito. Usare esclusivamente input ottenuti legalmente e rispettare le licenze dei componenti terzi.
-
-Progetto indipendente, non affiliato a Rockstar Games, Apple o ai maintainer di VIctory.
+Progetto indipendente, non affiliato a Rockstar Games, Apple o ai maintainer di VIctory. Grazie a chi segue e contribuisce.

@@ -30,3 +30,21 @@ references/
 markers/
 logs/
 GameData/
+
+# Local research outputs and workspaces
+*.gputrace
+*.trace/
+*.gputrace/
+*.xcresult/
+*.dmp
+*.ips
+*.core
+*.sav
+*.iso
+*.nsp
+*.xci
+__pycache__/
+*.pyc
+Project-Control/
+builds/
+*.local.json

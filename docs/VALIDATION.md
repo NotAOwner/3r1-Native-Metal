@@ -1,5 +1,26 @@
 # Validation and performance evidence
 
+## Current local evidence — December 1, 2026
+
+| Checkpoint | Observation | Limitation |
+| --- | --- | --- |
+| V37.5 | Four live pairs, 16 exact comparisons, eight writebacks reported | Same native-reference comparison is not independent original-output proof |
+| V38.1 | 156 native dispatch completions; A/B/A diagnostic samples 0.8 / 1.2 / 1.2 FPS | Different workloads; no causal performance gain |
+| V38.4.1 | Five retained samples: 1.9, 2.3, 2.4, 2.4, 2.1 FPS; median 2.3 | Diagnostic, not controlled |
+| V39.2 | 420 target dispatch observations in six command streams; three DXIL inputs recovered, two conversion failures | Frequency does not establish GPU cost |
+| V39.7.3 | ARM64 assembler positive control passed; zero of two refused pipelines recovered | No GPU correctness or live integration proven |
+| V40.7 | Full Metal capture incomplete: zero of one frames; process crashed or disconnected with disk space remaining | Memory pressure or runtime/service failure not established |
+| V41 | ARM64 typed-view library compiled | No real-resource import proven |
+| V41.2 | Rust PE candidate compiled in 86 seconds, 12 warnings, original dispatch retained | Not launched or validated in gameplay |
+
+No new shader payload, game data or raw capture is published. The exact current local source is not yet synchronized. The native import and live correctness gates remain open.
+
+### Current benchmark rule
+
+Report warm matched free-roam runs with identical settings and scene, repeated baseline/candidate samples, frame-time percentiles, memory pressure, pipeline/texture backlog and visual integrity. Separate loading-screen FPS, output/present counters, individual kernel time and gameplay FPS. A compilation or a bounded dispatch comparison cannot establish sustained performance.
+
+## Historical evidence (November 30, V37-era)
+
 Date: 2026-11-30. Local developer-reported logs on Apple M1 Max / 32 GB UMA. No independent replay of these logs or CI GPU execution is asserted.
 
 ## Correctness evidence
@@ -15,7 +36,7 @@ Date: 2026-11-30. Local developer-reported logs on Apple M1 Max / 32 GB UMA. No 
 | V36.8.1 | 4/4 synthetic gate merges and shared-fence completions | Coalesced completion path activated |
 | V36.9 | 4/4 replacements; one XPC initialization; one buffer-pool creation and three reuse events | Bounded persistent engine |
 | V37 | Service and bridge compiled | No live producer result yet |
-| V37.1 | Proposed integration | Not yet validated |
+| V37.1 | Proposed integration at this historical checkpoint | Superseded by later local work |
 
 ## Native timing
 
@@ -25,7 +46,7 @@ All numbers in milliseconds. Warm averages exclude job 1. GPU kernel time, servi
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | V36.6.1 | Complete writeback | 221.308 | 3.381 | 4.040 | 2.740 | 3.387 |
 | V36.7 | Complete replacement | 93.220 | 5.114 | 4.266 | 3.570 | 4.317 |
-| V36.8 | Complete replacement | 87.622 | 3.450 | 2.755 | 2.883 | 3.029 |
+| V36.8 | Complete replacement | 87.622 | — | — | — | 3.029 (reported; individual warm times not reverified) |
 | V36.8.1 | Writeback enqueue | 79.602 | 2.167 | 2.037 | 2.194 | 2.133 |
 | V36.9 | Writeback enqueue | 10.784 | — | — | — | 2.399 (reported) |
 
