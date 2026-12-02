@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-02",
+  "historical_manifest": "reports/source-manifest.json",
+  "historical_manifest_entries": 63,
+  "historical_manifest_full_reverification": false,
+  "source_history_complete": false,
+  "additional_files": [
+    {
+      "path": "native/N41BufferViews.h",
+      "git_blob_sha": "713818f9fafc18ad9ba3f622b90a7217f05a2ed1",
+      "status": "exact_copy_from_research_branch"
+    },
+    {
+      "path": "native/N41BufferViews.m",
+      "git_blob_sha": "ddc4fe8268f4bdf3976e44d78836ccc978d5b282",
+      "status": "exact_copy_from_research_branch"
+    },
+    {
+      "path": "patches/v412-runtime.patch",
+      "git_blob_sha": "2793deaeb1f2eb0a0cb83b2d847d25e5defe9de4",
+      "status": "exact_copy_from_research_branch"
+    },
+    {
+      "path": "patches/v4134-cumulative.patch",
+      "git_blob_sha": "262462ab9d4a2bb524f0842e2642117961fd6541",
+      "status": "exact_copy_from_research_branch"
+    },
+    {
+      "path": "patches/v4141-cumulative.patch",
+      "git_blob_sha": "0927b1925a087c3bb66dd62fa7504409727285d0",
+      "status": "exact_copy_from_research_branch"
+    },
+    {
+      "path": "baremetal/proposals/v42.5.3-memory-table.patch",
+      "git_blob_sha": "530aa505b9766039e0e32fd1d0a2e615956a3c79",
+      "status": "proposed_unvalidated"
+    },
+    {
+      "path": "tools/inventory_local_sources.py",
+      "git_blob_sha": "23e19fe7199515dae5261652c6f796919ed2e7ed",
+      "status": "new_inventory_tool"
+    }
+  ],
+  "unresolved": "Recover original local source versions absent from the repository, review provenance and redistribution rights, compare content hashes, and publish reviewed files. Do not equate proposed patches with actual compiled local revisions."
+}
