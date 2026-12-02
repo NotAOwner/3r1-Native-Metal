@@ -90,13 +90,15 @@ started from synthetic evidence alone.
 **Status:** blocked until the exact local candidate source, patch set and
 versioned launcher are available for review.
 
-Rechecked on 2026-12-02: upstream Native Metal remains at `fffe22d`, with
-one branch (`main`), no tags, releases, pull requests or issues. The linked
-Graphics repository at `fb5a5ed` and the relevant local VIctory source checkouts
-do not supply the V41/N412 integration. See the [R1 source handoff](R1_HANDOFF.md)
-for the missing inputs and a maintainer request template. A candidate executable
-can be built locally from the complete source handoff; a prebuilt binary is
-not a prerequisite for starting that work.
+Rechecked on 2026-12-02: upstream Native Metal at `c741ab9` includes the merged
+[public validation PR #1](https://github.com/fabriziodee/3r1-Native-Metal/pull/1)
+and the maintainer's partial V41.3.5 handoff. The actual N4134 field names,
+sampling policy and candidate digest are documented, but the reviewed patch
+bytes, exact base revision and bridge/service provenance are still pending.
+The linked Graphics repository at `fb5a5ed` and the relevant local VIctory source
+checkouts do not supply this integration. See the [R1 source handoff](R1_HANDOFF.md)
+for the missing inputs. A candidate executable can be built locally from the
+complete source handoff; a prebuilt binary is not a prerequisite.
 
 - [x] Add a local fail-closed checker for sanitized bounded-marker evidence; it rejects malformed, incomplete, conflicting and out-of-bounds records.
 - [x] Add a local provenance-manifest tool that records only artifact filenames, sizes and SHA-256 digests.

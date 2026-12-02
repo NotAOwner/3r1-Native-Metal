@@ -1,0 +1,47 @@
+name: Public validation tools
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python-tools:
+    name: Python ${{ matrix.python }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            python: '3.9'
+          - os: ubuntu-24.04
+            python: '3.14'
+          - os: macos-15
+            python: '3.14'
+    steps:
+      - name: Check out public sources
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Verify public source manifest
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from tools.validate_native import verify_manifest
+          print(f"Verified {verify_manifest(Path.cwd())} public source files")
+          PY
+      - name: Test validation tools with generated fixtures
+        run: python -m unittest discover -s tests -v

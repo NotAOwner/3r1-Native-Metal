@@ -92,6 +92,19 @@ second-physical-device behavior, allocator-failure recovery, cross-process
 resource sharing, D3DMetal integration, the unpublished V41.2 candidate, real
 game shaders, visual fidelity or gameplay performance.
 
+## Automated public checks
+
+The [Public validation tools workflow](../.github/workflows/public-validation.yml)
+runs on pushes, pull requests and manual dispatch. It verifies the public source
+manifest and runs the Python unit tests on Ubuntu with Python 3.9 (the documented
+minimum) and 3.14, and macOS with Python 3.14. The tests use generated fixtures and
+the standard library; no private files, credentials or runtime downloads are
+required.
+
+These checks cover the validation tools and recorded source hashes. They do not
+execute Metal workloads or establish a live contract. Run the separate
+`tools/validate_native.py` command above on an Apple Silicon Mac for GPU evidence.
+
 ## N4134 live diagnostic review
 
 For the V41.3.5 field names published in the [maintainer handoff](R1_HANDOFF.md),
