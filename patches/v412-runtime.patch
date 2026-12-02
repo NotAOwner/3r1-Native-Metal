@@ -1,0 +1,189 @@
+--- descriptor/host.rs.original
++++ descriptor/host.rs.v412
+@@ -3573,6 +3573,95 @@
+     Some((view_home(shadow, address, len, view_elements(view)?), address, len))
+ }
+ 
++
++#[cfg(feature = "diagnostics")]
++#[derive(Debug)]
++pub(crate) struct NativeBufferContract412 {
++    format: u32,
++    first_element: u64,
++    elements: u32,
++    stride: u32,
++    raw: bool,
++    host_offset: u64,
++    bytes: u64,
++    backing_bytes: u64,
++    shadow_identity: usize,
++    supported_layout: bool,
++}
++
++#[cfg(feature = "diagnostics")]
++pub(crate) fn native_buffer_contract_412(
++    view: &View
++) -> Option<NativeBufferContract412> {
++
++    let View::Unordered(_, _, Some(words)) = view
++    else {
++        return None;
++    };
++
++    let desc = uav_desc(words);
++
++    if desc.ViewDimension != D3D12_UAV_DIMENSION_BUFFER {
++        return None;
++    }
++
++    let b = unsafe { desc.Anonymous.Buffer };
++
++    let format = desc.Format.0 as u32;
++
++    let raw =
++        b.Flags.0 & D3D12_BUFFER_UAV_FLAG_RAW.0 != 0;
++
++    let unit = if b.StructureByteStride > 0 {
++        u64::from(b.StructureByteStride)
++    } else if raw {
++        4
++    } else {
++        crate::resource::element(format)?.0
++    };
++
++    if unit == 0 || b.NumElements == 0 {
++        return None;
++    }
++
++    let (shadow,address,bytes) = buffer_copy(view)?;
++
++    let offset = shadow.offset(address);
++    let width = shadow.width();
++
++    let end = offset.checked_add(bytes)?;
++
++    if end > width {
++        return None;
++    }
++
++    let expected =
++        u64::from(b.NumElements).checked_mul(unit)?;
++
++    let supported =
++        matches!(format,3 | 12)
++        && b.StructureByteStride == 0
++        && b.Flags.0 == 0
++        && b.CounterOffsetInBytes == 0
++        && bytes == expected
++        && offset % unit == 0;
++
++    Some(NativeBufferContract412 {
++        format,
++        first_element: b.FirstElement,
++        elements: b.NumElements,
++        stride: b.StructureByteStride,
++        raw,
++        host_offset: offset,
++        bytes,
++        backing_bytes: width,
++        shadow_identity:
++            std::sync::Arc::as_ptr(&shadow) as usize,
++        supported_layout: supported,
++    })
++}
++
++
+ /// [`buffer_range`] of an unordered access view of memory at `base`.
+ fn unordered_range(base: u64, words: &[u32; 10]) -> Option<(u64, u64)> {
+     let desc = uav_desc(words);
+--- draw.rs.original
++++ draw.rs.v412
+@@ -3215,6 +3215,88 @@
+                 #[cfg(feature = "diagnostics")]
+         let native_shadow_365 = (|| {
+ 
++            if p.stages.len() == 1
++                && p.stages.first().is_some_and(
++                    |s| s.shader.hash.as_str()
++                        == "7de0f9db96ddd295"
++                )
++            {
++                use std::sync::atomic::AtomicU64;
++
++                static N412_HITS: AtomicU64 =
++                    AtomicU64::new(0);
++
++                let hit = N412_HITS.fetch_add(
++                    1,
++                    std::sync::atomic::Ordering::Relaxed
++                );
++
++                if hit < 8
++                    || matches!(hit,256 | 1024 | 4096)
++                {
++                    eprintln!(
++                        "N412 TARGET hit={} groups={}x{}x{} user4={:?}",
++                        hit,x,y,z,self.user.get(4)
++                    );
++
++                    if let Some(Root::Table(table)) =
++                        self.compute.get(0)
++                    {
++                        let table = *table;
++
++                        if let Some(heap) =
++                            self.heap_of(table)
++                        {
++                            for slot in 0u64..3 {
++                                let contract = table
++                                    .checked_add(slot * 32)
++                                    .filter(
++                                        |h| heap.index(*h)
++                                            .is_some()
++                                    )
++                                    .and_then(
++                                        crate::descriptor::view
++                                    )
++                                    .and_then(|view| {
++                                        crate::descriptor::host::
++                                            native_buffer_contract_412(
++                                                &view
++                                            )
++                                    });
++
++                                eprintln!(
++                                    "N412 SLOT hit={} slot={} contract={:?}",
++                                    hit,slot,contract
++                                );
++                            }
++
++                            let cbv32 = table
++                                .checked_add(96)
++                                .filter(
++                                    |h| heap.index(*h)
++                                        .is_some()
++                                )
++                                .and_then(
++                                    crate::descriptor::view
++                                )
++                                .is_some_and(|view| {
++                                    matches!(
++                                        view,
++                                        View::Constant(_,32)
++                                    )
++                                });
++
++                            eprintln!(
++                                "N412 CBV hit={} size32={}",
++                                hit,cbv32
++                            );
++                        }
++                    }
++                }
++            }
++
++
++
+             use std::sync::atomic::{
+                 AtomicBool,AtomicUsize
+             };
