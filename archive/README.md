@@ -6,6 +6,9 @@ checkpoints to exact bytes, source-relative names and dependencies.
 [the original archive index](../reports/source-archive-index.json) cover the
 existing public snapshots. Existing paths are retained.
 
+The [V38.4.1 build audit](../docs/V38_4_1_BUILD_AUDIT.md) records the offline
+reconstruction and static comparison of its Windows executable.
+
 - [V00–V09](V00-V09/) holds the earliest surviving UMA prototype and V2, V3,
   V5, V6 and V7 files. The earliest prototype has a timestamp and no confirmed
   version label.
