@@ -89,10 +89,72 @@ and may contain local paths; review them before sharing.
 
 This is bounded validation of the **public V31 engine**. It does not validate
 second-physical-device behavior, allocator-failure recovery, cross-process
-resource sharing, D3DMetal integration, the unpublished V41.2 candidate, real
+resource sharing, D3DMetal integration, the complete V41 candidate integration, real
 game shaders, visual fidelity or gameplay performance.
 
-## Public Python tooling
+## Automated public checks
+
+The [Public validation tools workflow](../.github/workflows/public-validation.yml)
+runs on pushes, pull requests and manual dispatch. It verifies the public source
+manifest and runs the Python unit tests on Ubuntu with Python 3.9 (the documented
+minimum) and 3.14, and macOS with Python 3.14. The tests use generated fixtures and
+the standard library; no private files, credentials or runtime downloads are
+required.
+
+These checks cover the validation tools and recorded source hashes. They do not
+execute Metal workloads or establish a live contract. Run the separate
+`tools/validate_native.py` command above on an Apple Silicon Mac for GPU evidence.
+
+## N4134 live diagnostic review
+
+For the V41.3.5 field names in the [maintainer handoff](R1_HANDOFF.md),
+now also present in the [published V41.3.4 patch](../patches/v4134-cumulative.patch),
+use this separate diagnostic command:
+
+```sh
+python3 tools/check_n4134_diagnostics.py /path/to/one-session.log \
+  --output /path/to/new-n4134-summary.json
+```
+
+It counts `OBSERVED`, `VIEW`, `CONSTANT` and `REFUSED` records, lists distinct
+observed/refused job IDs, and flags contradictory records, unstable descriptors,
+same-shadow overlap, and `original_path=false`. It identifies observations
+missing one of the three detail record families; this does not establish that
+all required slots or constants are present. Refusal-only jobs do not require
+observation details. Repeated identical records increase record counts but do
+not increase the distinct-job lists.
+
+Exit 0 means the supplied diagnostic record shapes are consistent, contain at
+least one N4134 record, and have no explicit `original_path=false` record. Exit 1
+means empty, malformed, conflicting or mixed-version marker evidence, or an
+explicit original-path violation. Exit 2 means invalid arguments or unreadable
+input/output. A successful diagnostic review always has `admitted_jobs: []`,
+`ready_for_contract_review: false`, `candidate_launch_verified: false`, and
+`native_replacement_verified: false`. An observation is not an accepted contract.
+
+Only positive unsigned 64-bit decimal job IDs and the documented lowercase
+`true`/`false` flags are interpreted. Other field values are bounded nonempty
+text retained opaquely for comparison, never emitted in the summary. Spaces and
+embedded equals signs are allowed; a whitespace-delimited `key=` starts the next
+field. Quoting/escaping semantics still need confirmation from the hook. Their
+encodings, units and bounds still need confirmation from actual samples/source.
+Slot keys are compared literally; the command does not infer a slot index from
+a byte offset. It does not interpret `slots` or `cbv`, validate view/constant
+bounds, or authenticate the shader target. Descriptor generation is not an
+allocation lifetime, and the same-shadow overlap flag says nothing about
+aliases between different shadows or Metal identity.
+
+The command accepts one UTF-8 file; the operator must ensure it comes from one
+session. Unknown fields or marker kinds (including a future acceptance or
+reason-coded refusal record) fail review until their schema is confirmed.
+Output is created exclusively, preserving existing files and symlink targets.
+Input contents, allocation tokens and paths are not copied into the summary.
+The tests use generated fixtures; they are not a reproduction of the maintainer's
+live log. N4134 output is not an input to the older N412 preflight/bundle tools;
+their fixture checker rejects N4134 records so a mixed log cannot silently hide
+a runtime refusal alongside an admissible N412 fixture.
+
+## Public Python tooling — N412 fixtures and synthetic validation
 
 ```sh
 python3 -m unittest discover -s tests -v

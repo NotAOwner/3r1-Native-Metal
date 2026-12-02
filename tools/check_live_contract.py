@@ -24,6 +24,8 @@ UPPER_TOKEN = re.compile(r"[A-Z][A-Z0-9_]{1,63}$")
 
 def parse_record(line):
     """Return a sanitized N412 record, or None for a non-marker line."""
+    if re.search(r"\bN4134", line):
+        raise ValueError("N4134 diagnostics cannot be used as N412 fixture evidence")
     start = MARKER_START.search(line)
     if start is None:
         return None
