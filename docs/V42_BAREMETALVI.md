@@ -114,7 +114,8 @@ outside Git; only aggregate observations are recorded here.
   The last native draw sample reported **38,488 recorded and encoded draws**,
   with zero missing pipelines, missing textures or dropped draws in that sample.
 - Shader preparation reported 2,833 containers: 2,823 cached, one translated,
-  nine refused and zero damaged, in 59 seconds. Those refusals remain open.
+  nine newly refused and zero damaged, in 59 seconds. The cached count included
+  22 cached refusals: 31 refused containers at that warm-up, not nine total.
 - The timed stop returned the host's expected code 143 after 150.214 seconds,
   with zero GPU work left queued, no fatal fault logged and no missing-function
   exit. Earlier checks inherited a warnings-only filter, so their missing frame
@@ -125,6 +126,25 @@ outside Git; only aggregate observations are recorded here.
 The observed frames may include startup, menus or movies. Their visual contents
 and free-roam gameplay were not inspected, and the frame count is not an FPS
 measurement or a demonstrated improvement over the reference.
+
+A subsequent windowed check used manual input with a ten-minute limit. macOS
+confirmed the window was present, and the tester observed a grey background
+with start/account controls. The 600.449-second run ended with expected code
+143, zero GPU work left and no fatal fault. Its highest logged frame was
+11,840; the last sample recorded and encoded 110,239 draws, with no missing
+pipelines/textures or dropped draws. This establishes visible startup UI and
+a clean bounded stop, not gameplay or a performance result. Input progression
+past that screen remains unconfirmed.
+That run's preparation covered 3,013 containers: 3,003 cached (60 cached
+refusals), two newly translated, eight newly refused and zero damaged, in
+74 seconds. These are different observed container sets, not a before/after
+regression comparison. An early cache inventory found 68 stored refusal records:
+66 descriptor-as-data refusals and two uneven lockstep-barrier refusals.
+A later inventory during the run found 138 records (136 descriptor-as-data
+and two uneven-barrier), as additional programs were encountered.
+Cache records may include translation-option variants. Both categories arise
+in the GFX10-to-DXIL translator before Apple Metal Shader Converter; changing
+converter version alone cannot resolve those translation guards.
 
 For upstream `tools/macos/lift-all.sh`, unset `CARGO_BUILD_TARGET`: that script
 expects its tools under the target directory's native `release/` folder. Keep

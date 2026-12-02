@@ -11,7 +11,7 @@
 | V42.4.2: UMA residency | Enabled experimentally | Confirmed pool residency mode, monitor memory |
 | V42.5.1: descriptor validation | Sampled equality passed | 197,228 sampled comparisons, zero differences / invalidations |
 | V42.5.2: descriptor acceleration | Local experiment running | Matched comparison still required |
-| V42.5.3: contiguous page-run rebuild | Exact source archived; host/address checks reproduced; M4 Max AOT build and bounded headless rendering verified | Visual gameplay validation, nine observed shader refusals, then a matched gameplay benchmark against the built reference |
+| V42.5.3: contiguous page-run rebuild | Exact source archived; host/address checks reproduced; M4 Max AOT build, bounded headless rendering and visible startup UI verified | Advance beyond grey start/account screen; validate gameplay; investigate descriptor-as-data and uneven-barrier refusals (counts grow as additional programs are encountered); matched gameplay benchmark against the built reference |
 | Incremental memory tables | Planned | Preserve mappings, aliasing and immutable in-flight snapshots |
 | Global lock / descriptor reuse | Planned | Correct ordering, lifetimes and reduced lock cost |
 | GPU pass optimization | Planned | Same-output validation and measured GPU duration reduction |
