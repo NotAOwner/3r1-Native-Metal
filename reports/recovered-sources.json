@@ -1,0 +1,374 @@
+{
+  "schema_version": 1,
+  "base_commit": "fc989d3cf377d87d12ed64ce09828a2a51f965e0",
+  "complete_history": false,
+  "existing_manifests": [
+    "reports/source-manifest.json",
+    "reports/source-archive-index.json"
+  ],
+  "verified_existing_index": [
+    {
+      "path": "native/N41BufferViews.h",
+      "bytes": 450,
+      "sha256": "5decadf29009f7108f9a790d1d648492e5dd81ed6e38f814afa4d32b3ac5d7cf"
+    },
+    {
+      "path": "native/N41BufferViews.m",
+      "bytes": 4951,
+      "sha256": "33f584a01df8ac386a87491a1fd1fc15368b81599845c207bec29c2499ba7195"
+    },
+    {
+      "path": "patches/v412-runtime.patch",
+      "bytes": 5791,
+      "sha256": "582686903a830ff5884c20654f3a10771e2ee0c20c68fe732ba139339e54069c"
+    },
+    {
+      "path": "patches/v4134-cumulative.patch",
+      "bytes": 13105,
+      "sha256": "5a415b82e204d5bbe6c8e2ce1d970bfa91880070fae57e8d1739659d13fc7f45"
+    },
+    {
+      "path": "patches/v4141-cumulative.patch",
+      "bytes": 16497,
+      "sha256": "1f4e7f61d5310efead7933f6ec305705e390bde30394e85875a065bd30998460"
+    },
+    {
+      "path": "baremetal/proposals/v42.5.3-memory-table.patch",
+      "bytes": 9718,
+      "sha256": "675a90826911b54e5afa857f920ef5bff0301f77439946264335ba7acc228116"
+    },
+    {
+      "path": "tools/inventory_local_sources.py",
+      "bytes": 3611,
+      "sha256": "fb392c935a71b37ba716fec611752e66678b31eef1e27e18baa510ec6e85b28a"
+    }
+  ],
+  "snapshots": [
+    {
+      "checkpoint": "V42.5.3",
+      "description": "Exact applied delta against public BareMetalVI revision 31ec834e583b49942413437665aba5c0834a07a7. Rust 1.98.1.",
+      "dependencies": [
+        {
+          "name": "BareMetalVI",
+          "url": "https://github.com/BareMetalVI/BareMetalVI",
+          "revision": "31ec834e583b49942413437665aba5c0834a07a7",
+          "rust": "1.98.1",
+          "license": "GPL-3.0",
+          "license_path": "upstream-notices/LICENSE"
+        }
+      ],
+      "files": [
+        {
+          "path": "baremetal/patches/v42.5.3-memory-table.patch",
+          "source_path": "v4253-memory-table.patch",
+          "bytes": 5537,
+          "sha256": "c588adf8e5877d8b767130eb62692079fc09d446650c64469efb6ee42b20334a",
+          "disposition": "added",
+          "license_evidence": "GPL-3.0; see upstream-notices/LICENSE and baremetal/README.md"
+        }
+      ]
+    },
+    {
+      "checkpoint": "Early UMA prototype",
+      "description": "Synthetic shared-memory and Metal compute prototype.",
+      "dependencies": [
+        "Apple SDK: Foundation, Metal and Mach APIs"
+      ],
+      "files": [
+        {
+          "path": "archive/V00-V09/20261130-071750/native-uma.m",
+          "source_path": "native-uma.m",
+          "bytes": 7305,
+          "sha256": "7623a092783dc30e4b3dc4a479385722941ae99212dee2e4956ae37c5a53faa9",
+          "disposition": "added",
+          "license_evidence": "3r1 first-party; archive publication authorized by maintainer"
+        }
+      ]
+    },
+    {
+      "checkpoint": "V2",
+      "description": "Metal host and Windows Rust client using synthetic shared memory.",
+      "dependencies": [
+        "Apple SDK: Foundation and Metal",
+        "Windows Rust target: kernel32 system API"
+      ],
+      "files": [
+        {
+          "path": "archive/V00-V09/bridge-v2-20261130-072004/client/Cargo.lock",
+          "source_path": "client/Cargo.lock",
+          "bytes": 161,
+          "sha256": "3659e39d22bfc0bcbfc6b3039ed460034a7a5c1f45e744afc552b70e40bbd40f",
+          "disposition": "added",
+          "license_evidence": "3r1 first-party; archive publication authorized by maintainer"
+        },
+        {
+          "path": "archive/V00-V09/bridge-v2-20261130-072004/client/Cargo.toml",
+          "source_path": "client/Cargo.toml",
+          "bytes": 118,
+          "sha256": "239c9131581608eedff22c3df9242e64225e9881207e61d128302bd0fea05142",
+          "disposition": "added",
+          "license_evidence": "3r1 first-party; archive publication authorized by maintainer"
+        },
+        {
+          "path": "archive/V00-V09/bridge-v2-20261130-072004/client/src/main.rs",
+          "source_path": "client/src/main.rs",
+          "bytes": 3549,
+          "sha256": "34ba662c8cac050ccb102ef244a2d2213c67be863ab0527a6df1775f91a66851",
+          "disposition": "added",
+          "license_evidence": "3r1 first-party; archive publication authorized by maintainer"
+        },
+        {
+          "path": "archive/V00-V09/bridge-v2-20261130-072004/native-bridge.m",
+          "source_path": "native-bridge.m",
+          "bytes": 6040,
+          "sha256": "407ec7fcfdbbf1c3edc004cf8a72c89189be44fb07a3782eb29ea631fbd372d7",
+          "disposition": "added",
+          "license_evidence": "3r1 first-party; archive publication authorized by maintainer"
+        }
+      ]
+    },
+    {
+      "checkpoint": "V3",
+      "description": "Shared-memory command recording prototype and Windows Rust client.",
+      "dependencies": [
+        "Apple SDK: Foundation and Metal",
+        "Windows Rust target: kernel32 system API"
+      ],
+      "files": [
+        {
+          "path": "archive/V00-V09/bridge-v2-20261130-072004/client/Cargo.lock",
+          "source_path": "client/Cargo.lock",
+          "bytes": 161,
+          "sha256": "3659e39d22bfc0bcbfc6b3039ed460034a7a5c1f45e744afc552b70e40bbd40f",
+          "disposition": "identical_archive_alias",
+          "license_evidence": "3r1 first-party; archive publication authorized by maintainer"
+        },
+        {
+          "path": "archive/V00-V09/bridge-v2-20261130-072004/client/Cargo.toml",
+          "source_path": "client/Cargo.toml",
+          "bytes": 118,
+          "sha256": "239c9131581608eedff22c3df9242e64225e9881207e61d128302bd0fea05142",
+          "disposition": "identical_archive_alias",
+          "license_evidence": "3r1 first-party; archive publication authorized by maintainer"
+        },
+        {
+          "path": "archive/V00-V09/command-bridge-v3-20261130-072222/client/src/main.rs",
+          "source_path": "client/src/main.rs",
+          "bytes": 4400,
+          "sha256": "31cc71c4c7e56637cd211b8e35748fab3cfd34fcfe4434bfd4c06a0a02b175a5",
+          "disposition": "added",
+          "license_evidence": "3r1 first-party; archive publication authorized by maintainer"
+        },
+        {
+          "path": "archive/V00-V09/command-bridge-v3-20261130-072222/native-bridge.m",
+          "source_path": "native-bridge.m",
+          "bytes": 7129,
+          "sha256": "62162a0ac00ad10f70962fe34dafd519c2abca354ecde02f94e4e5e0a676e084",
+          "disposition": "added",
+          "license_evidence": "3r1 first-party; archive publication authorized by maintainer"
+        }
+      ]
+    },
+    {
+      "checkpoint": "V39.5",
+      "description": "Atomic-behavior probe with an externally supplied Metal library.",
+      "dependencies": [
+        "Apple SDK: Foundation and Metal",
+        "User-supplied Metal library"
+      ],
+      "files": [
+        {
+          "path": "native/shaders/native-atomic-v395-20261130-232220/src/validate.m",
+          "source_path": "src/validate.m",
+          "bytes": 1228,
+          "sha256": "91d8e5c447420812c12e2b06a80043fdb86238bda43d2fc42c1f42bbf418a391",
+          "disposition": "added",
+          "license_evidence": "3r1 first-party; archive publication authorized by maintainer"
+        }
+      ]
+    },
+    {
+      "checkpoint": "V31",
+      "description": "Exact local engine revision, distinct from the existing public V31 snapshot.",
+      "dependencies": [
+        "Apple SDK: Foundation and Metal"
+      ],
+      "files": [
+        {
+          "path": "native/execution/native-execution-v31-20261130-120218/src/NativeEngine.h",
+          "source_path": "src/NativeEngine.h",
+          "bytes": 948,
+          "sha256": "1e550b487d6f486246bbccd6404357c305a77cc77851c938b32f99661e6ce961",
+          "disposition": "added",
+          "license_evidence": "3r1 first-party; archive publication authorized by maintainer"
+        },
+        {
+          "path": "native/execution/native-execution-v31-20261130-120218/src/NativeEngine.m",
+          "source_path": "src/NativeEngine.m",
+          "bytes": 2619,
+          "sha256": "5b44c16c269f0f90a84b4642b7cb40cbc1ade0ecbc2e97ffc2fdebb5079d3fc6",
+          "disposition": "added",
+          "license_evidence": "3r1 first-party; archive publication authorized by maintainer"
+        }
+      ]
+    },
+    {
+      "checkpoint": "V10",
+      "description": "Metal-side mesh and graphics harness; external input files required.",
+      "dependencies": [
+        "Apple SDK: Foundation and Metal",
+        "User-supplied mesh and pixel Metal libraries and fixture metadata"
+      ],
+      "files": [
+        {
+          "path": "archive/V10-V19/native-graphics-v10-20261130-074811/native-graphics.m",
+          "source_path": "native-graphics.m",
+          "bytes": 9869,
+          "sha256": "63f431f625c2e4650a18cb733cb3135011ece051ee231c9768f81c8f3834172c",
+          "disposition": "added",
+          "license_evidence": "3r1 first-party; archive publication authorized by maintainer"
+        }
+      ]
+    },
+    {
+      "checkpoint": "V17",
+      "description": "Pipeline validator that accepts a Metal library path.",
+      "dependencies": [
+        "Apple SDK: Foundation and Metal",
+        "User-supplied Metal library"
+      ],
+      "files": [
+        {
+          "path": "archive/V10-V19/native-pipeline-v17-20261130-092446/validate.m",
+          "source_path": "validate.m",
+          "bytes": 1494,
+          "sha256": "7eab2533538493d0c3d0cb57c1329c85bf9db52be2310718138a3bedaffa2530",
+          "disposition": "added",
+          "license_evidence": "3r1 first-party; archive publication authorized by maintainer"
+        }
+      ]
+    },
+    {
+      "checkpoint": "V12",
+      "description": "Metal resource validation harness with a generated sentinel.",
+      "dependencies": [
+        "Apple SDK: Foundation and Metal",
+        "User-supplied Metal library and fixture metadata"
+      ],
+      "files": [
+        {
+          "path": "archive/V10-V19/native-resource-v12-final-20261130-084223/native-resource.m",
+          "source_path": "native-resource.m",
+          "bytes": 9263,
+          "sha256": "3c37325666f86a880c5172a9727ba27bfd3bcb2db6ac21f52a29d16522388628",
+          "disposition": "added",
+          "license_evidence": "3r1 first-party; archive publication authorized by maintainer"
+        }
+      ]
+    },
+    {
+      "checkpoint": "V7",
+      "description": "Validator that loads user-supplied Metal libraries.",
+      "dependencies": [
+        "Apple SDK: Foundation and Metal",
+        "User-supplied Metal libraries"
+      ],
+      "files": [
+        {
+          "path": "archive/V00-V09/native-shader-v7-20261130-073947/validate-metal.m",
+          "source_path": "validate-metal.m",
+          "bytes": 3202,
+          "sha256": "985be2587530b60426e9d6769135c7e39f3499d78dcc06e8aaa8573a7976b835",
+          "disposition": "added",
+          "license_evidence": "3r1 first-party; archive publication authorized by maintainer"
+        }
+      ]
+    },
+    {
+      "checkpoint": "V40.1",
+      "description": "Typed buffer views with a self-contained synthetic Metal kernel.",
+      "dependencies": [
+        "Apple SDK: Foundation, Metal and Metal compiler"
+      ],
+      "files": [
+        {
+          "path": "native/memory/native-typed-buffer-engine-v401-20261130-234315/src/N40Buffers.h",
+          "source_path": "src/N40Buffers.h",
+          "bytes": 3154,
+          "sha256": "3efcb9d4481f9f902f0ef349858b2cf6d4fc45a9cca4ce60ca3918c2322b0f59",
+          "disposition": "added",
+          "license_evidence": "3r1 first-party; archive publication authorized by maintainer"
+        },
+        {
+          "path": "native/memory/native-typed-buffer-engine-v401-20261130-234315/src/TypedBuffer.metal",
+          "source_path": "src/TypedBuffer.metal",
+          "bytes": 465,
+          "sha256": "4930f46a691a6f49dfe9fd8fbd80d9b4c5b3f068914057c8e89b9288fcd057cd",
+          "disposition": "added",
+          "license_evidence": "3r1 first-party; archive publication authorized by maintainer"
+        },
+        {
+          "path": "native/memory/native-typed-buffer-engine-v401-20261130-234315/src/main.m",
+          "source_path": "src/main.m",
+          "bytes": 6218,
+          "sha256": "3735973e603020978aa5658004ce1484d804f0b1c1cba90cb43cd8c5fc371088",
+          "disposition": "added",
+          "license_evidence": "3r1 first-party; archive publication authorized by maintainer"
+        }
+      ]
+    },
+    {
+      "checkpoint": "V6",
+      "description": "Metal texture/shared-memory bridge; matching client depends on the historical VIctory source.",
+      "dependencies": [
+        "Apple SDK: Foundation and Metal",
+        "Historical VIctory fixture provider and client"
+      ],
+      "files": [
+        {
+          "path": "archive/V00-V09/texture-bridge-v6-20261130-073616/native-bridge.m",
+          "source_path": "native-bridge.m",
+          "bytes": 8242,
+          "sha256": "2cc011401ac2ba91675f637db8dcad3e1ad3c8a5a2a1a0d2472ac1fae46c76e1",
+          "disposition": "added",
+          "license_evidence": "3r1 first-party; archive publication authorized by maintainer"
+        }
+      ]
+    },
+    {
+      "checkpoint": "V5",
+      "description": "Metal texture experiment; external fixtures are required for reproduction.",
+      "dependencies": [
+        "Apple SDK: Foundation and Metal",
+        "External experiment fixtures and historical VIctory fixture provider"
+      ],
+      "files": [
+        {
+          "path": "archive/V00-V09/texture-engine-v5-20261130-073342/texture-metal.m",
+          "source_path": "texture-metal.m",
+          "bytes": 9486,
+          "sha256": "f5141334b1c170c5321b045760ddbeaf2ade914c7c65b54f8d1c2021013d797e",
+          "disposition": "added",
+          "license_evidence": "3r1 first-party; archive publication authorized by maintainer"
+        }
+      ]
+    },
+    {
+      "checkpoint": "Structural execution V4",
+      "description": "Self-contained synthetic descriptor binding-index test.",
+      "dependencies": [
+        "Rust 1.98.1"
+      ],
+      "files": [
+        {
+          "path": "native/structural/execution-v4-20261130-050049/binding-index-test.rs",
+          "source_path": "binding-index-test.rs",
+          "bytes": 1712,
+          "sha256": "e75d2a5fe337812f55192481731e31db8c291e36e11b77159d05eb2cdfcc1fe7",
+          "disposition": "added",
+          "license_evidence": "3r1 first-party; archive publication authorized by maintainer"
+        }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # V42 — BareMetalVI ARM64 AOT research checkpoint
 
-Updated 2026-12-02. **Latest proposed change: V42.5.3 (local patch procedure supplied; compilation and tests pending). Latest running candidate reported: V42.5.2.** All results below are maintainer-reported local terminal/HUD observations, not independent CI or a public playable release.
+Updated 2026-12-02. **V42.5.3 is archived from the exact locally applied source. V42.5.2 remains the last reported gameplay candidate.** The V42.5.3 address tests were reproduced from a clean copy of pinned upstream. Historical HUD observations come from the maintainer’s local sessions.
 
 ## Provenance and architecture
 
@@ -23,7 +23,7 @@ Updated 2026-12-02. **Latest proposed change: V42.5.3 (local patch procedure sup
 | V42.5 | Native frame profiler enabled; four HUD samples 5.9, 3.9, 3.9, 4.0 FPS | Peak 5.9, not sustained |
 | V42.5.1 | Upstream descriptor batch check mode: 30 displayed submission summaries, 197,228 comparisons, 0 differences, 0 invalidations | Sampled descriptor equality, not full renderer proof |
 | V42.5.2 | Descriptor batch acceleration requested, runtime reached world; 15 recent profiler intervals analyzed | Running local experiment; no controlled gain established |
-| V42.5.3 | Proposed contiguous-page-run builder optimization and reference equality tests in native/addr.rs | Pending local build, tests and benchmark |
+| V42.5.3 | Applied contiguous-page-run builder optimization and reference equality tests in native/addr.rs | ARM64 release build and 11 address tests reproduced; gameplay benchmark pending |
 
 ## Performance and memory
 
@@ -42,17 +42,37 @@ Output target configured at 1280x720, Series S profile, upscaler setting 6. Thes
 
 Timers overlap; never add them as independent stages. Lock wait accumulates across threads. GPU union refers to earlier present boundaries, not the current wall sample. The later workload had more draws than the preceding run. No controlled speedup is established for descriptor batching. Full residency can increase wired memory pressure on 32 GiB systems; monitor it and revert to heap-only if required.
 
-## V42.5.3 proposed change
+## V42.5.3 applied source and verification
 
-The [proposed source patch](../baremetal/proposals/v42.5.3-memory-table.patch) is archived against the pinned upstream revision. It is not a verified export of the locally applied patch; build and tests are still pending.
+The [recovered patch](../baremetal/patches/v42.5.3-memory-table.patch) matches
+the local Git diff byte for byte. It applies to upstream revision
+`31ec834e583b49942413437665aba5c0834a07a7`. The [earlier
+proposal](../baremetal/proposals/v42.5.3-memory-table.patch) is a different
+patch and remains available for historical reference.
 
-Upstream [addr.rs](https://github.com/BareMetalVI/BareMetalVI/blob/31ec834e583b49942413437665aba5c0834a07a7/crates/baremetal-gpu/src/native/addr.rs) rebuilds the two-level 64 KiB page table on mapping changes. The proposed local change groups contiguous pages with identical pair index and address bias, stopping at mapping, pool, 2 GiB chunk, level-2 block and 40-bit address boundaries. Preserve pair allocation order, epoch, null entries and immutable in-flight table lifetimes. Retain the reference builder under tests and compare entire output vectors, pair identities and epochs, including boundary cases and pool release/reuse. This accelerates full rebuilds; it is **not** an incremental table implementation.
+The builder groups contiguous 64 KiB pages that share the same pair index
+and address bias. Runs end at the mapping, pool, chunk, level-2 block or
+40-bit address boundary. The test-only reference checks table words, pair
+identities and epochs, including pool release and reuse.
 
-Acceptance: source matches pinned upstream before patch; backup source and host; run original and new Rust tests serially; build ARM64 host only; preserve AOT and cache; rollback on failure; then compare same save/route/settings with profiler off for FPS and on for diagnostics. No verified V42.5.3 test, build, patch digest or FPS result is available yet. Do not mark complete.
+The local checkpoint logs record a successful release build and 11 passed
+address tests. An isolated checkout reproduced the 11 tests and built a
+Mach-O ARM64 release host with Rust 1.98.1.
+No V42.5.3 gameplay measurements are available. The archive work reused no
+game-derived inputs and compiled only the synthetic test suite and host.
+
+From the upstream source at the pinned revision:
+
+```sh
+git apply --check /path/to/3r1-Native-Metal/baremetal/patches/v42.5.3-memory-table.patch
+git apply /path/to/3r1-Native-Metal/baremetal/patches/v42.5.3-memory-table.patch
+rustup run 1.98.1 cargo test --locked --release -p baremetal-gpu --lib native::addr:: -- --test-threads=1
+rustup run 1.98.1 cargo build --locked --release -p baremetal
+```
 
 ## Next gates
 
-1. V42.5.3 exact tests, ARM64 host build, local provenance and matched comparison.
+1. Matched V42.5.3 gameplay comparison under the same settings, route and workload.
 2. Descriptor and allocation-generation reuse without stale aliases; reduce global lock contention without removing ordering guarantees.
 3. Profile expensive GPU passes and improve actual execution; CPU-only optimization cannot meet the 33.3 ms budget.
 4. Verify sustained 10, 15 and 30 displayed gameplay FPS with frame-time distribution, responsiveness, visual review and memory pressure.
@@ -62,4 +82,4 @@ Keep V41 and Graphics macOS fallback paths unchanged. R1–R4 for the historical
 
 ## Sintesi italiana
 
-Host ARM64 AOT di BareMetalVI compilato e scena free roam visibile su M1 Max 32 GB. Picco HUD osservato 5,9 FPS; non una media stabile. La V42.5.2 è un esperimento di batching, non un miglioramento prestazionale dimostrato. V42.5.3 propone il raggruppamento delle pagine contigue, con confronto esatto contro l'algoritmo originale: build e test ancora da confermare. Obiettivo 30 FPS reali, non raggiunto. Il percorso V41 ibrido e Graphics macOS restano separati.
+Host ARM64 AOT di BareMetalVI compilato e scena free roam visibile su M1 Max 32 GB. Picco HUD osservato 5,9 FPS; non una media stabile. La V42.5.2 è un esperimento di batching, non un miglioramento prestazionale dimostrato. La patch effettiva V42.5.3 raggruppa le pagine contigue. La build release dell’host ARM64 e gli 11 test sono stati ripetuti in una copia isolata. La misura in gioco resta da eseguire. Obiettivo 30 FPS reali, non raggiunto. Il percorso V41 ibrido e Graphics macOS restano separati.

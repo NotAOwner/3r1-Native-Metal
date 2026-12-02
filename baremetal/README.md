@@ -1,12 +1,20 @@
 # BareMetalVI track — V42
 
-Upstream: [BareMetalVI](https://github.com/BareMetalVI/BareMetalVI), pinned to `31ec834e583b49942413437665aba5c0834a07a7` (GPL-3.0). Upstream supplies the native host, HLE, shader translator and AOT path. Retain its license and attribution.
+Upstream [BareMetalVI](https://github.com/BareMetalVI/BareMetalVI/tree/31ec834e583b49942413437665aba5c0834a07a7)
+supplies the native host, HLE, shader translator and AOT path.
+Revision `31ec834e583b49942413437665aba5c0834a07a7` is the GPL-3.0 base for the
+patches. See the [GPL text](../upstream-notices/LICENSE).
 
-- [V42.5.3 proposed source patch](proposals/v42.5.3-memory-table.patch): archived from the proposed development procedure against the pinned upstream source. The patch text has been retrieved from GitHub after publication; it has not been compiled or run on a Mac by the publisher. The exact local applied patch, binary and test evidence remain pending.
-- [Technical checkpoint](../docs/V42_BAREMETALVI.md): performance observations and milestones.
+- [Actual V42.5.3 patch](patches/v42.5.3-memory-table.patch) was recovered from
+  the local checkpoint dated 2026-12-02 and matches the working Git diff
+  byte for byte. It is 5,537 bytes. SHA-256:
+  `c588adf8e5877d8b767130eb62692079fc09d446650c64469efb6ee42b20334a`.
+- [Earlier V42.5.3 proposal](proposals/v42.5.3-memory-table.patch) is the
+  separately archived proposed implementation. It is 9,718 bytes. SHA-256:
+  `675a90826911b54e5afa857f920ef5bff0301f77439946264335ba7acc228116`.
+- [Technical checkpoint](../docs/V42_BAREMETALVI.md) records build and test
+  evidence and prior performance observations.
 
-The proposal groups contiguous 64 KiB pages within the same pair and table block. It retains a test-only reference implementation and compares the entire table and pair state. It is not incremental table rebuilding. Do not apply it to a different upstream revision.
-
-Before testing in an isolated upstream checkout, verify the upstream revision, retain a clean backup, run `git apply --check` with the patch and run the existing and new address tests serially. Do not rebuild game-derived AOT modules solely for this host-only experiment unless ABI compatibility requires it.
-
-This folder is an archive of original research proposals, not a standalone launcher or a playable release. No derived game code, assets, save files, extracted shader containers or Apple converter binaries belong in it. The V41 hybrid track remains separate.
+In a clean checkout of the pinned upstream, use `git apply --check` with the
+actual patch, then apply it and run the address tests serially under Rust 1.98.1.
+This host-only memory-table change can be tested using synthetic inputs.
