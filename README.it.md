@@ -56,6 +56,6 @@ La baseline diagnostica V38.4.1 ha riportato 2,3 FPS mediani su cinque campioni,
 
 Il progetto [3r1 Graphics macOS](https://github.com/fabriziodee/3r1-Graphics-macOS) mantiene il percorso grafico di riferimento. Native Metal è un lavoro distinto di ricerca sull'esecuzione ARM64.
 
-La repository non è un installer. Alcuni sorgenti V41 sono nel branch research/v41-live-contract; la pubblicazione del codice V42.5.3 è in attesa dei test e della revisione delle licenze. Non vengono distribuiti file del gioco, shader estratti, runtime proprietari o chiavi. Utilizzare input ottenuti legalmente e rispettare le licenze dei componenti terzi.
+La repository non è un installer. Cinque file originali V41 sono stati copiati su main dal branch research/v41-live-contract con hash Git identici. La [proposta V42.5.3](baremetal/proposals/v42.5.3-memory-table.patch) è pubblicata come codice non validato; la patch locale effettiva e i risultati di compilazione/test restano da verificare. [Indice dei sorgenti](reports/source-archive-index.json) e [recupero storico](archive/README.md): l'archivio completo dalla V0 non è ancora verificato. Non vengono distribuiti file del gioco, shader estratti, runtime proprietari o chiavi. Utilizzare input ottenuti legalmente e rispettare le licenze dei componenti terzi.
 
 Progetto indipendente, non affiliato a Rockstar Games, Apple o ai maintainer di VIctory. Grazie a chi segue e contribuisce.
