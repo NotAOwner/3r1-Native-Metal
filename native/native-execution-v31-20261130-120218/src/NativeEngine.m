@@ -6,22 +6,27 @@
 }
 
 - (instancetype)init {
+    id<MTLDevice> device = MTLCreateSystemDefaultDevice();
+    if (!device)
+        return nil;
+    id<MTLCommandQueue> queue = [device newCommandQueue];
+    if (!queue)
+        return nil;
+
+    self = [self initWithDevice:device queue:queue];
+    self.queue.label = @"3r1 Native Metal V31";
+    return self;
+}
+
+- (instancetype)initWithDevice:(id<MTLDevice>)device
+                         queue:(id<MTLCommandQueue>)queue {
     self = [super init];
 
-    if (!self)
+    if (!self || !device || !queue || queue.device != device)
         return nil;
 
-    _device = MTLCreateSystemDefaultDevice();
-
-    if (!_device)
-        return nil;
-
-    _queue = [_device newCommandQueue];
-
-    if (!_queue)
-        return nil;
-
-    _queue.label = @"3r1 Native Metal V31";
+    _device = device;
+    _queue = queue;
 
     _resources = [NSMutableDictionary dictionary];
     _pipelines = [NSMutableDictionary dictionary];
@@ -76,7 +81,7 @@
     id<MTLComputePipelineState> pipeline =
         [self pipeline:pipelineID];
 
-    if (!command || !pipeline || !bind)
+    if (!command || command.device != self.device || !pipeline || !bind)
         return NO;
 
     if (!groups.width || !groups.height || !groups.depth)
