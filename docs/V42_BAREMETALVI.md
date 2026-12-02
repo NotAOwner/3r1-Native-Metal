@@ -70,6 +70,28 @@ rustup run 1.98.1 cargo test --locked --release -p baremetal-gpu --lib native::a
 rustup run 1.98.1 cargo build --locked --release -p baremetal
 ```
 
+## M4 Max reproduction — 2 December 2026
+
+A fresh checkout of the pinned BareMetalVI revision plus the exact applied
+patch was built on Apple M4 Max, 128 GiB, macOS 27.2.1, with native Rust 1.98.1.
+The resulting working diff matched the published patch byte for byte
+(SHA-256 `c588adf8e5877d8b767130eb62692079fc09d446650c64469efb6ee42b20334a`).
+
+- Serial release address tests: **11 passed, 0 failed, 0 ignored**;
+  1,026 other tests were filtered out and were not run.
+- Release host build passed. `file` and `lipo -archs` identify a Mach-O ARM64
+  executable; `--help` and `run --help` both exit successfully.
+- Host SHA-256:
+  `53a4a597c958e77c22b2fc35b5798b473334ba75f73f53b9bb78b2b5b1c39f61`.
+- Existing compiler warnings remain. These results do not constitute a clean
+  lint run, a GPU-output comparison, lifted game modules, gameplay or a speedup.
+
+The commands above were run with `CARGO_BUILD_TARGET=aarch64-apple-darwin`,
+`CARGO_BUILD_JOBS=4`, a separate output directory and the pinned toolchain's
+`bin` first on `PATH`. No game-derived inputs or Apple converter files were
+needed for these host/address checks. Live execution still needs the applicable
+runtime dependencies and locally generated ARM64 modules.
+
 ## Next gates
 
 1. Matched V42.5.3 gameplay comparison under the same settings, route and workload.
