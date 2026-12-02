@@ -133,8 +133,8 @@ with start/account controls. The 600.449-second run ended with expected code
 143, zero GPU work left and no fatal fault. Its highest logged frame was
 11,840; the last sample recorded and encoded 110,239 draws, with no missing
 pipelines/textures or dropped draws. This establishes visible startup UI and
-a clean bounded stop, not gameplay or a performance result. Input progression
-past that screen remains unconfirmed.
+a clean bounded stop, not gameplay or a performance result. That session did
+not establish progression past the start/account screen.
 That run's preparation covered 3,013 containers: 3,003 cached (60 cached
 refusals), two newly translated, eight newly refused and zero damaged, in
 74 seconds. These are different observed container sets, not a before/after
@@ -146,6 +146,53 @@ Cache records may include translation-option variants. Both categories arise
 in the GFX10-to-DXIL translator before Apple Metal Shader Converter; changing
 converter version alone cannot resolve those translation guards.
 
+### M4 Max character screens and refusal audit
+
+In a later manual session the tester reported reaching the character screens.
+Progression to the next screen and free-roam gameplay remain unverified. The
+recorded run reached its requested 600-second limit and stopped cleanly after
+600.226 seconds, with zero GPU work queued and no fatal fault logged. Its highest
+logged frame was 7,168; the last sample recorded and encoded 67,349 draws with
+zero missing pipelines/textures or dropped draws. No runtime refusal/work-drop
+events were found in that log. These counters do not establish correct output
+for every effect or identify why progression may fail. The next local manual
+test has a 30-minute limit; a longer limit does not fix shader translation.
+
+The startup count of 205 cached refusals grew as the runtime encountered more
+programs. A subsequent audit identified **256 refused shaders among 21,565
+observed containers**, using the exact translator build identity, encoding and
+native options. Container identities and refusal-record BLAKE3 checksums
+verified, with no missing entries or checksum failures. This is an observed
+corpus count, not a whole-game compatibility percentage or a regression against
+the earlier, smaller inventories.
+
+| Refusal category | Observed count |
+| --- | ---: |
+| Descriptor read only as ordinary data | 179 |
+| Lane-mask join with an untracked data value | 47 |
+| Mask read as a number after a vector instruction | 26 |
+| Barrier not proven uniform across console waves | 4 |
+| **Total** | **256** |
+
+All 256 reproduced with **the same refusal messages** on BareMetalVI snapshot
+[`a6c654dc`](https://github.com/BareMetalVI/BareMetalVI/commit/a6c654dcede065cd56d280fcc2a7682aea5d76c1).
+Of those results, 245 used unmodified upstream; the remaining 11 used temporary
+diagnostic printing without changes to lowering decisions. The original
+verified translation cache supplies the pinned `31ec834e` baseline. A redundant
+uncached baseline sweep was stopped before completion and is not reported as a
+passing or completed test. The diagnostic edits were removed from the source
+checkout afterward; no production shader change was installed.
+
+Representative diagnostics point to sampler-descriptor words read as data and
+to whole-quad pixel masks entering a numeric-mask path. These observations cover
+representatives, not every shader in those categories. All four categories are
+refused before Apple Metal Shader Converter; no converter-version workaround or
+compatibility fix has been validated. Next work needs original synthetic cases
+for the missing descriptor/mask semantics, proof of barrier convergence, and
+before/after corpus plus native-rendering checks for any proposed fix. Shader
+inputs, derived outputs, diagnostics and raw logs remain private; this record
+contains only aggregate observations.
+
 For upstream `tools/macos/lift-all.sh`, unset `CARGO_BUILD_TARGET`: that script
 expects its tools under the target directory's native `release/` folder. Keep
 `BAREMETAL_NO_HANG_WATCHDOG=1`, `BAREMETAL_UPSCALER=6` and
@@ -156,7 +203,7 @@ shared game lock and a clean SIGTERM stop, with all outputs outside the repo.
 
 ## Next gates
 
-1. Matched V42.5.3 gameplay comparison under the same settings, route and workload.
+1. Confirm progression beyond the character screens and validate gameplay; investigate the four refusal categories before drawing conclusions about missing rendering. Then run a matched V42.5.3 gameplay comparison under the same settings, route and workload.
 2. Descriptor and allocation-generation reuse without stale aliases; reduce global lock contention without removing ordering guarantees.
 3. Profile expensive GPU passes and improve actual execution; CPU-only optimization cannot meet the 33.3 ms budget.
 4. Verify sustained 10, 15 and 30 displayed gameplay FPS with frame-time distribution, responsiveness, visual review and memory pressure.
