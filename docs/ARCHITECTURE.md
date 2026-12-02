@@ -59,3 +59,9 @@ The path still involves CPU-assisted synchronization, XPC, per-job shared stagin
 ## Next design
 
 Resolve the live typed-buffer contract and verify import before comparing independent outputs. Preserve the original dispatch. For pipeline fusion, prove intervening reads, writes, barriers, aliases, constants and resource lifetimes. Expand only to measured candidates and compare end-to-end frame time before scaling offload.
+
+## V42 BareMetalVI path
+
+V42 runs through the upstream ARM64 host, Rust HLE and direct Metal backend. The V42.5.3 delta changes the native GPU page-table builder. It fills runs of 64 KiB pages that share the same pool pair and address bias. The address tests compare the generated table and pair state against the original implementation. See [the V42 checkpoint](V42_BAREMETALVI.md) for the upstream revision and evidence.
+
+Il percorso V42 usa l’host ARM64 e il backend Metal di BareMetalVI. La patch V42.5.3 raggruppa pagine contigue nelle ricostruzioni della tabella e verifica l’output contro l’algoritmo originale.

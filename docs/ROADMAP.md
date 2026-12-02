@@ -11,7 +11,7 @@
 | V42.4.2: UMA residency | Enabled experimentally | Confirmed pool residency mode, monitor memory |
 | V42.5.1: descriptor validation | Sampled equality passed | 197,228 sampled comparisons, zero differences / invalidations |
 | V42.5.2: descriptor acceleration | Local experiment running | Matched comparison still required |
-| V42.5.3: contiguous page-run rebuild | Proposed, not compiled/validated | Full table equality, pair identity/epoch, host build and rollback |
+| V42.5.3: contiguous page-run rebuild | Exact source archived; local build and address tests passed | Matched gameplay benchmark, with rollback available |
 | Incremental memory tables | Planned | Preserve mappings, aliasing and immutable in-flight snapshots |
 | Global lock / descriptor reuse | Planned | Correct ordering, lifetimes and reduced lock cost |
 | GPU pass optimization | Planned | Same-output validation and measured GPU duration reduction |

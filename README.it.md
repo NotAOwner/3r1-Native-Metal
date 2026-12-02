@@ -16,7 +16,7 @@ Host ARM64 AOT di [BareMetalVI](https://github.com/BareMetalVI/BareMetalVI), con
 | V42.5 | Profiler nativo; picco 5,9 FPS |
 | V42.5.1 | 197.228 confronti campionati, zero differenze e invalidazioni |
 | V42.5.2 | Batching sperimentale; beneficio controllato non dimostrato |
-| V42.5.3 | Ottimizzazione page table proposta; build e test in attesa |
+| V42.5.3 | Patch effettiva archiviata, build release riuscita e 11 test passati |
 
 [Checkpoint tecnico V42](docs/V42_BAREMETALVI.md). Obiettivo 30 FPS non raggiunto. Il progetto non è una release giocabile pubblica.
 
@@ -56,6 +56,10 @@ La baseline diagnostica V38.4.1 ha riportato 2,3 FPS mediani su cinque campioni,
 
 Il progetto [3r1 Graphics macOS](https://github.com/fabriziodee/3r1-Graphics-macOS) mantiene il percorso grafico di riferimento. Native Metal è un lavoro distinto di ricerca sull'esecuzione ARM64.
 
-La repository non è un installer. Cinque file originali V41 sono stati copiati su main dal branch research/v41-live-contract con hash Git identici. La [proposta V42.5.3](baremetal/proposals/v42.5.3-memory-table.patch) è pubblicata come codice non validato; la patch locale effettiva e i risultati di compilazione/test restano da verificare. [Indice dei sorgenti](reports/source-archive-index.json) e [recupero storico](archive/README.md): l'archivio completo dalla V0 non è ancora verificato. Non vengono distribuiti file del gioco, shader estratti, runtime proprietari o chiavi. Utilizzare input ottenuti legalmente e rispettare le licenze dei componenti terzi.
+La repository non è un installer. Cinque file originali V41 sono stati copiati su main dal branch research/v41-live-contract con hash Git identici. La [patch effettiva V42.5.3](baremetal/patches/v42.5.3-memory-table.patch) e la [proposta precedente](baremetal/proposals/v42.5.3-memory-table.patch) hanno provenienza e hash distinti. [Indice dei sorgenti](reports/source-archive-index.json) e [recupero storico](archive/README.md): l'archivio completo dalla V0 non è ancora verificato. Non vengono distribuiti file del gioco, shader estratti, runtime proprietari o chiavi. Utilizzare input ottenuti legalmente e rispettare le licenze dei componenti terzi.
 
 Progetto indipendente, non affiliato a Rockstar Games, Apple o ai maintainer di VIctory. Grazie a chi segue e contribuisce.
+
+## Recupero dei sorgenti
+
+La patch effettiva V42.5.3 è archiviata con lo SHA-256. I log locali registrano una build release riuscita e 11 test degli indirizzi passati. La verifica in gioco e il confronto prestazionale restano aperti. Il picco HUD documentato resta 5,9 FPS su M1 Max. Consulta il [manifest dei sorgenti](reports/recovered-sources.json) e la [procedura di sincronizzazione](docs/SOURCE_ARCHIVE.md).

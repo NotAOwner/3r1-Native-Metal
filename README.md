@@ -7,7 +7,7 @@
 ![Status](https://img.shields.io/badge/status-research-orange)
 ![Platform](https://img.shields.io/badge/platform-Apple%20Silicon-black)
 ![Backend](https://img.shields.io/badge/backend-Metal%20ARM64-blue)
-![Local checkpoint](https://img.shields.io/badge/local%20checkpoint-V42.5.2-555)
+![Local checkpoint](https://img.shields.io/badge/local%20checkpoint-V42.5.3-555)
 ![Stars](https://img.shields.io/github/stars/fabriziodee/3r1-Native-Metal?style=flat)
 
 ## Latest development — V42.5.3 (December 2, 2026)
@@ -22,9 +22,9 @@
 | V42.5 | Native profiling; 5.9 HUD FPS peak |
 | V42.5.1 | 197,228 sampled descriptor comparisons, zero differences / invalidations |
 | V42.5.2 | Experimental descriptor batching; running, no controlled gain established |
-| V42.5.3 | Contiguous-page-run optimization proposed; exact tests and build pending |
+| V42.5.3 | Exact applied patch archived; local release build and 11 address tests passed; gameplay benchmark pending |
 
-[Full V42 technical checkpoint](docs/V42_BAREMETALVI.md). The 30 FPS target remains open; no public playable release or end-to-end zero-copy claim.
+[Full V42 technical checkpoint](docs/V42_BAREMETALVI.md) · [Source archive and workflow](docs/SOURCE_ARCHIVE.md). The 30 FPS target remains open; no public playable release or end-to-end zero-copy claim.
 
 ## Historical hybrid track — V41
 
@@ -107,6 +107,6 @@ Related project: [3r1 Graphics macOS](https://github.com/fabriziodee/3r1-Graphic
 
 ## Availability and responsible research
 
-The repository contains historical native source snapshots, development documentation and local log-analysis tools. Five original V41 source/patch files have been copied to `main` from [research/v41-live-contract](https://github.com/fabriziodee/3r1-Native-Metal/tree/research/v41-live-contract), with identical Git blob hashes. The [V42.5.3 proposed patch](baremetal/proposals/v42.5.3-memory-table.patch) is archived; the exact locally applied revision and test/build evidence remain pending. See the [source archive index](reports/source-archive-index.json) and [historical recovery plan](archive/README.md). Complete V0–V42 source history is not yet verified. A clone alone is not a runnable build. No game executable, extracted shader binary, proprietary runtime, keys or assets are provided. Use legally obtained inputs; retain applicable third-party notices and review redistribution rights.
+The repository contains historical native source snapshots, development documentation and local log-analysis tools. Five original V41 source/patch files have been copied to `main` from [research/v41-live-contract](https://github.com/fabriziodee/3r1-Native-Metal/tree/research/v41-live-contract), with identical Git blob hashes. The [applied V42.5.3 patch](baremetal/patches/v42.5.3-memory-table.patch) and the [earlier proposal](baremetal/proposals/v42.5.3-memory-table.patch) have separate provenance and hashes. The [source manifest](reports/recovered-sources.json) maps exact historical bytes to checkpoints and dependencies. Complete V0–V42 source history is not yet verified. A clone alone is not a runnable build. No game executable, extracted shader binary, proprietary runtime, keys or assets are provided. Use legally obtained inputs; retain applicable third-party notices and review redistribution rights.
 
 Independent research, not affiliated with Rockstar Games, Apple or the VIctory maintainers. Thank you to everyone following, testing and contributing.

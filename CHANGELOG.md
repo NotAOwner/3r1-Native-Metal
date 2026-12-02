@@ -1,5 +1,11 @@
 # Changelog
 
+## Source recovery — 2026-12-02
+
+- Recover original Native UMA, bridge, texture, shader, execution and typed-buffer source alongside a standalone structural test.
+- Archive the exact applied V42.5.3 BareMetalVI patch and its build and test evidence. Preserve the earlier proposal.
+- Add SHA-256 verification, CI and a reviewed workflow for future archive updates.
+
 All entries describe experimental local development. A compiled component is not necessarily validated in gameplay, and a checkpoint is not a packaged release.
 
 ## 2026-12-02 — V42.1–V42.5.3 (local research)
