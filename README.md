@@ -7,10 +7,10 @@
 ![Status](https://img.shields.io/badge/status-research-orange)
 ![Platform](https://img.shields.io/badge/platform-Apple%20Silicon-black)
 ![Backend](https://img.shields.io/badge/backend-Metal%20ARM64-blue)
-![Local checkpoint](https://img.shields.io/badge/local%20checkpoint-V41.2-555)
+![Local checkpoint](https://img.shields.io/badge/local%20checkpoint-V41.3.5-555)
 ![Stars](https://img.shields.io/github/stars/fabriziodee/3r1-Native-Metal?style=flat)
 
-## Where we are — December 1, 2026
+## Where we are — December 2, 2026
 
 The reference GTA VI research runtime has reached free roam. We are investigating native Metal execution, resource ownership, descriptor reuse and synchronization on an Apple M1 Max with 32 GB of unified memory.
 
@@ -28,6 +28,16 @@ The reference GTA VI research runtime has reached free roam. We are investigatin
 | V41.2 | Rust runtime candidate compiled in 86 seconds, original dispatch retained | Compile-only |
 
 All measurements are developer-reported local results. They are not independently reproduced CI GPU results.
+
+## December 2 live update — V41.3.5
+
+The maintainer reports approximately five minutes of free-roam gameplay on M1 Max (32 GB), followed by an intentional exit. Initial black output improved as the scene loaded; observed peak was approximately 5 FPS. Diagnostic recording-rate estimates rose from roughly 1.4 to 3.5 FPS; these are not displayed-frame measurements or a controlled speedup.
+
+The new target shader observation hook (N4134) emitted 11 refusals and no accepted contracts. Original dispatch remains enabled. R1 is open; native resource import and replacement for this target are not validated. V41.4.1 admission diagnostics and placed-buffer support are proposed local work, not a verified build.
+
+PR #1 by dev-erik was merged after local M1 Max synthetic validation: 76 Python tests, 256/256 exact words, resource and ordering tests 32/32 each. These are synthetic results, not gameplay acceleration.
+
+A separate investigation of [BareMetalVI](https://github.com/BareMetalVI/BareMetalVI) is proposed to evaluate a Wine-free macOS host and experimental ARM64 recompilation. No integration or performance claim is made. Preserve the working hybrid checkpoint and respect upstream licensing.
 
 ## Architecture
 
