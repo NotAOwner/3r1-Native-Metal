@@ -44,6 +44,8 @@ Timers overlap; never add them as independent stages. Lock wait accumulates acro
 
 ## V42.5.3 proposed change
 
+The [proposed source patch](../baremetal/proposals/v42.5.3-memory-table.patch) is archived against the pinned upstream revision. It is not a verified export of the locally applied patch; build and tests are still pending.
+
 Upstream [addr.rs](https://github.com/BareMetalVI/BareMetalVI/blob/31ec834e583b49942413437665aba5c0834a07a7/crates/baremetal-gpu/src/native/addr.rs) rebuilds the two-level 64 KiB page table on mapping changes. The proposed local change groups contiguous pages with identical pair index and address bias, stopping at mapping, pool, 2 GiB chunk, level-2 block and 40-bit address boundaries. Preserve pair allocation order, epoch, null entries and immutable in-flight table lifetimes. Retain the reference builder under tests and compare entire output vectors, pair identities and epochs, including boundary cases and pool release/reuse. This accelerates full rebuilds; it is **not** an incremental table implementation.
 
 Acceptance: source matches pinned upstream before patch; backup source and host; run original and new Rust tests serially; build ARM64 host only; preserve AOT and cache; rollback on failure; then compare same save/route/settings with profiler off for FPS and on for diagnostics. No verified V42.5.3 test, build, patch digest or FPS result is available yet. Do not mark complete.
