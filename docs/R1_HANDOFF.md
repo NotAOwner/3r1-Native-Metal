@@ -22,6 +22,23 @@ and evidence tools are ready, but they cannot substitute for runtime evidence.
   relevant local Graphics/VIctory source checkouts found no V41.2/V41.3 or
   `N412` hook. This is a scoped search, not a claim about every file on the host.
 
+## Maintainer update — 2026-12-02
+
+Local V41.3.5 was built with Rust 1.100.0 using `cargo build --offline --release --target x86_64-pc-windows-gnu -p victory --features diagnostics -j 4`. Candidate SHA-256: `8976291d743a3481b8aac1dd24234ca0d65e4b046b79dd380dc401550be00374`. This is a reconstructed build procedure, not proof of the original V41.2 flags.
+
+Local cumulative V41.3.4 patch SHA-256: `5a415b82e204d5bbe6c8e2ce1d970bfa91880070fae57e8d1739659d13fc7f45`. Patch bytes, full base revision, V41 source and bridge/service provenance still require export and review.
+
+Target shader: `7de0f9db96ddd295`. Observation is after successful binding in the compute dispatch path. Root table 0, three UAV slots at byte offsets 0/32/64, CBV at 96. Sampling hits 0–7, 256, 1024, 4096 (job = hit + 1). Actual marker families:
+
+- `N4134 OBSERVED job=... slots=... cbv=... descriptor_stable=true same_shadow_overlap=false`
+- `N4134 VIEW job=... slot=... allocation=... generation=... format=... elements=... offset=... range=... backing=...`
+- `N4134 CONSTANT job=... allocation=... offset=... size=... host_size=...`
+- `N4134 REFUSED job=... original_path=true`
+
+Generation is descriptor generation, not backing allocation generation. Allocation identity and overlap checks are scoped to the runtime shadow; distinct-shadow aliasing and Metal resource identity are unresolved. Do not equate these markers with the N412 fixture grammar or treat refusal as admission.
+
+Maintainer reports five minutes of gameplay and intentional exit; 11 refusals, zero accepted contracts. Original dispatch preserved for this target. Next: reason-coded admission diagnostics, then reviewed source export and live identity verification. No R1 completion or R2 import claim.
+
 ## Minimum handoff needed
 
 | Input | Needed detail | What we can do locally |
