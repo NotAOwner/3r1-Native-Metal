@@ -7,10 +7,26 @@
 ![Status](https://img.shields.io/badge/status-research-orange)
 ![Platform](https://img.shields.io/badge/platform-Apple%20Silicon-black)
 ![Backend](https://img.shields.io/badge/backend-Metal%20ARM64-blue)
-![Local checkpoint](https://img.shields.io/badge/local%20checkpoint-V41.3.5-555)
+![Local checkpoint](https://img.shields.io/badge/local%20checkpoint-V42.5.3-555)
 ![Stars](https://img.shields.io/github/stars/fabriziodee/3r1-Native-Metal?style=flat)
 
-## Where we are — December 2, 2026
+## Latest development — V42.5.3 (December 2, 2026)
+
+**ARM64 AOT host running with direct Metal via upstream [BareMetalVI](https://github.com/BareMetalVI/BareMetalVI).** Local M1 Max (32 GB) free-roam rendering observed at 2.0–5.9 HUD FPS across different sessions. Peak 5.9 FPS is not sustained or a controlled speedup. Wine-free V42 is separate from the historical hybrid V41 track.
+
+| Version | Status |
+| --- | --- |
+| V42.2.1 | ARM64 AOT build passed locally |
+| V42.3.6 | Free-roam scene visible; shader prewarm completed |
+| V42.4.2 | Full UMA pool residency enabled; 3.9 HUD FPS observed |
+| V42.5 | Native profiling; 5.9 HUD FPS peak |
+| V42.5.1 | 197,228 sampled descriptor comparisons, zero differences / invalidations |
+| V42.5.2 | Experimental descriptor batching; running, no controlled gain established |
+| V42.5.3 | Exact applied patch archived; local release build and 11 address tests passed; gameplay benchmark pending |
+
+[Full V42 technical checkpoint](docs/V42_BAREMETALVI.md) · [Source archive and workflow](docs/SOURCE_ARCHIVE.md). The 30 FPS target remains open; no public playable release or end-to-end zero-copy claim.
+
+## Historical hybrid track — V41
 
 The reference GTA VI research runtime has reached free roam. We are investigating native Metal execution, resource ownership, descriptor reuse and synchronization on an Apple M1 Max with 32 GB of unified memory.
 
@@ -37,9 +53,9 @@ The new target shader observation hook (N4134) emitted 11 refusals and no accept
 
 PR #1 by dev-erik was merged after local M1 Max synthetic validation: 76 Python tests, 256/256 exact words, resource and ordering tests 32/32 each. These are synthetic results, not gameplay acceleration.
 
-A separate investigation of [BareMetalVI](https://github.com/BareMetalVI/BareMetalVI) is proposed to evaluate a Wine-free macOS host and experimental ARM64 recompilation. No integration or performance claim is made. Preserve the working hybrid checkpoint and respect upstream licensing.
+The separate BareMetalVI investigation has progressed to V42; see the [V42 checkpoint](docs/V42_BAREMETALVI.md). The historical hybrid checkpoint remains a fallback.
 
-## Architecture
+## Architecture — historical V41 hybrid track
 
 ```text
 VIctory / Wine / Rosetta
@@ -60,7 +76,7 @@ VIctory / Wine / Rosetta
 
 The solid routes above describe the default and bounded experimental execution paths; the dotted connection (`..>`) is not yet validated live.
 
-The current experimental path still relies on Wine, Rosetta, D3DMetal, CPU-assisted synchronization and GPU copies. Unified memory does not automatically make resources shareable across APIs or processes.
+The historical V41 experimental path still relies on Wine, Rosetta, D3DMetal, CPU-assisted synchronization and GPU copies. Unified memory does not automatically make resources shareable across APIs or processes.
 
 ## Performance
 
@@ -70,7 +86,7 @@ The current experimental path still relies on Wine, Rosetta, D3DMetal, CPU-assis
 | 30 real gameplay FPS | 33.33 ms | Not achieved |
 | 60 real gameplay FPS | 16.67 ms | Long-term research goal |
 
-The latest retained V38.4.1 diagnostic sample set has a median of 2.3 FPS (five samples). Older V36.9 samples reported 3.05 FPS under different workloads. Neither is a controlled comparison. No sustained FPS improvement is claimed, and no completion percentage is presented as measured readiness.
+The historical V38.4.1 diagnostic sample set has a median of 2.3 FPS (five samples). Older V36.9 samples reported 3.05 FPS under different workloads. Neither is a controlled comparison. No sustained FPS improvement is claimed, and no completion percentage is presented as measured readiness.
 
 ## Explore the project
 
@@ -91,6 +107,6 @@ Related project: [3r1 Graphics macOS](https://github.com/fabriziodee/3r1-Graphic
 
 ## Availability and responsible research
 
-The repository contains historical native source snapshots, development documentation and local log-analysis tools. The exact newer V41/V41.2 sources and runtime patches have not yet been exported and reviewed. A clone alone is not a runnable build. No game executable, extracted shader binary, proprietary runtime, keys or assets are provided. Use legally obtained inputs; retain applicable third-party notices and review redistribution rights.
+The repository contains historical native source snapshots, development documentation and local log-analysis tools. Five original V41 source/patch files have been copied to `main` from [research/v41-live-contract](https://github.com/fabriziodee/3r1-Native-Metal/tree/research/v41-live-contract), with identical Git blob hashes. The [applied V42.5.3 patch](baremetal/patches/v42.5.3-memory-table.patch) and the [earlier proposal](baremetal/proposals/v42.5.3-memory-table.patch) have separate provenance and hashes. The [source manifest](reports/recovered-sources.json) maps exact historical bytes to checkpoints and dependencies. Complete V0–V42 source history is not yet verified. A clone alone is not a runnable build. No game executable, extracted shader binary, proprietary runtime, keys or assets are provided. Use legally obtained inputs; retain applicable third-party notices and review redistribution rights.
 
 Independent research, not affiliated with Rockstar Games, Apple or the VIctory maintainers. Thank you to everyone following, testing and contributing.

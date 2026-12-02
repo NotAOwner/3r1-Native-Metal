@@ -1,14 +1,14 @@
 {
   "schema_version": 2,
-  "date": "2026-12-01",
+  "date": "2026-12-02",
   "project": "3r1 Native Metal ARM64 UMA",
   "hardware": {
     "chip": "Apple M1 Max",
     "unified_memory_gib": 32
   },
-  "reference": "Graphics V5",
+  "reference": "Graphics V5 (historical hybrid); BareMetalVI ARM64 AOT (V42)",
   "recovery_candidate": "V38.4.1",
-  "latest_local_checkpoint": "V41.2",
+  "latest_local_checkpoint": "V42.5.3",
   "evidence": "Developer-reported local terminal results; not independently reproduced",
   "free_roam_reached": true,
   "full_native_game_port": false,
@@ -65,7 +65,7 @@
     "local_repositories_found": 2,
     "heavy_files_relocated": false
   },
-  "next_gate": "V41.3: validate actual live bindings and ownership; retain original dispatch",
+  "next_gate": "V42.5.3: matched gameplay benchmark; hybrid R1 remains open separately",
   "targets": [
     {
       "fps": 15,
@@ -79,5 +79,75 @@
       "fps": 60,
       "achieved": false
     }
-  ]
+  ],
+  "latest_proposed_checkpoint": "V42.5.3",
+  "v42": {
+    "upstream": "https://github.com/BareMetalVI/BareMetalVI",
+    "upstream_commit": "31ec834e583b49942413437665aba5c0834a07a7",
+    "rust_version": "1.98.1",
+    "host_architecture": "arm64",
+    "aot_build_pass_reported": true,
+    "aot_dylibs": 18,
+    "wine_required": false,
+    "d3dmetal_required": false,
+    "free_roam_scene_visible": true,
+    "interactive_gameplay_independently_verified": false,
+    "shader_prewarm": {
+      "containers": 4670,
+      "already_cached": 4664,
+      "translated": 1,
+      "refused": 5,
+      "damaged": 0,
+      "seconds": 28.3,
+      "mesh_pairs": 0
+    },
+    "hud_observations": {
+      "v4236_fps": 2,
+      "v4242_fps": 3.9,
+      "v425_samples_fps": [
+        5.9,
+        3.9,
+        3.9,
+        4
+      ],
+      "peak_fps": 5.9,
+      "controlled_benchmark": false
+    },
+    "full_pool_residency_reported": true,
+    "descriptor_batch_check": {
+      "sampled_submissions": 30,
+      "compared": 197228,
+      "differences": 0,
+      "invalidated": 0,
+      "full_log_independently_verified": false
+    },
+    "v4252_profile": {
+      "samples": 15,
+      "median_wall_ms": 370.5,
+      "median_lagged_gpu_union_ms": 144.5,
+      "memory_pressure_available_indicator_percent": 17,
+      "system_gpu_utilization_percent": 80
+    },
+    "v4253": {
+      "status": "applied_patch_archived_local_release_build_and_address_tests_passed",
+      "patch_applied_verified": true,
+      "tests_verified": true,
+      "build_verified": true,
+      "fps_gain_verified": false,
+      "source_published": true,
+      "proposal_published": true,
+      "proposal_path": "baremetal/proposals/v42.5.3-memory-table.patch",
+      "source_published_scope": "exact local applied revision against the pinned public upstream; prior proposal retained separately",
+      "patch_path": "baremetal/patches/v42.5.3-memory-table.patch",
+      "patch_sha256": "c588adf8e5877d8b767130eb62692079fc09d446650c64469efb6ee42b20334a",
+      "address_tests_passed": 11,
+      "gameplay_verified": false,
+      "isolated_arm64_release_build_passed": true,
+      "isolated_address_tests_passed": 11
+    },
+    "documentation": "docs/V42_BAREMETALVI.md"
+  },
+  "source_archive_index": "reports/source-archive-index.json",
+  "complete_source_history_verified": false,
+  "recovered_sources": "reports/recovered-sources.json"
 }

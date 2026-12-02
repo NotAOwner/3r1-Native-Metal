@@ -1,0 +1,201 @@
+diff --git a/crates/baremetal-gpu/src/native/addr.rs b/crates/baremetal-gpu/src/native/addr.rs
+index 47c1cba..bbde3ef 100644
+--- a/crates/baremetal-gpu/src/native/addr.rs
++++ b/crates/baremetal-gpu/src/native/addr.rs
+@@ -142,7 +142,107 @@ pub fn pair_index(first: u32, n: u32) -> u32 {
+ }
+ 
+ /// The page table, in dwords: level 1, then the null block 0, then the blocks the mappings reach.
+-pub fn build(maps: &[Mapping], pairs: &mut Pairs, first: u32) -> Vec<u32> {
++
++pub fn build(
++    maps: &[Mapping],
++    pairs: &mut Pairs,
++    first: u32,
++) -> Vec<u32> {
++    let null = pair_index(first, 0);
++    let mut words = vec![0u32; LEVEL_1];
++
++    for _ in 0..BLOCK / 2 {
++        words.extend([null, 0]);
++    }
++
++    let mut last: Option<(PairKey, Option<u32>)> = None;
++
++    for m in maps {
++        let mut page = m.at.next_multiple_of(PAGE);
++
++        let end = ((m.at + m.len) & !(PAGE - 1))
++            .min(1u64 << 40);
++
++        while page < end {
++            let pool_at = m.offset + (page - m.at);
++
++            if pool_at + PAGE > m.pool_len {
++                break;
++            }
++
++            let key = PairKey {
++                pool: m.pool,
++                base: m.base,
++                len: m.pool_len,
++                chunk: pool_at / CHUNK,
++            };
++
++            let pair = match last {
++                Some((k, pair)) if k == key => pair,
++                _ => {
++                    let pair = pairs.pair(key);
++                    last = Some((key, pair));
++                    pair
++                }
++            };
++
++            let slot = (page >> 16) as usize & 0xFFF;
++
++            let count = ((end - page) / PAGE)
++                .min((m.pool_len - pool_at) / PAGE)
++                .min(
++                    (CHUNK - pool_at % CHUNK)
++                        .div_ceil(PAGE)
++                )
++                .min((4096 - slot) as u64);
++
++            debug_assert!(count > 0);
++
++            if let Some(pair) = pair {
++                let l1 = (page >> 28) as usize;
++
++                if words[l1] == 0 {
++                    words[l1] =
++                        (words.len() - LEVEL_1) as u32
++                        / BLOCK as u32;
++
++                    words.extend(
++                        (0..BLOCK / 2)
++                            .flat_map(|_| [null, 0])
++                    );
++                }
++
++                let at = LEVEL_1
++                    + words[l1] as usize * BLOCK
++                    + 2 * slot;
++
++                let in_view =
++                    pool_at - key.chunk * CHUNK;
++
++                let entry = [
++                    pair_index(first, pair),
++                    (page as u32)
++                        .wrapping_sub(in_view as u32),
++                ];
++
++                let stop = at + count as usize * 2;
++
++                for dst in words[at..stop]
++                    .chunks_exact_mut(2)
++                {
++                    dst.copy_from_slice(&entry);
++                }
++            }
++
++            page += count * PAGE;
++        }
++    }
++
++    words
++}
++
++#[cfg(test)]
++fn build_reference(maps: &[Mapping], pairs: &mut Pairs, first: u32) -> Vec<u32> {
+     let null = pair_index(first, 0);
+     let mut words = vec![0u32; LEVEL_1];
+     for _ in 0..BLOCK / 2 {
+@@ -529,3 +629,87 @@ mod tests {
+         assert_eq!(pairs.keys.len(), PAIRS - 1);
+     }
+ }
++
++
++#[cfg(test)]
++mod v4253_exact_tests {
++    use super::*;
++
++    #[test]
++    fn contiguous_runs_match_original() {
++        let mut old = Pairs::default();
++        let mut new = Pairs::default();
++
++        let mut maps = Vec::new();
++
++        for i in 0..96u64 {
++            let at = 0x1000_0000
++                + i * 0x0100_0000
++                + (i % 4) * 16384;
++
++            maps.push(Mapping {
++                at,
++                len: PAGE * (1 + i % 127),
++                pool: (i % 9) as usize + 1,
++                base: ((i % 9) + 1) as usize
++                    * 0x1_0000_0000usize,
++                pool_len: 3 * CHUNK,
++                offset: CHUNK - PAGE * 2
++                    + (i % 7) * 16384,
++            });
++        }
++
++        // L1 boundary.
++        maps.push(Mapping {
++            at: 0x7fff_0000,
++            len: 8 * PAGE,
++            pool: 30,
++            base: 0x30_0000_0000,
++            pool_len: 8 * PAGE,
++            offset: 0,
++        });
++
++        // Partial pool and 40-bit address boundary.
++        maps.push(Mapping {
++            at: (1u64 << 40) - 2 * PAGE,
++            len: 4 * PAGE,
++            pool: 31,
++            base: 0x31_0000_0000,
++            pool_len: PAGE + 16384,
++            offset: 0,
++        });
++
++        for first in [1000, 1000000] {
++            for subset in [
++                &maps[..0],
++                &maps[..32],
++                &maps[..],
++            ] {
++                let a = build_reference(
++                    subset, &mut old, first
++                );
++
++                let b = build(
++                    subset, &mut new, first
++                );
++
++                assert_eq!(a, b);
++                assert_eq!(old.keys, new.keys);
++                assert_eq!(old.epoch, new.epoch);
++            }
++        }
++
++        assert_eq!(
++            old.release(3),
++            new.release(3)
++        );
++
++        assert_eq!(
++            build_reference(&maps, &mut old, 1000),
++            build(&maps, &mut new, 1000)
++        );
++
++        assert_eq!(old.keys, new.keys);
++        assert_eq!(old.epoch, new.epoch);
++    }
++}

@@ -1,5 +1,26 @@
 # Engineering roadmap
 
+## Active V42 — BareMetalVI ARM64 AOT track (2026-12-02)
+
+[Technical checkpoint and evidence](V42_BAREMETALVI.md). This is separate from the historical V41 R1–R4 hybrid research gates below. Upstream BareMetalVI supplies the native host, HLE, AOT and Metal backend; 3r1 is evaluating and optimizing this path on M1 Max 32 GB.
+
+| Milestone | State | Exit evidence |
+| --- | --- | --- |
+| V42.1–2.1: ARM64 host / AOT | Local build passed | Mach-O ARM64 host and lifted modules |
+| V42.3.6: free-roam rendering / prewarm | Local observation | Visible scene, 4,670 containers processed, save integrity |
+| V42.4.2: UMA residency | Enabled experimentally | Confirmed pool residency mode, monitor memory |
+| V42.5.1: descriptor validation | Sampled equality passed | 197,228 sampled comparisons, zero differences / invalidations |
+| V42.5.2: descriptor acceleration | Local experiment running | Matched comparison still required |
+| V42.5.3: contiguous page-run rebuild | Exact source archived; local build and address tests passed | Matched gameplay benchmark, with rollback available |
+| Incremental memory tables | Planned | Preserve mappings, aliasing and immutable in-flight snapshots |
+| Global lock / descriptor reuse | Planned | Correct ordering, lifetimes and reduced lock cost |
+| GPU pass optimization | Planned | Same-output validation and measured GPU duration reduction |
+| 10 / 15 / 30 sustained displayed FPS | Open | Matched route, frame-time distribution, responsiveness and visual review |
+
+Observed peak: 5.9 HUD FPS, not a sustained benchmark. Latest V42.5.2 sample median wall time: 370.5 ms; lagged GPU busy-union median: 144.5 ms. No controlled gain claimed. Do not equate V42 with completion of the hybrid R1–R4 gates.
+
+## Historical V41 hybrid track
+
 Checkpoints describe evidence, not percentage of completion. All targets require
 real gameplay measurements. The public source catalog and the local V41.2
 candidate are different artifacts: this roadmap keeps their evidence separate.
@@ -12,7 +33,7 @@ candidate are different artifacts: this roadmap keeps their evidence separate.
 | Public foundation | P1 — reusable resource contract | Tests define registration, replacement, duplicate rejection and resource lifetime | Complete | Repeated GPU runs, invalid-input tests and no leaked resource references |
 | Public foundation | P2 — command ordering and synchronization | Explicit same-queue and shared-event ordering tests | Complete | Ordered results under stress; failure paths preserve the original work |
 | Public foundation | P3 — structured evidence | Sanitized reports distinguish build, output equality, synchronization and performance | Complete | Reproducible report schema and documented benchmark procedure |
-| Runtime integration | R1 — V41.3 live contract | Identify an actual target's descriptor, backing allocation, view, generation and CBV layout | Blocked on the unpublished candidate | Sanitized marker evidence from the exact runtime; original dispatch retained |
+| Runtime integration | R1 — V41.3 live contract | Identify an actual target's descriptor, backing allocation, view, generation and CBV layout | Source published; candidate integration unverified | Sanitized marker evidence from the exact runtime; original dispatch retained |
 | Runtime integration | R2 — imported resource shadow path | Import one admitted resource and compare native output while original rendering remains authoritative | Blocked on R1 | Independent byte-exact comparison and completed GPU fences |
 | Runtime integration | R3 — guarded replacement | Bypass only a proven eligible dispatch with fail-closed recovery | Blocked on R2 | Repeated correct outputs, writeback completion and fallback evidence |
 | Runtime integration | R4 — measured gameplay | Determine whether native work helps free-roam frame time | Blocked on R3 | Matched baseline/candidate runs, frame-time distribution, memory pressure and visual review |
@@ -22,7 +43,7 @@ candidate are different artifacts: this roadmap keeps their evidence separate.
 | Area | Completed | Remaining | What unblocks the next item |
 | --- | ---: | ---: | --- |
 | Public foundation | 4 / 4 | 0 | Nothing; P0–P3 are validated by the public synthetic runner. |
-| Runtime integration | 0 / 4 | R1–R4 | The exact local V41.2/V41.3 candidate and its reviewed patch set. |
+| Runtime integration | 0 / 4 | R1–R4 | Confirm the V41 base, candidate delta, bridge/service and launcher. |
 | Gameplay measurement | 0 / 1 | Matched free-roam benchmark | R3 must preserve output and fences before a performance comparison is meaningful. |
 
 The public foundation proves generated workloads on one local Metal device. It
@@ -34,7 +55,7 @@ flowchart LR
     P0[P0: provenance<br/>complete] --> P1[P1: resources<br/>complete]
     P1 --> P2[P2: ordering<br/>complete]
     P2 --> P3[P3: evidence<br/>complete]
-    V[Exact V41.2/V41.3 candidate<br/>needed] --> R1[R1: live contract]
+    V[V41 sources published<br/>integration inputs needed] --> R1[R1: live contract]
     R1 --> R2[R2: shadow import]
     R2 --> R3[R3: guarded replacement]
     R3 --> R4[R4: matched gameplay]
@@ -87,18 +108,19 @@ started from synthetic evidence alone.
 
 ### R1 — V41.3 live contract
 
-**Status:** blocked until the exact local candidate source, patch set and
-versioned launcher are available for review.
+**Status:** selected source and patch files are published; the complete
+candidate build and launch contract remains unverified.
 
-Rechecked on 2026-12-02: upstream Native Metal at `c741ab9` includes the merged
-[public validation PR #1](https://github.com/fabriziodee/3r1-Native-Metal/pull/1)
-and the maintainer's partial V41.3.5 handoff. The actual N4134 field names,
-sampling policy and candidate digest are documented, but the reviewed patch
-bytes, exact base revision and bridge/service provenance are still pending.
-The linked Graphics repository at `fb5a5ed` and the relevant local VIctory source
-checkouts do not supply this integration. See the [R1 source handoff](R1_HANDOFF.md)
-for the missing inputs. A candidate executable can be built locally from the
-complete source handoff; a prebuilt binary is not a prerequisite.
+Rechecked on 2026-12-02 against upstream `bb0816c`: merged PR #3 publishes
+`native/N41BufferViews.h`, `native/N41BufferViews.m` and the V41.2, V41.3.4 and
+V41.4.1 patches on main. These source files match the research branch; the
+source archive also supplies the separate, pinned V42.5.3 patch. The V41
+candidate's exact base revision, any V41.3.4-to-V41.3.5 delta, bridge/service
+provenance and compatible launch configuration still need confirmation.
+The N4134 diagnostic summary is ready for source review and sanitized samples;
+its generated fixtures do not establish live admission. See the
+[R1 source handoff](R1_HANDOFF.md). A candidate executable can be built locally
+from a complete source handoff; a prebuilt binary is not a prerequisite.
 
 - [x] Add a local fail-closed checker for sanitized bounded-marker evidence; it rejects malformed, incomplete, conflicting and out-of-bounds records.
 - [x] Add a local provenance-manifest tool that records only artifact filenames, sizes and SHA-256 digests.
@@ -121,7 +143,7 @@ The completed preparation tools do not complete the five live R1 tasks. The
 remaining runtime checklist is R1: 5, R2: 5, R3: 4 and R4: 5 tasks (19 total).
 See [bundle review and its limits](REPRODUCE.md#verify-the-r1-evidence-bundle).
 
-Latest public validation (2026-12-02, Apple M4 Max): 76 Python tests passed;
+Public foundation acceptance (2026-12-02): 76 Python tests passed;
 V31 produced 256/256 exact words; resource and ordering workloads each passed
 32/32 iterations with Metal API validation. Final review also added rejection
 of mismatched queue/command-buffer devices, exclusive creation of provenance
@@ -129,7 +151,10 @@ and preflight reports, and complete synthetic-report provenance/step checks.
 
 N4134 diagnostic follow-up: 94 Python tests passed, including 18 new tests for
 the published marker shapes, refusal accounting, opaque values, output safety
-and rejection of live records by the older N412 fixture checker.
+and rejection of live records by the older N412 fixture checker. After merging
+upstream `bb0816c`, all 94 tests and all 91 archived-path checks passed again.
+Fresh M4 Max synthetic Metal validation produced 256/256 exact words and
+32/32 resource and ordering iterations with Metal API validation enabled.
 
 ### R2 — Imported resource shadow path
 

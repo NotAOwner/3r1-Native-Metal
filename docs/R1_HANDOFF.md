@@ -6,27 +6,30 @@ and evidence tools are ready, but they cannot substitute for runtime evidence.
 
 ## What is available
 
-- Native Metal upstream is at
-  [`fffe22d74d8bdb6bff790e6bef2f1f7f8b2f8948`](https://github.com/fabriziodee/3r1-Native-Metal/commit/fffe22d74d8bdb6bff790e6bef2f1f7f8b2f8948).
-  Its only published branch is `main`; the branch/tag, release, pull-request and
-  issue listings contained no candidate handoff at the time checked.
-- The pinned [README](https://github.com/fabriziodee/3r1-Native-Metal/blob/fffe22d74d8bdb6bff790e6bef2f1f7f8b2f8948/README.md#availability-and-responsible-research)
-  explicitly says the exact V41/V41.2 source and runtime patches have not been
-  exported. The [source catalog](https://github.com/fabriziodee/3r1-Native-Metal/blob/fffe22d74d8bdb6bff790e6bef2f1f7f8b2f8948/native/README.md)
-  describes historical snapshots, not a unified current build.
-- Graphics macOS is at
-  [`fb5a5ed453b235850a942bbdd6e85a60d933496f`](https://github.com/fabriziodee/3r1-Graphics-macOS/commit/fb5a5ed453b235850a942bbdd6e85a60d933496f).
-  Its Graphics V5 build procedure provides a separate reference runtime, not
-  the Native Metal V41.2 diagnostic candidate.
-- The local Project Master has no candidate handoff, and searches of the
-  relevant local Graphics/VIctory source checkouts found no V41.2/V41.3 or
-  `N412` hook. This is a scoped search, not a claim about every file on the host.
+- Upstream `main` at
+  [`bb0816c`](https://github.com/fabriziodee/3r1-Native-Metal/commit/bb0816c48f772b710c1ccf11af71eb5a27c2bad5)
+  includes merged PR #3's source archive and PR #4's static build audit.
+- The V41 typed-view files (`native/N41BufferViews.h` and `.m`) and V41.2,
+  V41.3.4 and V41.4.1 patches are now public on main. Their bytes match
+  `research/v41-live-contract`; that branch's earlier unpublished-bundle note
+  is historical. The archive and build-audit branches are already merged.
+- The V41.3.4 patch confirms the four N4134 marker strings below, zero-based
+  view-slot enumeration, descriptor-key rechecks and the observation/refusal
+  split. This source review does not prove which revision ran live or resolve
+  allocation lifetime and cross-shadow aliasing.
+- The [V42 checkpoint](V42_BAREMETALVI.md) supplies a separate BareMetalVI base
+  revision and exact V42.5.3 memory-table patch. That native ARM64 host can be
+  built and its address tests run without game inputs. It does not complete
+  the historical V41 hybrid contract.
+- The [Graphics reference](GRAPHICS_REFERENCE.md) remains a separate runtime.
+  The remaining V41 inputs are the exact base, any V41.3.4-to-V41.3.5 delta,
+  bridge/service provenance and a compatible launch configuration.
 
 ## Maintainer update — 2026-12-02
 
 Local V41.3.5 was built with Rust 1.100.0 using `cargo build --offline --release --target x86_64-pc-windows-gnu -p victory --features diagnostics -j 4`. Candidate SHA-256: `8976291d743a3481b8aac1dd24234ca0d65e4b046b79dd380dc401550be00374`. This is a reconstructed build procedure, not proof of the original V41.2 flags.
 
-Local cumulative V41.3.4 patch SHA-256: `5a415b82e204d5bbe6c8e2ce1d970bfa91880070fae57e8d1739659d13fc7f45`. Patch bytes, full base revision, V41 source and bridge/service provenance still require export and review.
+Local cumulative V41.3.4 patch SHA-256: `5a415b82e204d5bbe6c8e2ce1d970bfa91880070fae57e8d1739659d13fc7f45`. The patch bytes and V41 typed-view source are now published and their archive hashes verify. The full base revision, any subsequent candidate delta and bridge/service provenance still require confirmation.
 
 Target shader: `7de0f9db96ddd295`. Observation is after successful binding in the compute dispatch path. Root table 0, three UAV slots at byte offsets 0/32/64, CBV at 96. Sampling hits 0–7, 256, 1024, 4096 (job = hit + 1). Actual marker families:
 
@@ -37,7 +40,7 @@ Target shader: `7de0f9db96ddd295`. Observation is after successful binding in th
 
 Generation is descriptor generation, not backing allocation generation. Allocation identity and overlap checks are scoped to the runtime shadow; distinct-shadow aliasing and Metal resource identity are unresolved. Do not equate these markers with the N412 fixture grammar or treat refusal as admission.
 
-Maintainer reports five minutes of gameplay and intentional exit; 11 refusals, zero accepted contracts. Original dispatch preserved for this target. Next: reason-coded admission diagnostics, then reviewed source export and live identity verification. No R1 completion or R2 import claim.
+Maintainer reports five minutes of gameplay and intentional exit; 11 refusals, zero accepted contracts. Original dispatch preserved for this target. V41.4.1 reason-coded diagnostic source is now archived, but its build and live evidence remain separate from this V41.3.5 report. No R1 completion or R2 import claim.
 
 ## Minimum handoff needed
 
@@ -54,8 +57,8 @@ must not be described as the maintainer's original compiled artifact. Game
 content and the game executable do not provide these development inputs.
 
 The current marker examples are generated fixtures. Their passing checks do not
-establish that the unpublished hook emits the same grammar, or that its numeric
-and identity fields have the semantics assumed by the evidence checker.
+establish that the published hook was loaded in a particular runtime, or that
+its identity fields prove allocation lifetime and cross-shadow alias safety.
 
 ## Work after receipt
 
@@ -83,11 +86,11 @@ live contract will pass. Resource import and output comparison remain R2 work.
 
 An independent M4 Max test has been offered in the
 [handoff request](https://github.com/fabriziodee/3r1-Native-Metal/pull/1#issuecomment-7337785856).
-Still needed: the full base revision and patch bytes (including any V41.3.4 to
-V41.3.5 delta), matching bridge/service code and provenance, compatible launch
-configuration, and small sanitized examples confirming the value encodings.
-No source archive, private-channel invitation or runtime package has been
-received as part of this request.
+The public source archive now supplies the selected patch bytes. Still needed:
+the full base revision, any V41.3.4-to-V41.3.5 delta, matching bridge/service
+code and provenance, compatible launch configuration, and small sanitized
+examples tied to the exact candidate. No direct reply to the M4 Max request
+has been received at this checkpoint.
 
 ## Maintainer request template
 
@@ -95,12 +98,11 @@ We have reproduced the public synthetic Metal workloads on an Apple M4 Max and
 prepared local provenance and bounded-marker review tools. We would like to
 continue with the V41.3 live-contract gate, retaining the original dispatch.
 
-Could you publish a reviewable V41/V41.2 source branch or ordered patch set with
-its base revision, build commands/toolchain, and required PE/Unix bridge and
-ARM64 service versions? We also need a sanitized reference launcher/configuration
-and the diagnostic target/slot plus actual N412 field definitions and observation
-points. The current public checkout contains historical snapshots, so we cannot
-reproduce the documented candidate yet. We can build our own executable from
+The selected V41 source and patch files are now public. Could you confirm their
+exact base revision and patch order, any V41.3.4-to-V41.3.5 delta, and the required
+PE/Unix bridge and ARM64 service versions? We also need a sanitized reference
+launcher/configuration and a small N4134 sample tied to that candidate. These
+remaining integration inputs are needed to reproduce the documented candidate. We can build our own executable from
 source; no game files, extracted shaders, proprietary binaries or private logs
 are needed for this source handoff.
 

@@ -1,0 +1,374 @@
+--- a/crates/victory-gpu/src/descriptor/host.rs
++++ b/crates/victory-gpu/src/descriptor/host.rs
+@@ -436,6 +436,22 @@
+ pub(crate) static FLIPPED: [std::sync::atomic::AtomicU64; 2] = [const { std::sync::atomic::AtomicU64::new(0) }; 2];
+ 
+ /// The key of the record at `handle`, a view's descriptor slot; 0: none.
++#[cfg(feature = "diagnostics")]
++pub(crate) fn native_descriptor_key_413(
++    handle: u64
++) -> Option<(u32, u32)> {
++    let key = record_key(handle);
++    if key == 0 {
++        return None;
++    }
++    let index = key as u32;
++    let generation = (key >> 32) as u32;
++    if generation == 0 {
++        return None;
++    }
++    Some((index, generation))
++}
++
+ fn record_key(handle: u64) -> u64 {
+     // SAFETY: the handle is a descriptor slot in title memory.
+     let [tag, i, generation] = unsafe { (handle as *const [u32; 3]).read_unaligned() };
+@@ -3577,16 +3593,19 @@
+ #[cfg(feature = "diagnostics")]
+ #[derive(Debug)]
+ pub(crate) struct NativeBufferContract412 {
+-    format: u32,
+-    first_element: u64,
+-    elements: u32,
+-    stride: u32,
+-    raw: bool,
+-    host_offset: u64,
+-    bytes: u64,
+-    backing_bytes: u64,
+-    shadow_identity: usize,
+-    supported_layout: bool,
++    pub(crate) format: u32,
++    pub(crate) first_element: u64,
++    pub(crate) elements: u32,
++    pub(crate) stride: u32,
++    pub(crate) raw: bool,
++    pub(crate) host_offset: u64,
++    pub(crate) bytes: u64,
++    pub(crate) backing_bytes: u64,
++    pub(crate) allocation_id: u64,
++    pub(crate) logical_offset: u64,
++    pub(crate) logical_bytes: u64,
++    pub(crate) in_place: bool,
++    pub(crate) supported_layout: bool,
+ }
+ 
+ #[cfg(feature = "diagnostics")]
+@@ -3625,6 +3644,13 @@
+     }
+ 
+     let (shadow,address,bytes) = buffer_copy(view)?;
++
++    let logical_offset = shadow.offset_in(address)?;
++    let (_, logical_bytes) = shadow.span();
++
++    if logical_offset.checked_add(bytes)? > logical_bytes {
++        return None;
++    }
+ 
+     let offset = shadow.offset(address);
+     let width = shadow.width();
+@@ -3655,8 +3681,10 @@
+         host_offset: offset,
+         bytes,
+         backing_bytes: width,
+-        shadow_identity:
+-            std::sync::Arc::as_ptr(&shadow) as usize,
++        allocation_id: shadow.id(),
++        logical_offset,
++        logical_bytes,
++        in_place: shadow.in_place(),
+         supported_layout: supported,
+     })
+ }
+@@ -4218,6 +4246,67 @@
+ /// whole 256s, and at most the 64 KiB a shader can index. The host removes
+ /// the device for a larger view, and the title's heap holds such sizes in
+ /// slots it does not use.
++#[cfg(feature = "diagnostics")]
++#[derive(Debug)]
++pub(crate) struct NativeConstantContract413 {
++    pub(crate) allocation_id: u64,
++    pub(crate) logical_offset: u64,
++    pub(crate) logical_bytes: u64,
++    pub(crate) host_offset: u64,
++    pub(crate) backing_bytes: u64,
++    pub(crate) size: u32,
++    pub(crate) host_size: u32,
++    pub(crate) in_place: bool,
++}
++
++#[cfg(feature = "diagnostics")]
++pub(crate) fn native_constant_contract_413(
++    view: &View
++) -> Option<NativeConstantContract413> {
++    let &View::Constant(address, size) = view else {
++        return None;
++    };
++
++    if size != 32 {
++        return None;
++    }
++
++    let shadow = crate::shadow::find(
++        address, u64::from(size)
++    )?;
++
++    let logical_offset = shadow.offset_in(address)?;
++    let (_, logical_bytes) = shadow.span();
++
++    if logical_offset.checked_add(u64::from(size))?
++        > logical_bytes
++    {
++        return None;
++    }
++
++    let host_offset = shadow.offset(address);
++    let backing_bytes = shadow.width();
++    let host_size = constant_bytes(size);
++
++    if shadow.gpu(address) % 256 != 0
++        || host_offset.checked_add(u64::from(host_size))?
++            > backing_bytes
++    {
++        return None;
++    }
++
++    Some(NativeConstantContract413 {
++        allocation_id: shadow.id(),
++        logical_offset,
++        logical_bytes,
++        host_offset,
++        backing_bytes,
++        size,
++        host_size,
++        in_place: shadow.in_place(),
++    })
++}
++
+ fn constant_bytes(size: u32) -> u32 {
+     const LARGEST: u32 = 64 << 10;
+     size.min(LARGEST).next_multiple_of(256)
+--- a/crates/victory-gpu/src/draw.rs
++++ b/crates/victory-gpu/src/draw.rs
+@@ -3215,87 +3215,159 @@
+                 #[cfg(feature = "diagnostics")]
+         let native_shadow_365 = (|| {
+ 
++
+             if p.stages.len() == 1
+                 && p.stages.first().is_some_and(
+                     |s| s.shader.hash.as_str()
+                         == "7de0f9db96ddd295"
+                 )
+             {
+-                use std::sync::atomic::AtomicU64;
+-
+-                static N412_HITS: AtomicU64 =
+-                    AtomicU64::new(0);
+-
+-                let hit = N412_HITS.fetch_add(
+-                    1,
+-                    std::sync::atomic::Ordering::Relaxed
++                use crate::descriptor::host::{
++                    native_descriptor_key_413,
++                    native_buffer_contract_412,
++                    native_constant_contract_413,
++                };
++
++                static HITS_4134:
++                    std::sync::atomic::AtomicU64 =
++                    std::sync::atomic::AtomicU64::new(0);
++
++                let hit = HITS_4134.fetch_add(
++                    1, Ordering::Relaxed
+                 );
+ 
+-                if hit < 8
+-                    || matches!(hit,256 | 1024 | 4096)
++                if hit < 8 ||
++                    matches!(hit, 256 | 1024 | 4096)
+                 {
+-                    eprintln!(
+-                        "N412 TARGET hit={} groups={}x{}x{} user4={:?}",
+-                        hit,x,y,z,self.user.get(4)
+-                    );
+-
+-                    if let Some(Root::Table(table)) =
+-                        self.compute.get(0)
+-                    {
++                    let observed = (|| {
++                        let Root::Table(table) =
++                            self.compute.get(0)?
++                        else {
++                            return None;
++                        };
++
+                         let table = *table;
+-
+-                        if let Some(heap) =
+-                            self.heap_of(table)
+-                        {
+-                            for slot in 0u64..3 {
+-                                let contract = table
+-                                    .checked_add(slot * 32)
+-                                    .filter(
+-                                        |h| heap.index(*h)
+-                                            .is_some()
+-                                    )
+-                                    .and_then(
+-                                        crate::descriptor::view
+-                                    )
+-                                    .and_then(|view| {
+-                                        crate::descriptor::host::
+-                                            native_buffer_contract_412(
+-                                                &view
+-                                            )
+-                                    });
+-
+-                                eprintln!(
+-                                    "N412 SLOT hit={} slot={} contract={:?}",
+-                                    hit,slot,contract
+-                                );
++                        let heap = self.heap_of(table)?;
++
++                        let mut slots = Vec::new();
++                        let mut keys = Vec::new();
++
++                        for slot in 0u64..3 {
++                            let handle =
++                                table.checked_add(slot * 32)?;
++
++                            heap.index(handle)?;
++
++                            let key =
++                                native_descriptor_key_413(handle)?;
++
++                            let view =
++                                crate::descriptor::view(handle)?;
++
++                            let c =
++                                native_buffer_contract_412(&view)?;
++
++                            if !c.supported_layout {
++                                return None;
+                             }
+ 
+-                            let cbv32 = table
+-                                .checked_add(96)
+-                                .filter(
+-                                    |h| heap.index(*h)
+-                                        .is_some()
++                            if native_descriptor_key_413(handle)
++                                != Some(key)
++                            {
++                                return None;
++                            }
++
++                            keys.push((handle, key));
++                            slots.push(c);
++                        }
++
++                        let handle = table.checked_add(96)?;
++                        heap.index(handle)?;
++
++                        let key =
++                            native_descriptor_key_413(handle)?;
++
++                        let view =
++                            crate::descriptor::view(handle)?;
++
++                        let cbv =
++                            native_constant_contract_413(&view)?;
++
++                        keys.push((handle, key));
++
++                        let overlaps =
++                            |a: u64, n: u64, b: u64, m: u64|
++                            -> Option<bool> {
++                                Some(
++                                    a < b.checked_add(m)?
++                                    && b < a.checked_add(n)?
+                                 )
+-                                .and_then(
+-                                    crate::descriptor::view
+-                                )
+-                                .is_some_and(|view| {
+-                                    matches!(
+-                                        view,
+-                                        View::Constant(_,32)
+-                                    )
+-                                });
+-
++                            };
++
++                        for (i, a) in slots.iter().enumerate() {
++                            for b in slots.iter().skip(i + 1) {
++                                if a.allocation_id == b.allocation_id
++                                    && overlaps(
++                                        a.host_offset, a.bytes,
++                                        b.host_offset, b.bytes
++                                    )?
++                                {
++                                    return None;
++                                }
++                            }
++
++                            if a.allocation_id == cbv.allocation_id
++                                && overlaps(
++                                    a.host_offset, a.bytes,
++                                    cbv.host_offset,
++                                    u64::from(cbv.host_size)
++                                )?
++                            {
++                                return None;
++                            }
++                        }
++
++                        for &(handle, key) in &keys {
++                            if native_descriptor_key_413(handle)
++                                != Some(key)
++                            {
++                                return None;
++                            }
++                        }
++
++                        Some((slots, cbv, keys))
++                    })();
++
++                    if let Some((slots, cbv, keys)) = observed {
++                        eprintln!(
++                            "N4134 OBSERVED job={} slots={} cbv={} descriptor_stable=true same_shadow_overlap=false",
++                            hit + 1, slots.len(), cbv.size
++                        );
++
++                        for (i, c) in slots.iter().enumerate() {
+                             eprintln!(
+-                                "N412 CBV hit={} size32={}",
+-                                hit,cbv32
++                                "N4134 VIEW job={} slot={} allocation={} generation={} format={} elements={} offset={} range={} backing={}",
++                                hit + 1, i, c.allocation_id,
++                                keys[i].1.1, c.format, c.elements,
++                                c.host_offset, c.bytes,
++                                c.backing_bytes
+                             );
+                         }
++
++                        eprintln!(
++                            "N4134 CONSTANT job={} allocation={} offset={} size={} host_size={}",
++                            hit + 1, cbv.allocation_id,
++                            cbv.host_offset, cbv.size,
++                            cbv.host_size
++                        );
++                    } else {
++                        eprintln!(
++                            "N4134 REFUSED job={} original_path=true",
++                            hit + 1
++                        );
+                     }
+                 }
+             }
+-
+-
+ 
+             use std::sync::atomic::{
+                 AtomicBool,AtomicUsize

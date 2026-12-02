@@ -1,4 +1,8 @@
-# Current development checkpoint — V41.2
+# Current development checkpoint — V42.5.3
+
+Date: 2026-12-02. See [V42 BareMetalVI ARM64 AOT checkpoint](V42_BAREMETALVI.md) for the latest evidence. V42.5.2 is the last reported gameplay candidate. The archived V42.5.3 delta passed a local release build and 11 address tests. The observed 5.9 FPS HUD peak comes from the earlier V42.5 session. The next V42 gate is a matched gameplay benchmark. The V41 hybrid gates remain open separately.
+
+## Historical V41.2 checkpoint
 
 Date: 2026-12-01. Reference: M1 Max / 32 GB UMA, Graphics V5, recovery candidate V38.4.1. Free roam reached in the reference runtime.
 

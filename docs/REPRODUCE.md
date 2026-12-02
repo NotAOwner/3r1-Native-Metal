@@ -89,7 +89,7 @@ and may contain local paths; review them before sharing.
 
 This is bounded validation of the **public V31 engine**. It does not validate
 second-physical-device behavior, allocator-failure recovery, cross-process
-resource sharing, D3DMetal integration, the unpublished V41.2 candidate, real
+resource sharing, D3DMetal integration, the complete V41 candidate integration, real
 game shaders, visual fidelity or gameplay performance.
 
 ## Automated public checks
@@ -107,7 +107,8 @@ execute Metal workloads or establish a live contract. Run the separate
 
 ## N4134 live diagnostic review
 
-For the V41.3.5 field names published in the [maintainer handoff](R1_HANDOFF.md),
+For the V41.3.5 field names in the [maintainer handoff](R1_HANDOFF.md),
+now also present in the [published V41.3.4 patch](../patches/v4134-cumulative.patch),
 use this separate diagnostic command:
 
 ```sh

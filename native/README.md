@@ -9,6 +9,6 @@ These versioned folders are experimental source snapshots retained at their orig
 | Wine interface and synchronization | V34.4, V34.9–V34.9.3 |
 | Real shader offload and live routing | V35, V36, V36.5 |
 
-Newer local experiments (V37–V41.2) are documented in [checkpoint](../docs/CHECKPOINT.md) and [validation](../docs/VALIDATION.md). Exact local revisions have not been reviewed and exported in this update. No reconstructed replacement source is passed off as the compiled local revision.
+V37–V40 remain incompletely archived; see [checkpoint](../docs/CHECKPOINT.md) and [validation](../docs/VALIDATION.md). V41 typed-buffer interface and implementation plus three cumulative runtime patches were recovered byte-for-byte from `research/v41-live-contract` onto `main`. See [archive index](../reports/source-archive-index.json) for exact Git blob IDs. The [exact V42.5.3 patch](../baremetal/patches/v42.5.3-memory-table.patch) is archived against pinned upstream BareMetalVI. See the [recovery manifest](../reports/recovered-sources.json) for the additional native snapshots. Historical V0–V30 gaps are tracked in [archive](../archive/README.md). No reconstructed replacement source is passed off as the compiled local revision.
 
 When exporting future code, preserve historical paths, update the manifest and document build inputs, ownership, synchronization, licensing and validation status. Do not include proprietary payloads, compiled game-derived shaders or runtime binaries.

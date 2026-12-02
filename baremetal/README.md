@@ -1,0 +1,20 @@
+# BareMetalVI track — V42
+
+Upstream [BareMetalVI](https://github.com/BareMetalVI/BareMetalVI/tree/31ec834e583b49942413437665aba5c0834a07a7)
+supplies the native host, HLE, shader translator and AOT path.
+Revision `31ec834e583b49942413437665aba5c0834a07a7` is the GPL-3.0 base for the
+patches. See the [GPL text](../upstream-notices/LICENSE).
+
+- [Actual V42.5.3 patch](patches/v42.5.3-memory-table.patch) was recovered from
+  the local checkpoint dated 2026-12-02 and matches the working Git diff
+  byte for byte. It is 5,537 bytes. SHA-256:
+  `c588adf8e5877d8b767130eb62692079fc09d446650c64469efb6ee42b20334a`.
+- [Earlier V42.5.3 proposal](proposals/v42.5.3-memory-table.patch) is the
+  separately archived proposed implementation. It is 9,718 bytes. SHA-256:
+  `675a90826911b54e5afa857f920ef5bff0301f77439946264335ba7acc228116`.
+- [Technical checkpoint](../docs/V42_BAREMETALVI.md) records build and test
+  evidence and prior performance observations.
+
+In a clean checkout of the pinned upstream, use `git apply --check` with the
+actual patch, then apply it and run the address tests serially under Rust 1.98.1.
+This host-only memory-table change can be tested using synthetic inputs.
