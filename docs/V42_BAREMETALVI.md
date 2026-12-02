@@ -83,14 +83,56 @@ The resulting working diff matched the published patch byte for byte
   executable; `--help` and `run --help` both exit successfully.
 - Host SHA-256:
   `53a4a597c958e77c22b2fc35b5798b473334ba75f73f53b9bb78b2b5b1c39f61`.
-- Existing compiler warnings remain. These results do not constitute a clean
-  lint run, a GPU-output comparison, lifted game modules, gameplay or a speedup.
+- Existing compiler warnings remain. These initial host/address checks alone
+  do not establish a clean lint run, GPU-output equality, gameplay or a speedup.
+  The subsequent local module and rendering checks are recorded below.
 
 The commands above were run with `CARGO_BUILD_TARGET=aarch64-apple-darwin`,
 `CARGO_BUILD_JOBS=4`, a separate output directory and the pinned toolchain's
 `bin` first on `PATH`. No game-derived inputs or Apple converter files were
-needed for these host/address checks. Live execution still needs the applicable
-runtime dependencies and locally generated ARM64 modules.
+needed for these host/address checks.
+
+### M4 Max module build and bounded startup
+
+A subsequent local check used the runtime-recognized Series 1.0.2.1 input and
+isolated saves/cache. Inputs, generated code, libraries and raw logs remain
+outside Git; only aggregate observations are recorded here.
+
+- AOT translation reported **453,783 functions, zero stubs**, across 17 input
+  images. All 332 objects compiled and all **18 libraries** (including the
+  shared runtime) linked and were verified as Mach-O ARM64. This is a build
+  result, not proof of semantic correctness for every translated function.
+- Apple-signed Metal Shader Converter 3.0 and 4.0 beta 3 each passed
+  `triangle_offscreen` and `mesh_triangle_direct_and_indirect_read_title_memory`
+  from `baremetal-metal`, with `BAREMETAL_REQUIRE_GPU=1` and one test thread:
+  **four passed, zero failed or ignored**. Other GPU tests were not run.
+- A non-executing load check completed successfully: seven required title DLLs
+  mapped; the main executable bound 53 HLE, 325 host and 209 title imports,
+  with zero stubs and no missing title DLLs.
+- With converter 3.0, Series S, requested 1280x720/upscaler 6, and explicit
+  `BAREMETAL_LOG=info`, a 150-second headless run reached **logged frame 2,624**.
+  The last native draw sample reported **38,488 recorded and encoded draws**,
+  with zero missing pipelines, missing textures or dropped draws in that sample.
+- Shader preparation reported 2,833 containers: 2,823 cached, one translated,
+  nine refused and zero damaged, in 59 seconds. Those refusals remain open.
+- The timed stop returned the host's expected code 143 after 150.214 seconds,
+  with zero GPU work left queued, no fatal fault logged and no missing-function
+  exit. Earlier checks inherited a warnings-only filter, so their missing frame
+  logs cannot establish whether frames were produced.
+- A clean unpatched reference host at the same pinned revision was also built
+  as ARM64 and passed `--help`; no matched gameplay comparison has been run.
+
+The observed frames may include startup, menus or movies. Their visual contents
+and free-roam gameplay were not inspected, and the frame count is not an FPS
+measurement or a demonstrated improvement over the reference.
+
+For upstream `tools/macos/lift-all.sh`, unset `CARGO_BUILD_TARGET`: that script
+expects its tools under the target directory's native `release/` folder. Keep
+`BAREMETAL_NO_HANG_WATCHDOG=1`, `BAREMETAL_UPSCALER=6` and
+`BAREMETAL_OUTPUT=1280x720` consistent between lifting and running. This build
+used four compiler workers, then six with completed objects preserved and the
+original compiler flags and input hashes rechecked. Runtime checks used the
+shared game lock and a clean SIGTERM stop, with all outputs outside the repo.
 
 ## Next gates
 
