@@ -134,8 +134,13 @@
       "tests_verified": false,
       "build_verified": false,
       "fps_gain_verified": false,
-      "source_published": false
+      "source_published": false,
+      "proposal_published": true,
+      "proposal_path": "baremetal/proposals/v42.5.3-memory-table.patch",
+      "source_published_scope": "exact local applied revision not verified; proposed patch archived separately"
     },
     "documentation": "docs/V42_BAREMETALVI.md"
-  }
+  },
+  "source_archive_index": "reports/source-archive-index.json",
+  "complete_source_history_verified": false
 }
