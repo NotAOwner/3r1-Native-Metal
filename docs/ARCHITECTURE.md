@@ -1,5 +1,19 @@
 # Architecture — V41.2 checkpoint
 
+## Active V42 architecture — separate ARM64 AOT experiment
+
+V42 uses upstream [BareMetalVI](https://github.com/BareMetalVI/BareMetalVI), pinned to `31ec834e583b49942413437665aba5c0834a07a7`, rather than the hybrid bridge described below.
+
+```text
+Locally lifted ARM64 title modules
+    -> ARM64 BareMetalVI host / Rust HLE
+    -> native descriptor and memory-table preparation
+    -> direct Metal backend / command queues
+    -> display
+```
+
+Full pool residency is opt-in on the M1 Max 32 GB. Descriptor batching is experimental. V42.5.3 proposes faster contiguous page-run reconstruction, not an incremental table or a proven speedup. See [V42 evidence](V42_BAREMETALVI.md). No claim of complete compatibility, end-to-end zero-copy or 30 FPS. The following architecture documents the historical V41 hybrid path; its integration gates remain open.
+
 ## Current buffer integration
 
 V41 adds an ARM64 typed-view cache for existing shared Metal buffers (RGBA16Uint / RGBA32Uint). V41.2 adds a separate Rust diagnostic hook to resolve a target UAV view through the existing shadow-buffer path. These components compile but are not yet connected by a verified live import. The view resolver may select a different backing allocation; descriptor staging, mirroring and generation must be respected.
