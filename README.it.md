@@ -4,7 +4,23 @@
 
 [English](README.md) · [Checkpoint](docs/CHECKPOINT.md) · [Roadmap](docs/ROADMAP.md) · [Architettura](docs/ARCHITECTURE.md) · [Contribuire](CONTRIBUTING.md)
 
-## Aggiornamento — 1 dicembre 2026
+## Aggiornamento V42.5.3 — 2 dicembre 2026
+
+Host ARM64 AOT di [BareMetalVI](https://github.com/BareMetalVI/BareMetalVI), con backend Metal diretto, compilato localmente sul M1 Max 32 GB. Scena free roam visibile senza Wine nel percorso V42; campioni HUD da 2,0 a 5,9 FPS in sessioni differenti. Il picco non è una media stabile.
+
+| Versione | Stato |
+| --- | --- |
+| V42.2.1 | Build AOT ARM64 completata |
+| V42.3.6 | Free roam visibile e prewarm completato |
+| V42.4.2 | Full UMA Residency attiva; 3,9 FPS osservati |
+| V42.5 | Profiler nativo; picco 5,9 FPS |
+| V42.5.1 | 197.228 confronti campionati, zero differenze e invalidazioni |
+| V42.5.2 | Batching sperimentale; beneficio controllato non dimostrato |
+| V42.5.3 | Ottimizzazione page table proposta; build e test in attesa |
+
+[Checkpoint tecnico V42](docs/V42_BAREMETALVI.md). Obiettivo 30 FPS non raggiunto. Il progetto non è una release giocabile pubblica.
+
+## Percorso ibrido storico — V41
 
 Il runtime di riferimento GTA VI ha raggiunto il free roam. La ricerca si concentra su esecuzione Metal nativa, proprietà delle risorse, riutilizzo dei descrittori e sincronizzazione sul MacBook Pro M1 Max con 32 GB di memoria unificata.
 
@@ -21,7 +37,7 @@ Il runtime di riferimento GTA VI ha raggiunto il free roam. La ricerca si concen
 | V41 | Libreria ARM64 per viste tipizzate compilata |
 | V41.2 | Runtime Rust compilato in 86 secondi; dispatch originale preservato |
 
-I risultati sono riportati dallo sviluppatore e non sono stati riprodotti indipendentemente. L'attuale percorso è ibrido: Wine, Rosetta e D3DMetal gestiscono le operazioni non sostituite. UMA non implica automaticamente zero-copy.
+I risultati sono riportati dallo sviluppatore e non sono stati riprodotti indipendentemente. Il percorso storico V41 è ibrido: Wine, Rosetta e D3DMetal gestiscono le operazioni non sostituite. UMA non implica automaticamente zero-copy.
 
 ## Prestazioni
 
@@ -29,7 +45,7 @@ La baseline diagnostica V38.4.1 ha riportato 2,3 FPS mediani su cinque campioni,
 
 ## Organizzazione e sviluppo
 
-- [Checkpoint](docs/CHECKPOINT.md): stato e prossimo intervento V41.3.
+- [Checkpoint](docs/CHECKPOINT.md): stato dei percorsi V42 e V41.
 - [Architettura](docs/ARCHITECTURE.md): risorse, bridge e sincronizzazione.
 - [Roadmap](docs/ROADMAP.md): criteri di accettazione.
 - [Validazione](docs/VALIDATION.md): risultati e limiti.
@@ -40,6 +56,6 @@ La baseline diagnostica V38.4.1 ha riportato 2,3 FPS mediani su cinque campioni,
 
 Il progetto [3r1 Graphics macOS](https://github.com/fabriziodee/3r1-Graphics-macOS) mantiene il percorso grafico di riferimento. Native Metal è un lavoro distinto di ricerca sull'esecuzione ARM64.
 
-La repository non è un installer. I sorgenti esatti più recenti V41/V41.2 non sono ancora sincronizzati e revisionati per la pubblicazione. Non vengono distribuiti file del gioco, shader estratti, runtime proprietari o chiavi. Utilizzare input ottenuti legalmente e rispettare le licenze dei componenti terzi.
+La repository non è un installer. Alcuni sorgenti V41 sono nel branch research/v41-live-contract; la pubblicazione del codice V42.5.3 è in attesa dei test e della revisione delle licenze. Non vengono distribuiti file del gioco, shader estratti, runtime proprietari o chiavi. Utilizzare input ottenuti legalmente e rispettare le licenze dei componenti terzi.
 
 Progetto indipendente, non affiliato a Rockstar Games, Apple o ai maintainer di VIctory. Grazie a chi segue e contribuisce.
