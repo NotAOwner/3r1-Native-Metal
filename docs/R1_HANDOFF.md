@@ -64,8 +64,12 @@ and identity fields have the semantics assumed by the evidence checker.
    Keep the working reference available.
 2. Verify the actual loaded executable, bridge and service in a candidate
    session. Hashing files on disk alone does not establish what was loaded.
-3. Collect bounded `N412 TARGET`, `N412 SLOT` and `N412 CBV` records during a live
-   free-roam session. Keep the original dispatch enabled.
+3. Collect bounded `N4134 OBSERVED`, `N4134 VIEW`, `N4134 CONSTANT` and
+   `N4134 REFUSED` records for the documented V41.3.5 candidate during a live
+   free-roam session. Confirm concrete field encodings and any schema changes
+   with the exported hook. Keep the original dispatch enabled. Review them with
+   the [N4134 diagnostic tool](REPRODUCE.md#n4134-live-diagnostic-review), not the
+   older N412 fixture preflight. Eleven refusals remain zero admitted contracts.
 4. Resolve the actual shader, descriptor type, format, element count, byte
    interval, backing allocation, view generation, CBV layout and aliases after
    the relevant descriptor updates. Missing ownership or identity evidence
@@ -76,6 +80,14 @@ and identity fields have the semantics assumed by the evidence checker.
 
 The handoff enables implementation and testing; it does not guarantee that the
 live contract will pass. Resource import and output comparison remain R2 work.
+
+An independent M4 Max test has been offered in the
+[handoff request](https://github.com/fabriziodee/3r1-Native-Metal/pull/1#issuecomment-7337785856).
+Still needed: the full base revision and patch bytes (including any V41.3.4 to
+V41.3.5 delta), matching bridge/service code and provenance, compatible launch
+configuration, and small sanitized examples confirming the value encodings.
+No source archive, private-channel invitation or runtime package has been
+received as part of this request.
 
 ## Maintainer request template
 

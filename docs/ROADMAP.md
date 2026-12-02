@@ -105,9 +105,10 @@ not a prerequisite for starting that work.
 - [x] Add one local preflight that combines provenance verification with bounded marker-evidence admission.
 - [x] Verify saved evidence bundles by rebuilding their preflight summary, rechecking artifact hashes and recording input-file digests.
 - [x] Exercise malformed markers, numeric bounds, invalid JSON/report types, changed artifacts and safe report creation with generated fixtures.
+- [x] Add a separate N4134 diagnostic summary using the published field names; keep refusals and observations out of contract admission, and leave unconfirmed value encodings opaque.
 - [ ] Record the candidate source revision, patch digest, executable digest and reference launcher digest.
 - [ ] Launch the versioned candidate and prove the intended executable, bridge and service were loaded.
-- [ ] Collect only the bounded `N412 TARGET`, `N412 SLOT` and `N412 CBV` markers during free roam.
+- [ ] Collect the documented candidate's bounded `N4134 OBSERVED`, `VIEW`, `CONSTANT` and `REFUSED` diagnostics during free roam; confirm their value encodings against the exported hook.
 - [ ] Resolve target shader identity, descriptor type, format, element count, offset, range, backing allocation, view generation and aliasing.
 - [ ] Write an admission rule that retains the original dispatch whenever any field is unsupported or changes during the job.
 
@@ -123,6 +124,10 @@ V31 produced 256/256 exact words; resource and ordering workloads each passed
 32/32 iterations with Metal API validation. Final review also added rejection
 of mismatched queue/command-buffer devices, exclusive creation of provenance
 and preflight reports, and complete synthetic-report provenance/step checks.
+
+N4134 diagnostic follow-up: 94 Python tests passed, including 18 new tests for
+the published marker shapes, refusal accounting, opaque values, output safety
+and rejection of live records by the older N412 fixture checker.
 
 ### R2 — Imported resource shadow path
 
