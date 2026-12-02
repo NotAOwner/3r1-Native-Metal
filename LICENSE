@@ -1,0 +1,10 @@
+3r1 Native Metal — scope of licensing notices
+
+See individual source files and their corresponding notices for applicable
+terms. Publication of first-party snapshots does not grant a general
+repository-wide license or change the terms of existing contributions.
+
+The BareMetalVI patch in baremetal/patches/ and the related proposal derive
+from BareMetalVI and are distributed under GNU GPL version 3. See
+upstream-notices/LICENSE and baremetal/README.md for the source revision and
+instructions for obtaining its corresponding upstream source.
