@@ -2,6 +2,17 @@
 
 All entries describe experimental local development. A compiled component is not necessarily validated in gameplay, and a checkpoint is not a packaged release.
 
+## 2026-12-02 — V42.1–V42.5.3 (local research)
+
+- V42.1–2.1: upstream BareMetalVI ARM64 host and AOT modules built locally.
+- V42.3.2–6: file descriptor limit fix, offline shader prewarm (4,670 containers), existing local save imported and free-roam scene visible.
+- V42.4.2: opt-in full pool residency; 3.9 HUD FPS observed.
+- V42.5: native profiler, peak HUD 5.9 FPS; not sustained.
+- V42.5.1: 197,228 sampled descriptor comparisons without differences or invalidations.
+- V42.5.2: experimental batch acceleration; no matched speedup demonstrated.
+- V42.5.3: proposed contiguous-page-run builder optimization and exact reference comparison; local compile/tests pending. Not an incremental table implementation.
+- See [technical checkpoint](docs/V42_BAREMETALVI.md); no proprietary files, derived title code or binaries published.
+
 ## 2026-12-01 — V41.2 local checkpoint and public project organization
 
 - V41 ARM64 typed-buffer view library compiled; bounded cache for shared-buffer views.
