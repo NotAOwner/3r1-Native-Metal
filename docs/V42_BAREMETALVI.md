@@ -23,7 +23,7 @@ Updated 2026-12-02. **V42.5.3 is archived from the exact locally applied source.
 | V42.5 | Native frame profiler enabled; four HUD samples 5.9, 3.9, 3.9, 4.0 FPS | Peak 5.9, not sustained |
 | V42.5.1 | Upstream descriptor batch check mode: 30 displayed submission summaries, 197,228 comparisons, 0 differences, 0 invalidations | Sampled descriptor equality, not full renderer proof |
 | V42.5.2 | Descriptor batch acceleration requested, runtime reached world; 15 recent profiler intervals analyzed | Running local experiment; no controlled gain established |
-| V42.5.3 | Applied contiguous-page-run builder optimization and reference equality tests in native/addr.rs | Local release build log passed; 11 address tests reproduced; gameplay benchmark pending |
+| V42.5.3 | Applied contiguous-page-run builder optimization and reference equality tests in native/addr.rs | ARM64 release build and 11 address tests reproduced; gameplay benchmark pending |
 
 ## Performance and memory
 
@@ -56,7 +56,8 @@ and address bias. Runs end at the mapping, pool, chunk, level-2 block or
 identities and epochs, including pool release and reuse.
 
 The local checkpoint logs record a successful release build and 11 passed
-address tests. An isolated checkout reproduced all 11 tests with Rust 1.98.1.
+address tests. An isolated checkout reproduced the 11 tests and built a
+Mach-O ARM64 release host with Rust 1.98.1.
 No V42.5.3 gameplay measurements are available. The archive work reused no
 game-derived inputs and compiled only the synthetic test suite and host.
 
@@ -81,4 +82,4 @@ Keep V41 and Graphics macOS fallback paths unchanged. R1–R4 for the historical
 
 ## Sintesi italiana
 
-Host ARM64 AOT di BareMetalVI compilato e scena free roam visibile su M1 Max 32 GB. Picco HUD osservato 5,9 FPS; non una media stabile. La V42.5.2 è un esperimento di batching, non un miglioramento prestazionale dimostrato. La patch effettiva V42.5.3 raggruppa le pagine contigue. La build release risulta riuscita nel log locale e gli 11 test sono stati ripetuti in una copia isolata. La misura in gioco resta da eseguire. Obiettivo 30 FPS reali, non raggiunto. Il percorso V41 ibrido e Graphics macOS restano separati.
+Host ARM64 AOT di BareMetalVI compilato e scena free roam visibile su M1 Max 32 GB. Picco HUD osservato 5,9 FPS; non una media stabile. La V42.5.2 è un esperimento di batching, non un miglioramento prestazionale dimostrato. La patch effettiva V42.5.3 raggruppa le pagine contigue. La build release dell’host ARM64 e gli 11 test sono stati ripetuti in una copia isolata. La misura in gioco resta da eseguire. Obiettivo 30 FPS reali, non raggiunto. Il percorso V41 ibrido e Graphics macOS restano separati.

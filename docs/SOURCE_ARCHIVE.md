@@ -31,6 +31,12 @@ source. The structural binding-index test uses `rustc --test` and the standard
 library, with `rustc --edition 2024 --test`. Several other archived files require external fixtures or separate
 dependencies, as listed per checkpoint in the manifest.
 
+On M1 Max, the unnumbered UMA prototype passed all eight coherence rounds. The
+V2/V3 Metal hosts compiled and both clients passed Cargo check on the Windows
+MSVC target. The structural test passed three cases. The V40.1 Objective-C host
+compiled. Its separate Metal kernel requires the standalone Xcode Metal
+Toolchain component for offline compilation.
+
 See [the V42 checkpoint](V42_BAREMETALVI.md) for the applicable BareMetalVI
 revision, Rust version and reproduction steps. GPU timing numbers remain
 associated with their original experiments.

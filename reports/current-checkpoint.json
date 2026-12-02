@@ -141,7 +141,9 @@
       "patch_path": "baremetal/patches/v42.5.3-memory-table.patch",
       "patch_sha256": "c588adf8e5877d8b767130eb62692079fc09d446650c64469efb6ee42b20334a",
       "address_tests_passed": 11,
-      "gameplay_verified": false
+      "gameplay_verified": false,
+      "isolated_arm64_release_build_passed": true,
+      "isolated_address_tests_passed": 11
     },
     "documentation": "docs/V42_BAREMETALVI.md"
   },
