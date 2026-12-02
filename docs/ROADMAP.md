@@ -1,5 +1,26 @@
 # Engineering roadmap
 
+## Active V42 — BareMetalVI ARM64 AOT track (2026-12-02)
+
+[Technical checkpoint and evidence](V42_BAREMETALVI.md). This is separate from the historical V41 R1–R4 hybrid research gates below. Upstream BareMetalVI supplies the native host, HLE, AOT and Metal backend; 3r1 is evaluating and optimizing this path on M1 Max 32 GB.
+
+| Milestone | State | Exit evidence |
+| --- | --- | --- |
+| V42.1–2.1: ARM64 host / AOT | Local build passed | Mach-O ARM64 host and lifted modules |
+| V42.3.6: free-roam rendering / prewarm | Local observation | Visible scene, 4,670 containers processed, save integrity |
+| V42.4.2: UMA residency | Enabled experimentally | Confirmed pool residency mode, monitor memory |
+| V42.5.1: descriptor validation | Sampled equality passed | 197,228 sampled comparisons, zero differences / invalidations |
+| V42.5.2: descriptor acceleration | Local experiment running | Matched comparison still required |
+| V42.5.3: contiguous page-run rebuild | Proposed, not compiled/validated | Full table equality, pair identity/epoch, host build and rollback |
+| Incremental memory tables | Planned | Preserve mappings, aliasing and immutable in-flight snapshots |
+| Global lock / descriptor reuse | Planned | Correct ordering, lifetimes and reduced lock cost |
+| GPU pass optimization | Planned | Same-output validation and measured GPU duration reduction |
+| 10 / 15 / 30 sustained displayed FPS | Open | Matched route, frame-time distribution, responsiveness and visual review |
+
+Observed peak: 5.9 HUD FPS, not a sustained benchmark. Latest V42.5.2 sample median wall time: 370.5 ms; lagged GPU busy-union median: 144.5 ms. No controlled gain claimed. Do not equate V42 with completion of the hybrid R1–R4 gates.
+
+## Historical V41 hybrid track
+
 Checkpoints describe evidence, not percentage of completion. All targets require
 real gameplay measurements. The public source catalog and the local V41.2
 candidate are different artifacts: this roadmap keeps their evidence separate.
@@ -90,10 +111,7 @@ started from synthetic evidence alone.
 **Status:** blocked until the exact local candidate source, patch set and
 versioned launcher are available for review.
 
-Rechecked on 2026-12-02: upstream Native Metal remains at `fffe22d`, with
-one branch (`main`), no tags, releases, pull requests or issues. The linked
-Graphics repository at `fb5a5ed` and the relevant local VIctory source checkouts
-do not supply the V41/N412 integration. See the [R1 source handoff](R1_HANDOFF.md)
+Earlier source review identified missing V41/N412 integration inputs. Selected V41 patch/source files are now present on [research/v41-live-contract](https://github.com/fabriziodee/3r1-Native-Metal/tree/research/v41-live-contract); their presence does not establish a complete, validated live integration. See the [R1 source handoff](R1_HANDOFF.md)
 for the missing inputs and a maintainer request template. A candidate executable
 can be built locally from the complete source handoff; a prebuilt binary is
 not a prerequisite for starting that work.
@@ -118,7 +136,7 @@ The completed preparation tools do not complete the five live R1 tasks. The
 remaining runtime checklist is R1: 5, R2: 5, R3: 4 and R4: 5 tasks (19 total).
 See [bundle review and its limits](REPRODUCE.md#verify-the-r1-evidence-bundle).
 
-Latest public validation (2026-12-02, Apple M4 Max): 76 Python tests passed;
+Latest reported public synthetic validation (2026-12-02): 76 Python tests passed;
 V31 produced 256/256 exact words; resource and ordering workloads each passed
 32/32 iterations with Metal API validation. Final review also added rejection
 of mismatched queue/command-buffer devices, exclusive creation of provenance
