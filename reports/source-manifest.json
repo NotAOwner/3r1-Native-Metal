@@ -25,14 +25,24 @@
     "sha256": "fa1fe1e21fa459d15c0878ba8848588b58bd793968da89437c7e047cafd8ac84"
   },
   {
+    "path": "native/native-execution-v31-20261130-120218/src/resource-contract.m",
+    "bytes": 7589,
+    "sha256": "90053ef2a2c172f3809df9dcd389ee6e5b504195f0414b00752d30b957660aca"
+  },
+  {
+    "path": "native/native-execution-v31-20261130-120218/src/ordering-contract.m",
+    "bytes": 7512,
+    "sha256": "30f91d65a462a78e8ded1156bd2a39170810bd84fb5b4eb650a3f49e2943db70"
+  },
+  {
     "path": "native/native-execution-v31-20261130-120218/src/NativeEngine.m",
-    "bytes": 2619,
-    "sha256": "5b44c16c269f0f90a84b4642b7cb40cbc1ade0ecbc2e97ffc2fdebb5079d3fc6"
+    "bytes": 2957,
+    "sha256": "1343bb0ec55229d584254d32c6aed53c68bc4f94840ea483c1f75e0ceddcd72b"
   },
   {
     "path": "native/native-execution-v31-20261130-120218/src/NativeEngine.h",
-    "bytes": 948,
-    "sha256": "1e550b487d6f486246bbccd6404357c305a77cc77851c938b32f99661e6ce961"
+    "bytes": 1116,
+    "sha256": "f4c1f8aef749aeab8bf3292905f7d05eb2bcea550cf5f1afa670c1a2700ab8a4"
   },
   {
     "path": "native/native-shader-integration-v32-20261130-120520/src/Replay.m",

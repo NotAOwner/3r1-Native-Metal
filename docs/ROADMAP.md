@@ -1,6 +1,160 @@
 # Engineering roadmap
 
-Checkpoints describe evidence, not percentage of completion. All targets require real gameplay measurements.
+Checkpoints describe evidence, not percentage of completion. All targets require
+real gameplay measurements. The public source catalog and the local V41.2
+candidate are different artifacts: this roadmap keeps their evidence separate.
+
+## Delivery map
+
+| Track | Milestone | Outcome | Present state | Exit evidence |
+| --- | --- | --- | --- | --- |
+| Public foundation | P0 — provenance and baseline | Public snapshots build and validate consistently | Complete on Apple M4 Max | Manifest verified; Python checks pass; V31 produces 256/256 exact words with Metal API validation |
+| Public foundation | P1 — reusable resource contract | Tests define registration, replacement, duplicate rejection and resource lifetime | Complete | Repeated GPU runs, invalid-input tests and no leaked resource references |
+| Public foundation | P2 — command ordering and synchronization | Explicit same-queue and shared-event ordering tests | Complete | Ordered results under stress; failure paths preserve the original work |
+| Public foundation | P3 — structured evidence | Sanitized reports distinguish build, output equality, synchronization and performance | Complete | Reproducible report schema and documented benchmark procedure |
+| Runtime integration | R1 — V41.3 live contract | Identify an actual target's descriptor, backing allocation, view, generation and CBV layout | Blocked on the unpublished candidate | Sanitized marker evidence from the exact runtime; original dispatch retained |
+| Runtime integration | R2 — imported resource shadow path | Import one admitted resource and compare native output while original rendering remains authoritative | Blocked on R1 | Independent byte-exact comparison and completed GPU fences |
+| Runtime integration | R3 — guarded replacement | Bypass only a proven eligible dispatch with fail-closed recovery | Blocked on R2 | Repeated correct outputs, writeback completion and fallback evidence |
+| Runtime integration | R4 — measured gameplay | Determine whether native work helps free-roam frame time | Blocked on R3 | Matched baseline/candidate runs, frame-time distribution, memory pressure and visual review |
+
+## Current state
+
+| Area | Completed | Remaining | What unblocks the next item |
+| --- | ---: | ---: | --- |
+| Public foundation | 4 / 4 | 0 | Nothing; P0–P3 are validated by the public synthetic runner. |
+| Runtime integration | 0 / 4 | R1–R4 | The exact local V41.2/V41.3 candidate and its reviewed patch set. |
+| Gameplay measurement | 0 / 1 | Matched free-roam benchmark | R3 must preserve output and fences before a performance comparison is meaningful. |
+
+The public foundation proves generated workloads on one local Metal device. It
+does **not** establish a live D3D12-to-Metal import, a real title dispatch, or
+any FPS result.
+
+```mermaid
+flowchart LR
+    P0[P0: provenance<br/>complete] --> P1[P1: resources<br/>complete]
+    P1 --> P2[P2: ordering<br/>complete]
+    P2 --> P3[P3: evidence<br/>complete]
+    V[Exact V41.2/V41.3 candidate<br/>needed] --> R1[R1: live contract]
+    R1 --> R2[R2: shadow import]
+    R2 --> R3[R3: guarded replacement]
+    R3 --> R4[R4: matched gameplay]
+    P3 -. public validation supports .-> R1
+```
+
+## Public foundation plan
+
+### P0 — Provenance and baseline (complete)
+
+- [x] Retain the recorded historical source catalog and verify all manifest hashes before building.
+- [x] Add a one-command runner for the public V31 synthetic Metal workload.
+- [x] Run the result on Apple M4 Max: 27 Python checks passed and the native workload produced 256/256 exact words with Metal API validation enabled.
+- [x] Verify that altered source, compiler failure, wrong GPU output and a successful process without required evidence are all reported as failures.
+
+### P1 — Reusable resource contract (complete)
+
+Scope is limited to `N31Engine` and generated buffers. No D3D12, game process,
+shader payload or private runtime data is needed.
+
+- [x] Add focused tests for duplicate identifiers, absent resource/pipeline lookup, zero-size dispatch and oversized-threadgroup rejection.
+- [x] Add an injected foreign-device identity rejection test for resources and pipelines; it does not establish second-physical-device behavior.
+- [x] Add a repeated execution test that creates, registers, runs and releases isolated engine instances across 32 iterations.
+- [x] Add a deterministic resource replacement/reuse harness that proves output remains correct and that rejected registration leaves the original binding unchanged.
+- [x] Treat nil resource/pipeline allocation results, unavailable command buffers and nil bind blocks as non-admission; verify engine release after every completed iteration.
+
+Exit condition: each behavior has a synthetic test, the public runner passes, and the report identifies exact pass count, Metal device and any failed iteration. This proves only public-engine resource behavior, not D3D12-to-Metal sharing.
+
+### P2 — Command ordering and synchronization (complete)
+
+- [x] Exercise producer/consumer ordering across multiple command buffers on one queue, without intermediate CPU waits.
+- [x] Exercise a shared-event handoff between two independently created queues using generated resources.
+- [x] Introduce deterministic failure injection before encode, after submission and before validation; document ownership and recovery at each point.
+- [x] Run a 32-iteration generated-resource stress loop with Metal API validation and retain only sanitized aggregate results.
+
+Exit condition: every admitted job has a final completion check and exact output; every rejected job leaves no claimed native result. This does not prove cross-process synchronization with D3DMetal.
+
+### P3 — Evidence and profiling discipline (complete)
+
+- [x] Extend the local report schema with separate fields for source provenance, compilation, synthetic output equality, synchronization result and timing.
+- [x] Add a report validator that accepts only complete public synthetic evidence and rejects any other scope.
+- [x] Publish a benchmark template for later matched free-roam runs: location, settings, warm-up, sample count, frame-time percentiles, memory pressure, texture/pipeline backlog and visual errors.
+
+Exit condition: a reviewer can reproduce every public claim from a command, log and sanitized report without access to game data.
+
+## Runtime integration plan
+
+These are the remaining tasks. They are sequential: a later gate must not be
+started from synthetic evidence alone.
+
+### R1 — V41.3 live contract
+
+**Status:** blocked until the exact local candidate source, patch set and
+versioned launcher are available for review.
+
+Rechecked on 2026-12-02: upstream Native Metal remains at `fffe22d`, with
+one branch (`main`), no tags, releases, pull requests or issues. The linked
+Graphics repository at `fb5a5ed` and the relevant local VIctory source checkouts
+do not supply the V41/N412 integration. See the [R1 source handoff](R1_HANDOFF.md)
+for the missing inputs and a maintainer request template. A candidate executable
+can be built locally from the complete source handoff; a prebuilt binary is
+not a prerequisite for starting that work.
+
+- [x] Add a local fail-closed checker for sanitized bounded-marker evidence; it rejects malformed, incomplete, conflicting and out-of-bounds records.
+- [x] Add a local provenance-manifest tool that records only artifact filenames, sizes and SHA-256 digests.
+- [x] Add a local provenance verifier that rejects any changed, substituted, or missing artifact before candidate launch.
+- [x] Document the Graphics V5 reference-runtime boundary and the R1 handoff requirements.
+- [x] Add one local preflight that combines provenance verification with bounded marker-evidence admission.
+- [x] Verify saved evidence bundles by rebuilding their preflight summary, rechecking artifact hashes and recording input-file digests.
+- [x] Exercise malformed markers, numeric bounds, invalid JSON/report types, changed artifacts and safe report creation with generated fixtures.
+- [ ] Record the candidate source revision, patch digest, executable digest and reference launcher digest.
+- [ ] Launch the versioned candidate and prove the intended executable, bridge and service were loaded.
+- [ ] Collect only the bounded `N412 TARGET`, `N412 SLOT` and `N412 CBV` markers during free roam.
+- [ ] Resolve target shader identity, descriptor type, format, element count, offset, range, backing allocation, view generation and aliasing.
+- [ ] Write an admission rule that retains the original dispatch whenever any field is unsupported or changes during the job.
+
+**Exit evidence:** sanitized marker summary from the exact runtime and a
+reviewed live-resource contract; the original dispatch remains authoritative.
+
+The completed preparation tools do not complete the five live R1 tasks. The
+remaining runtime checklist is R1: 5, R2: 5, R3: 4 and R4: 5 tasks (19 total).
+See [bundle review and its limits](REPRODUCE.md#verify-the-r1-evidence-bundle).
+
+Latest public validation (2026-12-02, Apple M4 Max): 76 Python tests passed;
+V31 produced 256/256 exact words; resource and ordering workloads each passed
+32/32 iterations with Metal API validation. Final review also added rejection
+of mismatched queue/command-buffer devices, exclusive creation of provenance
+and preflight reports, and complete synthetic-report provenance/step checks.
+
+### R2 — Imported resource shadow path
+
+- [ ] Import exactly one R1-admitted resource into the ARM64 service without casting D3D12 objects as Metal objects.
+- [ ] Prove resource ownership, lifetime, access mode, queue visibility and covering fences for every shared allocation.
+- [ ] Run native work as a shadow path while the original dispatch remains authoritative.
+- [ ] Compare the independently produced output byte-for-byte after both sides have completed.
+- [ ] Reject unsupported imports, lost generations, missing fences and mismatched output without claiming a native result.
+
+**Exit evidence:** repeated independent byte-exact comparisons and completed GPU
+fences for one real target.
+
+### R3 — Guarded replacement
+
+- [ ] Define a narrow per-dispatch eligibility predicate from the R1/R2 contract.
+- [ ] Add an opt-in replacement switch that defaults to the original dispatch.
+- [ ] Omit an original dispatch only after native completion, writeback and the covering fence are proven.
+- [ ] Record fallback activation and preserve a fail-closed route on every rejected or failed job.
+
+**Exit evidence:** repeated correct live outputs, ordered writeback completion
+and a demonstrated fallback on unsupported inputs.
+
+### R4 — Matched gameplay measurement
+
+- [ ] Run the baseline and candidate with the same route, save, scene, settings, display configuration and warm-up.
+- [ ] Collect enough repeated frame-time samples to report median, 1% low, 0.1% low, P95, P99 and maximum frame time.
+- [ ] Record memory pressure, texture streaming, pipeline backlog, fallback count and GPU/fence failures.
+- [ ] Review visual output for corruption, flicker and quality changes.
+- [ ] Publish only sanitized aggregate results using the [benchmark template](BENCHMARK_TEMPLATE.md).
+
+**Exit evidence:** matched baseline/candidate distributions and visual review.
+This is the first gate that can support a gameplay performance claim.
 
 ## Established foundation (bounded local evidence)
 
@@ -13,21 +167,21 @@ Checkpoints describe evidence, not percentage of completion. All targets require
 - [x] V41: typed-buffer view library compiled.
 - [x] V41.2: buffer-contract hook compiled in isolated candidate.
 
-## V41.3 — Live contract
+## Historical milestone mapping
 
-- [ ] Confirm target shader, live descriptors and CBV layout on the actual candidate.
-- [ ] Resolve exact backing allocation, view range, generation and aliasing.
-- [ ] Validate ARM64 import and synchronization; preserve original dispatch until independent output comparison passes.
+The R1–R4 checklists above are the actionable sequence. They replace the older
+version labels with evidence gates while retaining this mapping for continuity.
 
-## V42–V45 — Proposed milestones
+| Earlier label | Current gate | Remaining intent |
+| --- | --- | --- |
+| V41.3 | R1 | Establish the live view, allocation and CBV contract. |
+| V42 | R2 | Reuse a proven imported resource and remove only safe copies or waits. |
+| V43–V44 | R3 | Admit and group only eligible dispatches; address residency, descriptor churn and unsupported shaders without reducing correctness. |
+| V45 | R4 | Compare repeated matched free-roam runs for frame time, memory pressure and visual fidelity. |
 
-- [ ] V42: dependency-safe reuse, remove redundant copies and CPU waits where proven safe.
-- [ ] V43: group eligible native dispatches only with verified dependency and lifetime contracts.
-- [ ] V44: address descriptor churn, resource residency, shader refusals and graphics compatibility without degrading quality.
-- [ ] V45: repeated matched free-roam runs; report stability, frame-time distribution, memory pressure and visual fidelity.
-- [ ] Review, sanitize and synchronize exact local source/patch revisions; reproducible build instructions.
-- [ ] Resolve remaining conversion failures without unverified precision changes.
-- [ ] Investigate earlier pair-06 capture discrepancy if relevant to current execution.
+The exact candidate revision still needs review and sanitization before any R1
+work. Conversion failures and the earlier pair-06 discrepancy are investigation
+items only if they are relevant to the R1 target.
 
 Full gpucapture is not a prerequisite and is not scheduled for repetition. Use targeted instrumentation where it directly supports the next gate.
 

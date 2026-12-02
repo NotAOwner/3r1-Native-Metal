@@ -1,0 +1,85 @@
+# R1 source handoff
+
+Checked: 2026-12-02. R1 remains open: all five live acceptance tasks in the
+[roadmap](ROADMAP.md#r1--v413-live-contract) are unfinished. The public foundation
+and evidence tools are ready, but they cannot substitute for runtime evidence.
+
+## What is available
+
+- Native Metal upstream is at
+  [`fffe22d74d8bdb6bff790e6bef2f1f7f8b2f8948`](https://github.com/fabriziodee/3r1-Native-Metal/commit/fffe22d74d8bdb6bff790e6bef2f1f7f8b2f8948).
+  Its only published branch is `main`; the branch/tag, release, pull-request and
+  issue listings contained no candidate handoff at the time checked.
+- The pinned [README](https://github.com/fabriziodee/3r1-Native-Metal/blob/fffe22d74d8bdb6bff790e6bef2f1f7f8b2f8948/README.md#availability-and-responsible-research)
+  explicitly says the exact V41/V41.2 source and runtime patches have not been
+  exported. The [source catalog](https://github.com/fabriziodee/3r1-Native-Metal/blob/fffe22d74d8bdb6bff790e6bef2f1f7f8b2f8948/native/README.md)
+  describes historical snapshots, not a unified current build.
+- Graphics macOS is at
+  [`fb5a5ed453b235850a942bbdd6e85a60d933496f`](https://github.com/fabriziodee/3r1-Graphics-macOS/commit/fb5a5ed453b235850a942bbdd6e85a60d933496f).
+  Its Graphics V5 build procedure provides a separate reference runtime, not
+  the Native Metal V41.2 diagnostic candidate.
+- The local Project Master has no candidate handoff, and searches of the
+  relevant local Graphics/VIctory source checkouts found no V41.2/V41.3 or
+  `N412` hook. This is a scoped search, not a claim about every file on the host.
+
+## Minimum handoff needed
+
+| Input | Needed detail | What we can do locally |
+| --- | --- | --- |
+| Reproducible candidate source | Base repository and full revision; ordered patches or a complete committed branch containing the V41 typed-view code and V41.2 diagnostic hook; required bridge/service sources or exact dependencies and interfaces | Review the changes, build an isolated candidate and record its digest |
+| Build procedure | Toolchain versions, target, features, flags, dependency revisions and build commands for the candidate and changed bridge/service components | Reproduce the build and record the actual local outputs; do not assume they match the maintainer's binary |
+| Reference launch procedure | Reviewable launcher/configuration, runtime versions, required environment settings and how the candidate, bridge and service are selected; use placeholders for private paths | Preserve the working reference and create a separately versioned candidate launcher |
+| Diagnostic contract | Target shader identifier and descriptor slot, actual marker syntax, logging limit, observation point relative to descriptor staging/mirroring, and allocation/generation/aliasing semantics | Adapt the evidence parser to the real hook and review whether the observed fields justify admission |
+
+A source branch plus build instructions can replace delivery of a prebuilt
+candidate. A locally built executable gets its own identity and evidence; it
+must not be described as the maintainer's original compiled artifact. Game
+content and the game executable do not provide these development inputs.
+
+The current marker examples are generated fixtures. Their passing checks do not
+establish that the unpublished hook emits the same grammar, or that its numeric
+and identity fields have the semantics assumed by the evidence checker.
+
+## Work after receipt
+
+1. Review the source and build inputs, build an isolated candidate, and record
+   source revision, applied patch digest, executable digest and launcher digest.
+   Keep the working reference available.
+2. Verify the actual loaded executable, bridge and service in a candidate
+   session. Hashing files on disk alone does not establish what was loaded.
+3. Collect bounded `N412 TARGET`, `N412 SLOT` and `N412 CBV` records during a live
+   free-roam session. Keep the original dispatch enabled.
+4. Resolve the actual shader, descriptor type, format, element count, byte
+   interval, backing allocation, view generation, CBV layout and aliases after
+   the relevant descriptor updates. Missing ownership or identity evidence
+   remains an unresolved contract, even if a parser accepts the records.
+5. Implement and verify the admission rule against that reviewed contract.
+   Unsupported or changing fields retain the original dispatch. Complete R1
+   only when the live contract and its evidence have been reviewed.
+
+The handoff enables implementation and testing; it does not guarantee that the
+live contract will pass. Resource import and output comparison remain R2 work.
+
+## Maintainer request template
+
+We have reproduced the public synthetic Metal workloads on an Apple M4 Max and
+prepared local provenance and bounded-marker review tools. We would like to
+continue with the V41.3 live-contract gate, retaining the original dispatch.
+
+Could you publish a reviewable V41/V41.2 source branch or ordered patch set with
+its base revision, build commands/toolchain, and required PE/Unix bridge and
+ARM64 service versions? We also need a sanitized reference launcher/configuration
+and the diagnostic target/slot plus actual N412 field definitions and observation
+points. The current public checkout contains historical snapshots, so we cannot
+reproduce the documented candidate yet. We can build our own executable from
+source; no game files, extracted shaders, proprietary binaries or private logs
+are needed for this source handoff.
+
+## If the source cannot be shared
+
+An independently implemented diagnostic path on public VIctory source is a
+possible alternative. It needs its own defined target, instrumentation,
+descriptor and allocation tracking, bridge/service selection, and live launch
+validation. It would be a new candidate, not a reconstruction certified to match
+V41.2. The R1 exit conditions still apply; relabeling historical code or passing
+more synthetic fixtures would not complete them.
