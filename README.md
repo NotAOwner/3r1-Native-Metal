@@ -1,14 +1,23 @@
-# 3r1 Native Metal
+<p align="center"><sub><strong>3r1 / GRAPHICS ENGINEERING RESEARCH</strong></sub></p>
 
-**Experimental ARM64 Metal graphics backend for Apple Silicon and VIctory.**
+<h1 align="center">3r1 Native Metal</h1>
 
-[Italiano](README.it.md) · [Current status](docs/CHECKPOINT.md) · [Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md) · [Contributing](CONTRIBUTING.md)
+<p align="center"><strong>Native ARM64, direct Metal and unified memory research</strong><br>
+ARM64 · Metal · BareMetalVI</p>
 
-![Status](https://img.shields.io/badge/status-research-orange)
-![Platform](https://img.shields.io/badge/platform-Apple%20Silicon-black)
-![Backend](https://img.shields.io/badge/backend-Metal%20ARM64-blue)
-![Local checkpoint](https://img.shields.io/badge/local%20checkpoint-V42.5.3-555)
-![Stars](https://img.shields.io/github/stars/fabriziodee/3r1-Native-Metal?style=flat)
+<p align="center">
+  <a href="docs/REPRODUCE.md"><img src="https://img.shields.io/badge/Platform-Apple%20Silicon-374151?style=flat-square" alt="Platform: Apple Silicon"></a>
+  <a href="docs/V42_BAREMETALVI.md"><img src="https://img.shields.io/badge/Local%20checkpoint-V42.5.3-0f766e?style=flat-square" alt="Local checkpoint: V42.5.3"></a>
+  <a href="docs/ROADMAP.md"><img src="https://img.shields.io/badge/Status-Experimental-b45309?style=flat-square" alt="Status: Experimental"></a>
+</p>
+<p align="center">
+  <a href="https://github.com/fabriziodee/3r1-Native-Metal/actions/workflows/source-archive.yml"><img src="https://github.com/fabriziodee/3r1-Native-Metal/actions/workflows/source-archive.yml/badge.svg?branch=main" alt="Source archive checks"></a>
+  <a href="https://github.com/fabriziodee/3r1-Native-Metal/actions/workflows/no-game-data.yml"><img src="https://github.com/fabriziodee/3r1-Native-Metal/actions/workflows/no-game-data.yml/badge.svg?branch=main" alt="No Game Data"></a>
+  <a href="https://github.com/fabriziodee/3r1-Native-Metal/stargazers"><img src="https://img.shields.io/github/stars/fabriziodee/3r1-Native-Metal?style=flat-square&color=64748b" alt="GitHub stars"></a>
+</p>
+
+<p align="center"><a href="README.it.md">Italiano</a> · <a href="docs/CHECKPOINT.md">Status</a> · <a href="docs/ARCHITECTURE.md">Architecture</a> · <a href="docs/ROADMAP.md">Roadmap</a> · <a href="CONTRIBUTING.md">Contributing</a> · <a href="https://github.com/fabriziodee/3r1-Native-Metal/actions">CI</a></p>
+<p align="center">Companion project: <a href="https://github.com/fabriziodee/3r1-Graphics-macOS">Graphics macOS</a> · <a href="SECURITY.md">Security</a></p>
 
 > [!IMPORTANT]
 > **Anti-piracy policy.** This project is dedicated to lawful interoperability and graphics engineering research.
