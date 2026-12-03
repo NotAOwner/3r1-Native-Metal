@@ -20,6 +20,14 @@ Host ARM64 AOT di [BareMetalVI](https://github.com/BareMetalVI/BareMetalVI), con
 
 [Checkpoint tecnico V42](docs/V42_BAREMETALVI.md). Obiettivo 30 FPS non raggiunto. Il progetto non è una release giocabile pubblica.
 
+## Riproduzione indipendente su M4 Max e validazione pubblica — 3 dicembre 2026
+
+La [PR #2](https://github.com/fabriziodee/3r1-Native-Metal/pull/2) di dev-erik è integrata. Su M4 Max (128 GiB), la build host ARM64 AOT V42.5.3 e 11 test selezionati degli indirizzi sono riusciti; la build riporta 453.783 funzioni, zero stub, 332 oggetti e 18 librerie ARM64. Quattro test GPU selezionati (triangoli/mesh) sono riusciti con Metal Shader Converter 3.0 e 4.0 beta 3. Sono stati riportati rendering iniziale e schermate dei personaggi; progressione oltre tali schermate e prestazioni in free roam non verificate su quella macchina.
+
+L'audit shader ha riprodotto 256 rifiuti su 21.565 container osservati: 179 descriptor-data, 47 maschere lane miste, 26 maschere vettoriali numeriche e 4 barriere senza uniformità dimostrata. Nessuna correzione shader di produzione dichiarata. La diagnostica N4134 non ammette sostituzioni native; sulla revisione riportata dal contributore sono stati verificati 94 test Python, 91 percorsi archiviati e 63 voci del manifest pubblico. Le [Actions](https://github.com/fabriziodee/3r1-Native-Metal/actions) verificano strumenti pubblici e hash, non gameplay o GPU fisica.
+
+[Dettagli della riproduzione e limiti](docs/V42_BAREMETALVI.md). L'obiettivo 30 FPS su M1 Max resta aperto.
+
 ## Percorso ibrido storico — V41
 
 Il runtime di riferimento GTA VI ha raggiunto il free roam. La ricerca si concentra su esecuzione Metal nativa, proprietà delle risorse, riutilizzo dei descrittori e sincronizzazione sul MacBook Pro M1 Max con 32 GB di memoria unificata.
