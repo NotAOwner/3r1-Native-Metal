@@ -1,5 +1,12 @@
 # Changelog
 
+## Public validation and independent reproduction — 2026-12-03
+
+- Merge dev-erik's PR #2: separate N4134 refusal diagnostics, reject mixed N412/N4134 inputs, add hosted Python validation on macOS and Ubuntu.
+- Record independent M4 Max V42.5.3 build, 11 selected address tests, four selected GPU tests and bounded startup/character-screen rendering; no free-roam confirmation on M4 Max.
+- Record 256 reproduced shader refusals in 21,565 observed containers; no production lowering fix or matched FPS improvement.
+- Contributor revision: 94 Python tests, 91 archive paths and 63 public manifest entries verified.
+
 ## Source recovery — 2026-12-02
 
 - Recover original Native UMA, bridge, texture, shader, execution and typed-buffer source alongside a standalone structural test.
@@ -16,7 +23,7 @@ All entries describe experimental local development. A compiled component is not
 - V42.5: native profiler, peak HUD 5.9 FPS; not sustained.
 - V42.5.1: 197,228 sampled descriptor comparisons without differences or invalidations.
 - V42.5.2: experimental batch acceleration; no matched speedup demonstrated.
-- V42.5.3: proposed contiguous-page-run builder optimization and exact reference comparison; local compile/tests pending. Not an incremental table implementation.
+- V42.5.3: exact applied contiguous-page-run patch archived; local release build and 11 selected address tests passed. Matched gameplay benchmark pending. Not an incremental table implementation.
 - See [technical checkpoint](docs/V42_BAREMETALVI.md); no proprietary files, derived title code or binaries published.
 
 ## 2026-12-01 — V41.2 local checkpoint and public project organization
