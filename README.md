@@ -26,6 +26,14 @@
 
 [Full V42 technical checkpoint](docs/V42_BAREMETALVI.md) · [Source archive and workflow](docs/SOURCE_ARCHIVE.md). The 30 FPS target remains open; no public playable release or end-to-end zero-copy claim.
 
+## Independent M4 Max reproduction and public validation — 3 December 2026
+
+[PR #2](https://github.com/fabriziodee/3r1-Native-Metal/pull/2) by dev-erik is merged. On M4 Max (128 GiB), the V42.5.3 ARM64 AOT host and 11 selected address tests passed; the build reported 453,783 functions, zero stubs, 332 objects and 18 ARM64 libraries. Four selected GPU-required triangle/mesh tests passed using Metal Shader Converter 3.0 and 4.0 beta 3. Startup rendering and character screens were reported; progression beyond them and free-roam performance are not verified on that machine.
+
+The shader audit reproduced 256 refusals in 21,565 observed containers: 179 descriptor-data, 47 mixed lane-mask, 26 numeric vector-mask and 4 unproven uniform barriers. No production shader fix is claimed. The public N4134 diagnostic summary keeps native admission/replacement claims false; 94 Python tests, 91 archived paths and 63 public manifest entries were verified on the contributor's reported revision. Hosted [Actions](https://github.com/fabriziodee/3r1-Native-Metal/actions) check public tools and hashes, not gameplay or physical GPU execution.
+
+[Detailed reproduction and limits](docs/V42_BAREMETALVI.md). The M1 Max 30 FPS target remains open.
+
 ## Historical hybrid track — V41
 
 The reference GTA VI research runtime has reached free roam. We are investigating native Metal execution, resource ownership, descriptor reuse and synchronization on an Apple M1 Max with 32 GB of unified memory.
