@@ -1,5 +1,12 @@
 # Engineering roadmap
 
+## Public validation gates — 2026-12-03
+
+- [x] Merge dev-erik's N4134 diagnostic tooling and public validation CI (PR #2).
+- [x] Document M4 Max independent AOT build and bounded startup evidence, plus the 256-refusal audit.
+- [ ] Resolve the four refusal categories with synthetic semantics and convergence tests; compare the observed corpus before/after without hiding refusals.
+- [ ] Validate character-screen progression, then matched gameplay on physical hardware. Keep hosted Python/hash checks separate from GPU evidence.
+
 ## Active V42 — BareMetalVI ARM64 AOT track (2026-12-02)
 
 [Technical checkpoint and evidence](V42_BAREMETALVI.md). This is separate from the historical V41 R1–R4 hybrid research gates below. Upstream BareMetalVI supplies the native host, HLE, AOT and Metal backend; 3r1 is evaluating and optimizing this path on M1 Max 32 GB.
