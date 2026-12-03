@@ -1,5 +1,3 @@
-<p align="center"><sub><strong>3r1 / GRAPHICS ENGINEERING RESEARCH</strong></sub></p>
-
 <h1 align="center">3r1 Native Metal</h1>
 
 <p align="center"><strong>Native ARM64, direct Metal and unified memory research</strong><br>
