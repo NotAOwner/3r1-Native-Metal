@@ -79,28 +79,35 @@ PR #1 by dev-erik was merged after local M1 Max synthetic validation: 76 Python 
 
 The separate BareMetalVI investigation has progressed to V42; see the [V42 checkpoint](docs/V42_BAREMETALVI.md). The historical hybrid checkpoint remains a fallback.
 
-## Architecture — historical V41 hybrid track
+## Architecture
 
-```text
-VIctory / Wine / Rosetta
-  |
-  +-- Default route --> D3D12 / D3DMetal --------------------+
-  |                                                         |
-  +-- Eligible validated dispatch                           |
-  |     --> PE / Unix bridge --> Persistent XPC             |
-  |     --> ARM64 Metal service                             |
-  |     --> Ordered staging and writeback ------------------+
-  |                                                         |
-  |                                                   Game rendering
-  |
-  +-- V41.2 contract hook (compile-only)
-        --> Typed buffer binding research
-        ..> ARM64 Metal service (import / synchronization pending)
-```
+### V42 · Native ARM64 (active research)
 
-The solid routes above describe the default and bounded experimental execution paths; the dotted connection (`..>`) is not yet validated live.
+1. Locally lifted ARM64 modules
+2. BareMetalVI ARM64 host / Rust HLE
+3. Native descriptor and memory-table preparation
+4. Direct Metal backend and command queues
+5. Display
 
-The historical V41 experimental path still relies on Wine, Rosetta, D3DMetal, CPU-assisted synchronization and GPU copies. Unified memory does not automatically make resources shareable across APIs or processes.
+This experimental path uses upstream [BareMetalVI](https://github.com/BareMetalVI/BareMetalVI), without Wine or CrossOver. Full compatibility, end-to-end zero-copy and sustained 30 FPS remain unverified. [V42 technical evidence](docs/V42_BAREMETALVI.md).
+
+### V41 · Historical hybrid path
+
+**Default route:** VIctory / Wine / Rosetta, then D3D12 / D3DMetal, then game rendering.
+
+**Eligible native dispatch:**
+
+1. PE / Unix bridge
+2. Persistent XPC
+3. ARM64 Metal service
+4. Ordered staging and writeback
+5. Game rendering
+
+**V41.2 research (compile-only):** the contract hook and typed-buffer binding are compiled; live resource import into the ARM64 service and synchronization remain unverified.
+
+The historical path still relies on Wine, Rosetta, D3DMetal, CPU-assisted synchronization and GPU copies. Unified memory does not automatically make resources shareable across APIs or processes.
+
+[Detailed architecture](docs/ARCHITECTURE.md)
 
 ## Performance
 
