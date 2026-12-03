@@ -1,8 +1,23 @@
-# 3r1 Native Metal — Italiano
+<p align="center"><sub><strong>3r1 / GRAPHICS ENGINEERING RESEARCH</strong></sub></p>
 
-**Backend grafico Metal ARM64 sperimentale per Apple Silicon e VIctory.**
+<h1 align="center">3r1 Native Metal</h1>
 
-[English](README.md) · [Checkpoint](docs/CHECKPOINT.md) · [Roadmap](docs/ROADMAP.md) · [Architettura](docs/ARCHITECTURE.md) · [Contribuire](CONTRIBUTING.md)
+<p align="center"><strong>Ricerca su esecuzione ARM64 nativa, Metal diretto e memoria unificata</strong><br>
+ARM64 · Metal · BareMetalVI</p>
+
+<p align="center">
+  <a href="docs/REPRODUCE.md"><img src="https://img.shields.io/badge/Platform-Apple%20Silicon-374151?style=flat-square" alt="Platform: Apple Silicon"></a>
+  <a href="docs/V42_BAREMETALVI.md"><img src="https://img.shields.io/badge/Local%20checkpoint-V42.5.3-0f766e?style=flat-square" alt="Local checkpoint: V42.5.3"></a>
+  <a href="docs/ROADMAP.md"><img src="https://img.shields.io/badge/Status-Experimental-b45309?style=flat-square" alt="Status: Experimental"></a>
+</p>
+<p align="center">
+  <a href="https://github.com/fabriziodee/3r1-Native-Metal/actions/workflows/source-archive.yml"><img src="https://github.com/fabriziodee/3r1-Native-Metal/actions/workflows/source-archive.yml/badge.svg?branch=main" alt="Source archive checks"></a>
+  <a href="https://github.com/fabriziodee/3r1-Native-Metal/actions/workflows/no-game-data.yml"><img src="https://github.com/fabriziodee/3r1-Native-Metal/actions/workflows/no-game-data.yml/badge.svg?branch=main" alt="No Game Data"></a>
+  <a href="https://github.com/fabriziodee/3r1-Native-Metal/stargazers"><img src="https://img.shields.io/github/stars/fabriziodee/3r1-Native-Metal?style=flat-square&color=64748b" alt="GitHub stars"></a>
+</p>
+
+<p align="center"><a href="README.md">English</a> · <a href="docs/CHECKPOINT.md">Stato</a> · <a href="docs/ARCHITECTURE.md">Architettura</a> · <a href="docs/ROADMAP.md">Roadmap</a> · <a href="CONTRIBUTING.md">Contribuire</a> · <a href="https://github.com/fabriziodee/3r1-Native-Metal/actions">CI</a></p>
+<p align="center">Progetto complementare: <a href="https://github.com/fabriziodee/3r1-Graphics-macOS">Graphics macOS</a> · <a href="SECURITY.md">Sicurezza</a></p>
 
 > [!IMPORTANT]
 > **Politica antipirateria.** Questo progetto è dedicato alla ricerca lecita sull'interoperabilità e sull'ingegneria grafica.
