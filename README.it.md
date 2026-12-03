@@ -69,6 +69,36 @@ Il runtime di riferimento GTA VI ha raggiunto il free roam. La ricerca si concen
 
 I risultati sono riportati dallo sviluppatore e non sono stati riprodotti indipendentemente. Il percorso storico V41 è ibrido: Wine, Rosetta e D3DMetal gestiscono le operazioni non sostituite. UMA non implica automaticamente zero-copy.
 
+## Architettura
+
+### V42 · ARM64 nativo (ricerca attiva)
+
+1. Moduli ARM64 generati localmente
+2. Host ARM64 BareMetalVI / Rust HLE
+3. Preparazione nativa dei descrittori e delle tabelle di memoria
+4. Backend Metal diretto e code di comando
+5. Presentazione a schermo
+
+Questo percorso sperimentale usa il progetto upstream [BareMetalVI](https://github.com/BareMetalVI/BareMetalVI), senza Wine o CrossOver. Compatibilità completa, zero-copy end-to-end e 30 FPS sostenuti restano da verificare. [Evidenze tecniche V42](docs/V42_BAREMETALVI.md).
+
+### V41 · Percorso ibrido storico
+
+**Percorso standard:** VIctory / Wine / Rosetta, poi D3D12 / D3DMetal, infine rendering del gioco.
+
+**Dispatch nativo idoneo:**
+
+1. Bridge PE / Unix
+2. XPC persistente
+3. Servizio Metal ARM64
+4. Staging e writeback ordinati
+5. Rendering del gioco
+
+**Ricerca V41.2 (solo compilazione):** hook del contratto e binding dei buffer tipizzati compilati; importazione live delle risorse nel servizio ARM64 e sincronizzazione ancora da validare.
+
+Il percorso storico dipende ancora da Wine, Rosetta, D3DMetal, sincronizzazione assistita dalla CPU e copie GPU. La memoria unificata non implica condivisione automatica tra API o processi.
+
+[Architettura dettagliata](docs/ARCHITECTURE.md)
+
 ## Prestazioni
 
 La baseline diagnostica V38.4.1 ha riportato 2,3 FPS mediani su cinque campioni, senza confronto controllato. L'obiettivo rimane 15, poi 30 e infine 60 FPS reali in gameplay, mantenendo la qualità Graphics V5. Nessuno di questi traguardi è ancora validato. Nessuna percentuale di completamento viene presentata come misura di giocabilità.
