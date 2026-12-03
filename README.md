@@ -10,6 +10,15 @@
 ![Local checkpoint](https://img.shields.io/badge/local%20checkpoint-V42.5.3-555)
 ![Stars](https://img.shields.io/github/stars/fabriziodee/3r1-Native-Metal?style=flat)
 
+
+## Anti-piracy, copyright and responsible research
+
+This independent project exists exclusively for lawful interoperability, graphics engineering and performance research. We do not promote, support or facilitate piracy, unauthorized access or circumvention of copy protection. Users must obtain any required software and game inputs lawfully and have the necessary authorization for their use.
+
+**We will never publish or distribute game files, game executables, extracted assets, proprietary shaders or lifted game code, saves, keys, cracks, unauthorized downloads or prebuilt proprietary runtimes.** Our repositories and release channels are source-only: original research code, properly licensed patches, synthetic test fixtures and sanitized technical documentation. Locally generated binaries and game-derived outputs must remain local. We do not provide links or instructions for obtaining unauthorized copies.
+
+This policy applies to commits, branches, pull requests, issues, attachments, releases and CI artifacts. Respect third-party licenses and attribution; report suspected prohibited content or security issues privately using [SECURITY.md](SECURITY.md). Automated checks are preventive controls, not proof of legal compliance or a complete security audit.
+
 ## Latest development — V42.5.3 (December 2, 2026)
 
 **ARM64 AOT host running with direct Metal via upstream [BareMetalVI](https://github.com/BareMetalVI/BareMetalVI).** Local M1 Max (32 GB) free-roam rendering observed at 2.0–5.9 HUD FPS across different sessions. Peak 5.9 FPS is not sustained or a controlled speedup. Wine-free V42 is separate from the historical hybrid V41 track.
