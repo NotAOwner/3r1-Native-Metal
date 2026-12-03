@@ -4,6 +4,15 @@
 
 [English](README.md) · [Checkpoint](docs/CHECKPOINT.md) · [Roadmap](docs/ROADMAP.md) · [Architettura](docs/ARCHITECTURE.md) · [Contribuire](CONTRIBUTING.md)
 
+
+## Politica antipirateria, copyright e ricerca responsabile
+
+Questo progetto indipendente è dedicato esclusivamente alla ricerca lecita su interoperabilità, ingegneria grafica e prestazioni. Non promuoviamo, sosteniamo o facilitiamo la pirateria, l'accesso non autorizzato o l'elusione delle protezioni anticopia. Ogni utente deve procurarsi legalmente il software e gli eventuali dati necessari e possedere le autorizzazioni richieste per utilizzarli.
+
+**Non pubblicheremo né distribuiremo mai file di gioco, eseguibili del gioco, asset estratti, shader proprietari o codice del gioco ricompilato, salvataggi, chiavi, crack, download non autorizzati o runtime proprietari precompilati.** Repository e canali di rilascio sono riservati a sorgenti di ricerca originali, patch con licenze compatibili, test sintetici e documentazione tecnica anonimizzata. I binari generati localmente e gli output derivati dal gioco devono restare in locale. Non forniamo link o istruzioni per ottenere copie non autorizzate.
+
+La politica si applica a commit, branch, pull request, issue, allegati, release e artefatti CI. Rispettiamo licenze e attribuzioni di terzi; segnala privatamente eventuali contenuti vietati o problemi di sicurezza tramite [SECURITY.md](SECURITY.md). I controlli automatici sono misure preventive, non una certificazione di conformità legale o un audit di sicurezza completo.
+
 ## Aggiornamento V42.5.3 — 2 dicembre 2026
 
 Host ARM64 AOT di [BareMetalVI](https://github.com/BareMetalVI/BareMetalVI), con backend Metal diretto, compilato localmente sul M1 Max 32 GB. Scena free roam visibile senza Wine nel percorso V42; campioni HUD da 2,0 a 5,9 FPS in sessioni differenti. Il picco non è una media stabile.
