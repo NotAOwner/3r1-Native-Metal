@@ -15,7 +15,7 @@ ARM64 · Metal · BareMetalVI</p>
 </p>
 
 <p align="center"><a href="README.it.md">Italiano</a> · <a href="docs/CHECKPOINT.md">Status</a> · <a href="docs/ARCHITECTURE.md">Architecture</a> · <a href="docs/ROADMAP.md">Roadmap</a> · <a href="CONTRIBUTING.md">Contributing</a> · <a href="https://github.com/fabriziodee/3r1-Native-Metal/actions">CI</a></p>
-<p align="center">Companion project: <a href="https://github.com/fabriziodee/3r1-Graphics-macOS">Graphics macOS</a> · <a href="SECURITY.md">Security</a></p>
+<p align="center">Companion project: <a href="https://github.com/fabriziodee/3r1-MetalBridge">MetalBridge</a> · <a href="SECURITY.md">Security</a></p>
 
 > [!IMPORTANT]
 > **Anti-piracy policy.** This project is dedicated to lawful interoperability and graphics engineering research.
@@ -23,6 +23,16 @@ ARM64 · Metal · BareMetalVI</p>
 > We do not support piracy. No game files, executables, extracted assets, keys or unauthorized downloads will ever be distributed here. Users must provide their own legally obtained and authorized copy.
 >
 > See our [Security Policy](SECURITY.md).
+
+## Evidence at a glance
+
+| Evidence | Result |
+| --- | --- |
+| M1 Max · 32 GB | Visible free roam; 2.0–5.9 HUD FPS across sessions |
+| M4 Max · 128 GiB | Independent build and selected GPU tests; free roam not verified |
+| V42.5.3 | Local build and 11 address tests passed; gameplay benchmark pending |
+
+These results do not establish sustained 30 FPS on M1 Max or full compatibility. CI does not certify gameplay. [MetalWatch VI](https://metalwatch-vi.github.io/) is an external assessment, not a project benchmark.
 
 ## Latest development — V42.5.3 (December 2, 2026)
 
@@ -132,7 +142,7 @@ The historical V38.4.1 diagnostic sample set has a median of 2.3 FPS (five sampl
 | [Changelog](CHANGELOG.md) | Historical progression |
 | [Contributing](CONTRIBUTING.md) | Contribution and review standards |
 
-Related project: [3r1 Graphics macOS](https://github.com/fabriziodee/3r1-Graphics-macOS) is the reference graphics/runtime optimization effort. Native Metal investigates a separate ARM64 execution path; it is not a renamed build of Graphics V5.
+Related project: [3r1 MetalBridge](https://github.com/fabriziodee/3r1-MetalBridge) is the reference graphics/runtime optimization effort. Native Metal investigates a separate ARM64 execution path; it is not a renamed build of Graphics V5.
 
 ## Availability and responsible research
 

@@ -15,7 +15,7 @@ ARM64 · Metal · BareMetalVI</p>
 </p>
 
 <p align="center"><a href="README.md">English</a> · <a href="docs/CHECKPOINT.md">Stato</a> · <a href="docs/ARCHITECTURE.md">Architettura</a> · <a href="docs/ROADMAP.md">Roadmap</a> · <a href="CONTRIBUTING.md">Contribuire</a> · <a href="https://github.com/fabriziodee/3r1-Native-Metal/actions">CI</a></p>
-<p align="center">Progetto complementare: <a href="https://github.com/fabriziodee/3r1-Graphics-macOS">Graphics macOS</a> · <a href="SECURITY.md">Sicurezza</a></p>
+<p align="center">Progetto complementare: <a href="https://github.com/fabriziodee/3r1-MetalBridge">MetalBridge</a> · <a href="SECURITY.md">Sicurezza</a></p>
 
 > [!IMPORTANT]
 > **Politica antipirateria.** Questo progetto è dedicato alla ricerca lecita sull'interoperabilità e sull'ingegneria grafica.
@@ -23,6 +23,16 @@ ARM64 · Metal · BareMetalVI</p>
 > Non sosteniamo la pirateria. Non verranno mai distribuiti file di gioco, eseguibili, asset estratti, chiavi o download non autorizzati. Ogni utente deve utilizzare una propria copia ottenuta legalmente e autorizzata.
 >
 > Consulta la [politica di sicurezza](SECURITY.md).
+
+## Risultati in breve
+
+| Evidenza | Risultato |
+| --- | --- |
+| M1 Max · 32 GB | Free roam visibile; 2,0–5,9 FPS HUD in sessioni diverse |
+| M4 Max · 128 GiB | Riproduzione indipendente della build e test GPU selezionati; free roam non verificato |
+| V42.5.3 | Build locale e 11 test indirizzi riusciti; benchmark gameplay pendente |
+
+Questi risultati non dimostrano 30 FPS sostenuti su M1 Max o compatibilità completa. La CI non certifica la giocabilità. [MetalWatch VI](https://metalwatch-vi.github.io/) è una valutazione esterna, non un benchmark del progetto.
 
 ## Aggiornamento V42.5.3 — 2 dicembre 2026
 
@@ -112,7 +122,7 @@ La baseline diagnostica V38.4.1 ha riportato 2,3 FPS mediani su cinque campioni,
 - [Catalogo sorgenti](native/README.md): snapshot pubblici e limiti.
 - [Changelog](CHANGELOG.md): cronologia.
 
-Il progetto [3r1 Graphics macOS](https://github.com/fabriziodee/3r1-Graphics-macOS) mantiene il percorso grafico di riferimento. Native Metal è un lavoro distinto di ricerca sull'esecuzione ARM64.
+Il progetto [3r1 MetalBridge](https://github.com/fabriziodee/3r1-MetalBridge) mantiene il percorso grafico di riferimento. Native Metal è un lavoro distinto di ricerca sull'esecuzione ARM64.
 
 La repository non è un installer. Cinque file originali V41 sono stati copiati su main dal branch research/v41-live-contract con hash Git identici. La [patch effettiva V42.5.3](baremetal/patches/v42.5.3-memory-table.patch) e la [proposta precedente](baremetal/proposals/v42.5.3-memory-table.patch) hanno provenienza e hash distinti. [Indice dei sorgenti](reports/source-archive-index.json) e [recupero storico](archive/README.md): l'archivio completo dalla V0 non è ancora verificato. Non vengono distribuiti file del gioco, shader estratti, runtime proprietari o chiavi. Utilizzare input ottenuti legalmente e rispettare le licenze dei componenti terzi.
 
