@@ -1,0 +1,3396 @@
+diff --git a/apps/baremetal/src/translate_native.rs b/apps/baremetal/src/translate_native.rs
+index 3d0efca..094636a 100644
+--- a/apps/baremetal/src/translate_native.rs
++++ b/apps/baremetal/src/translate_native.rs
+@@ -27,6 +27,8 @@ pub fn run(paths: Vec<PathBuf>, list: bool, jobs: Option<usize>, cache: bool) ->
+     let list_dxil = baremetal_core::switches::LIST_DXIL.on();
+     let seen = Mutex::new(HashSet::new());
+     let outcomes = Mutex::new(Vec::new());
++    let started = AtomicUsize::new(0);
++    let completed = AtomicUsize::new(0);
+     for root in crate::default_paths(paths)? {
+         for entry in walkdir::WalkDir::new(root)
+             .into_iter()
+@@ -57,6 +59,18 @@ pub fn run(paths: Vec<PathBuf>, list: bool, jobs: Option<usize>, cache: bool) ->
+                             if !seen.lock().unwrap().insert(hash) {
+                                 continue;
+                             }
++                            let n = started.fetch_add(
++                                1, Ordering::Relaxed
++                            ) + 1;
++
++                            if list && (n <= 2 || n % 64 == 0) {
++                                eprintln!(
++                                    "SHADER START {} {}",
++                                    n,
++                                    &hash.to_hex()[..16]
++                                );
++                            }
++
+                             let mut dxil = String::new();
+                             let reason = if cache {
+                                 // The run's own entry point: translated once, kept on disk.
+@@ -87,6 +101,17 @@ pub fn run(paths: Vec<PathBuf>, list: bool, jobs: Option<usize>, cache: bool) ->
+                                 ),
+                                 reason,
+                             ));
++
++                            let done = completed.fetch_add(
++                                1, Ordering::Relaxed
++                            ) + 1;
++
++                            if list && (done <= 2 || done % 64 == 0) {
++                                eprintln!(
++                                    "SHADERS COMPLETED: {}",
++                                    done
++                                );
++                            }
+                         }
+                     });
+                 }
+diff --git a/apps/baremetal/src/window.rs b/apps/baremetal/src/window.rs
+index df11bbb..83dbf54 100644
+--- a/apps/baremetal/src/window.rs
++++ b/apps/baremetal/src/window.rs
+@@ -169,7 +169,7 @@ fn app_display_name() -> &'static str {
+             let bundle: *mut AnyObject = msg_send![class!(NSBundle), mainBundle];
+             msg_send![bundle, objectForInfoDictionaryKey: &*NSString::from_str("CFBundleDisplayName")]
+         };
+-        name.map_or_else(|| "baremetal".into(), |name| name.to_string())
++        name.map_or_else(|| "3r1 Native Metal".into(), |name| name.to_string())
+     })
+ }
+ 
+diff --git a/crates/baremetal-gpu/src/native/addr.rs b/crates/baremetal-gpu/src/native/addr.rs
+index 47c1cba..e9b8b73 100644
+--- a/crates/baremetal-gpu/src/native/addr.rs
++++ b/crates/baremetal-gpu/src/native/addr.rs
+@@ -142,7 +142,106 @@ pub fn pair_index(first: u32, n: u32) -> u32 {
+ }
+ 
+ /// The page table, in dwords: level 1, then the null block 0, then the blocks the mappings reach.
+-pub fn build(maps: &[Mapping], pairs: &mut Pairs, first: u32) -> Vec<u32> {
++
++pub fn build(
++    maps: &[Mapping],
++    pairs: &mut Pairs,
++    first: u32,
++) -> Vec<u32> {
++    let null = pair_index(first, 0);
++    let mut words = vec![0u32; LEVEL_1];
++
++    for _ in 0..BLOCK / 2 {
++        words.extend([null, 0]);
++    }
++
++    let mut last: Option<(PairKey, Option<u32>)> = None;
++
++    for m in maps {
++        let mut page = m.at.next_multiple_of(PAGE);
++
++        let end = ((m.at + m.len) & !(PAGE - 1))
++            .min(1u64 << 40);
++
++        while page < end {
++            let pool_at = m.offset + (page - m.at);
++
++            if pool_at + PAGE > m.pool_len {
++                break;
++            }
++
++            let key = PairKey {
++                pool: m.pool,
++                base: m.base,
++                len: m.pool_len,
++                chunk: pool_at / CHUNK,
++            };
++
++            let pair = match last {
++                Some((k, pair)) if k == key => pair,
++                _ => {
++                    let pair = pairs.pair(key);
++                    last = Some((key, pair));
++                    pair
++                }
++            };
++
++            let slot = (page >> 16) as usize & 0xFFF;
++
++            let count = ((end - page) / PAGE)
++                .min((m.pool_len - pool_at) / PAGE)
++                .min(
++                    (CHUNK - pool_at % CHUNK)
++                        .div_ceil(PAGE)
++                )
++                .min((4096 - slot) as u64);
++
++            debug_assert!(count > 0);
++
++            if let Some(pair) = pair {
++                let l1 = (page >> 28) as usize;
++
++                if words[l1] == 0 {
++                    words[l1] =
++                        (words.len() - LEVEL_1) as u32
++                        / BLOCK as u32;
++
++                    words.extend_from_within(
++                        LEVEL_1..LEVEL_1 + BLOCK
++                    );
++                }
++
++                let at = LEVEL_1
++                    + words[l1] as usize * BLOCK
++                    + 2 * slot;
++
++                let in_view =
++                    pool_at - key.chunk * CHUNK;
++
++                let entry = [
++                    pair_index(first, pair),
++                    (page as u32)
++                        .wrapping_sub(in_view as u32),
++                ];
++
++                let stop = at + count as usize * 2;
++
++                for dst in words[at..stop]
++                    .chunks_exact_mut(2)
++                {
++                    dst.copy_from_slice(&entry);
++                }
++            }
++
++            page += count * PAGE;
++        }
++    }
++
++    words
++}
++
++#[cfg(test)]
++fn build_reference(maps: &[Mapping], pairs: &mut Pairs, first: u32) -> Vec<u32> {
+     let null = pair_index(first, 0);
+     let mut words = vec![0u32; LEVEL_1];
+     for _ in 0..BLOCK / 2 {
+@@ -529,3 +628,87 @@ mod tests {
+         assert_eq!(pairs.keys.len(), PAIRS - 1);
+     }
+ }
++
++
++#[cfg(test)]
++mod v4253_exact_tests {
++    use super::*;
++
++    #[test]
++    fn contiguous_runs_match_original() {
++        let mut old = Pairs::default();
++        let mut new = Pairs::default();
++
++        let mut maps = Vec::new();
++
++        for i in 0..96u64 {
++            let at = 0x1000_0000
++                + i * 0x0100_0000
++                + (i % 4) * 16384;
++
++            maps.push(Mapping {
++                at,
++                len: PAGE * (1 + i % 127),
++                pool: (i % 9) as usize + 1,
++                base: ((i % 9) + 1) as usize
++                    * 0x1_0000_0000usize,
++                pool_len: 3 * CHUNK,
++                offset: CHUNK - PAGE * 2
++                    + (i % 7) * 16384,
++            });
++        }
++
++        // L1 boundary.
++        maps.push(Mapping {
++            at: 0x7fff_0000,
++            len: 8 * PAGE,
++            pool: 30,
++            base: 0x30_0000_0000,
++            pool_len: 8 * PAGE,
++            offset: 0,
++        });
++
++        // Partial pool and 40-bit address boundary.
++        maps.push(Mapping {
++            at: (1u64 << 40) - 2 * PAGE,
++            len: 4 * PAGE,
++            pool: 31,
++            base: 0x31_0000_0000,
++            pool_len: PAGE + 16384,
++            offset: 0,
++        });
++
++        for first in [1000, 1000000] {
++            for subset in [
++                &maps[..0],
++                &maps[..32],
++                &maps[..],
++            ] {
++                let a = build_reference(
++                    subset, &mut old, first
++                );
++
++                let b = build(
++                    subset, &mut new, first
++                );
++
++                assert_eq!(a, b);
++                assert_eq!(old.keys, new.keys);
++                assert_eq!(old.epoch, new.epoch);
++            }
++        }
++
++        assert_eq!(
++            old.release(3),
++            new.release(3)
++        );
++
++        assert_eq!(
++            build_reference(&maps, &mut old, 1000),
++            build(&maps, &mut new, 1000)
++        );
++
++        assert_eq!(old.keys, new.keys);
++        assert_eq!(old.epoch, new.epoch);
++    }
++}
+diff --git a/crates/baremetal-gpu/src/native/host.rs b/crates/baremetal-gpu/src/native/host.rs
+index 11640d1..73b6f61 100644
+--- a/crates/baremetal-gpu/src/native/host.rs
++++ b/crates/baremetal-gpu/src/native/host.rs
+@@ -464,6 +464,7 @@ const IDLE_SPANS: usize = 64;
+ 
+ struct Contract<B: GraphicsBackend> {
+     pairs: Pairs,
++    v43_shared_table: Option<((u64, usize, u64, usize), Rc<Pages<B>>)>,
+     /// The memory the null view (pair 0) has, with size 0.
+     null: Option<Rc<Pages<B>>>,
+     /// The lock words of 64-bit image atomics under locks ([`NativeHost::lock_words`]).
+@@ -476,6 +477,7 @@ impl<B: GraphicsBackend> Default for Contract<B> {
+     fn default() -> Self {
+         Contract {
+             pairs: Pairs::default(),
++            v43_shared_table: None,
+             null: None,
+             locks: None,
+             heap: None,
+@@ -3482,6 +3484,23 @@ impl<B: DescriptorBackend> NativeHost<B> {
+         }
+     }
+ 
++    // Keep readable records even when a table crosses
++    // an inaccessible memory range.
++    fn scan_readable_ranges(
++        start: usize,
++        end: usize,
++        scan: &mut impl FnMut(usize, usize) -> bool,
++    ) {
++        if start >= end || scan(start, end) {
++            return;
++        }
++        if end - start > 1 {
++            let mid = start + (end - start) / 2;
++            Self::scan_readable_ranges(start, mid, scan);
++            Self::scan_readable_ranges(mid, end, scan);
++        }
++    }
++
+     /// The resources the records of the tables `lists`' draws and dispatches bind name now: the
+     /// entries [`Self::remirror_tables`] mirrors when the lists are encoded, so a texture named
+     /// there must be made before (the texture budget).
+@@ -3519,7 +3538,20 @@ impl<B: DescriptorBackend> NativeHost<B> {
+         let mut scan = |heap: u64, start: usize, end: usize| {
+             records.resize((end - start) * step, 0);
+             if !super::safe_read((heap + (start * step) as u64) as *const u8, &mut records) {
+-                return false;
++                if end - start != 1 {
++                    return false;
++                }
++
++                // Only the descriptor's twelve bytes
++                // are needed, not its padding.
++                let (record, readable) =
++                    record_read(heap + (start * step) as u64);
++
++                if !readable {
++                    return false;
++                }
++
++                records[..12].copy_from_slice(&record);
+             }
+             for record in records.chunks_exact(step).filter(|r| r[..12] != [0; 12]) {
+                 let record: [u8; 12] = record[..12].try_into().expect("12 bytes");
+@@ -3553,11 +3585,11 @@ impl<B: DescriptorBackend> NativeHost<B> {
+                 end = end.max(next_end);
+                 next += 1;
+             }
+-            if !scan(heap, start, end) && next - first > 1 {
+-                for &(heap, start, end) in &tables[first..next] {
+-                    scan(heap, start, end);
+-                }
+-            }
++            Self::scan_readable_ranges(
++                start,
++                end,
++                &mut |lo, hi| scan(heap, lo, hi),
++            );
+             first = next;
+         }
+         named
+@@ -3948,19 +3980,18 @@ impl<B: DescriptorBackend> NativeHost<B> {
+                     (RootType::Descriptor, Root::View(a))
+                         if matches!(u.dword, ROOT_SRV_VIEW | ROOT_UAV_VIEW | ROOT_VIEW_OFFSET) =>
+                     {
+-                        let heap = match &p.heap {
+-                            Some(h) => h.clone(),
+-                            None => match heap {
++                        if p.heap.is_none() {
++                            p.heap = Some(match heap {
+                                 Some(h) => h.clone(),
+                                 None => self.host_heap()?,
+-                            },
+-                        };
+-                        p.heap = Some(heap.clone());
++                            });
++                        }
++                        let heap = p.heap.as_ref().expect("root heap");
+                         let (view, offset) = match last_view {
+-                            Some((h, at, found)) if std::ptr::eq(h, Rc::as_ptr(&heap)) && at == *a => found,
++                            Some((h, at, found)) if std::ptr::eq(h, Rc::as_ptr(heap)) && at == *a => found,
+                             _ => {
+-                                let found = self.root_view(&heap, *a);
+-                                last_view = Some((Rc::as_ptr(&heap), *a, found));
++                                let found = self.root_view(heap, *a);
++                                last_view = Some((Rc::as_ptr(heap), *a, found));
+                                 found
+                             }
+                         };
+@@ -4085,13 +4116,41 @@ impl<B: DescriptorBackend> NativeHost<B> {
+         {
+             return Ok(t.clone());
+         }
+-        #[cfg(target_os = "macos")]
+-        let _table = Timer::counted(Metric::MemoryTable, Metric::MemoryTables);
+         let (generation, maps) = self.mapping_list();
+         let mut c = self.contract.borrow_mut();
++
++        let key = (
++            generation,
++            heap.count,
++            c.pairs.epoch,
++            c.pairs.keys.len(),
++        );
++
++        if let Some((cached_key, cached)) = &c.v43_shared_table
++            && *cached_key == key
++        {
++            let table = cached.clone();
++            *heap.table.borrow_mut() = Some((generation, table.clone()));
++            return Ok(table);
++        }
++
++        #[cfg(target_os = "macos")]
++        let _table = Timer::counted(Metric::MemoryTable, Metric::MemoryTables);
++
+         let words = addr::build(&maps, &mut c.pairs, heap.count as u32);
+         let table = Rc::new(Pages::new(&self.backend, words.len() * 4)?);
+         table.write(&words);
++
++        c.v43_shared_table = Some((
++            (
++                generation,
++                heap.count,
++                c.pairs.epoch,
++                c.pairs.keys.len(),
++            ),
++            table.clone(),
++        ));
++
+         // The table it replaces stays with the submissions that read it ([`Pages`]).
+         *heap.table.borrow_mut() = Some((generation, table.clone()));
+         Ok(table)
+@@ -6243,6 +6302,39 @@ fn table_check_count(slot: usize, binding: Option<&Binding>, floor: usize) -> us
+ mod tests {
+     use super::*;
+ 
++    #[test]
++    fn resources_named_recovers_readable_ranges() {
++        type Host = NativeHost<super::super::vertex_tests::Capture>;
++
++        let mut recovered = Vec::new();
++
++        Host::scan_readable_ranges(0, 8, &mut |lo, hi| {
++            if (lo..hi).any(|i| i == 2 || i == 5) {
++                return false;
++            }
++            recovered.extend(lo..hi);
++            true
++        });
++
++        assert_eq!(recovered, vec![0, 1, 3, 4, 6, 7]);
++    }
++
++    #[test]
++    fn resources_named_preserves_bulk_read_fast_path() {
++        type Host = NativeHost<super::super::vertex_tests::Capture>;
++
++        let mut calls = 0;
++
++        Host::scan_readable_ranges(0, 128, &mut |lo, hi| {
++            calls += 1;
++            assert_eq!((lo, hi), (0, 128));
++            true
++        });
++
++        assert_eq!(calls, 1);
++    }
++
++
+     #[test]
+     fn table_check_count_uses_shader_metadata_above_default() {
+         assert_eq!(table_check_count(0, None, 16), 16);
+diff --git a/crates/baremetal-gpu/src/native/tests.rs b/crates/baremetal-gpu/src/native/tests.rs
+index fc48b7f..fd813c7 100644
+--- a/crates/baremetal-gpu/src/native/tests.rs
++++ b/crates/baremetal-gpu/src/native/tests.rs
+@@ -2267,3 +2267,52 @@ fn descending_pool_page_vertex_index_and_blit_spans_render_and_follow_remaps() {
+ 
+     drop((views, smp));
+ }
++
++
++#[test]
++fn v43_shared_page_tables() {
++    let host = super::host::NativeHost::new(
++        super::vertex_tests::Capture::default()
++    );
++
++    let mut a = [0u32; 8];
++    let mut b = [0u32; 8];
++    let mut c = [0u32; 16];
++
++    let ha = host.heap(
++        HeapKind::Resource, a.as_mut_ptr() as u64, 1
++    ).unwrap();
++
++    let hb = host.heap(
++        HeapKind::Resource, b.as_mut_ptr() as u64, 1
++    ).unwrap();
++
++    let hc = host.heap(
++        HeapKind::Resource, c.as_mut_ptr() as u64, 2
++    ).unwrap();
++
++    let ta = host.memory_table(&ha).unwrap();
++    let tb = host.memory_table(&hb).unwrap();
++
++    assert!(Rc::ptr_eq(&ta, &tb));
++
++    let tc = host.memory_table(&hc).unwrap();
++    assert!(!Rc::ptr_eq(&ta, &tc));
++
++    let pool = PoolInfo {
++        id: 1,
++        base: 0x40000,
++        len: 0x10000,
++        memory_entry: None,
++    };
++
++    host.memory().mapped(
++        0x80000, pool.len, &pool, 0
++    );
++
++    let next_a = host.memory_table(&ha).unwrap();
++    let next_b = host.memory_table(&hb).unwrap();
++
++    assert!(!Rc::ptr_eq(&ta, &next_a));
++    assert!(Rc::ptr_eq(&next_a, &next_b));
++}
+diff --git a/crates/baremetal-metal/src/msc.rs b/crates/baremetal-metal/src/msc.rs
+index 624b1d4..28be84d 100644
+--- a/crates/baremetal-metal/src/msc.rs
++++ b/crates/baremetal-metal/src/msc.rs
+@@ -45,6 +45,62 @@ pub const STAGE_MESH: i32 = 5;
+ const STAGE_AMPLIFICATION: i32 = 6;
+ const REFLECTION_VERSION_1_0: u32 = 1;
+ 
++const STAGE_GEOMETRY: i32 = 7;
++
++#[repr(C)]
++struct GeometryInfoV1 {
++    vertex_outputs: *mut c_void,
++    num_vertex_outputs: usize,
++    is_passthrough: bool,
++    rt_array_index_record_id: i32,
++    viewport_array_index_record_id: i32,
++    input_primitive: u32,
++    max_input_primitives_per_mesh_threadgroup: u32,
++    max_payload_size_in_bytes: u32,
++    instance_count: u32,
++}
++
++#[repr(C)]
++struct VersionedGeometryInfo {
++    version: u32,
++    info: GeometryInfoV1,
++}
++
++#[derive(Debug)]
++pub(crate) struct GeometryConversion {
++    pub metallib: Vec<u8>,
++    pub entry: String,
++    pub input_primitive: u32,
++    pub max_input_primitives: u32,
++    pub max_payload_bytes: u32,
++    pub instance_count: u32,
++    pub output_count: usize,
++    pub passthrough: bool,
++}
++
++#[cfg(test)]
++mod v45_geometry_abi {
++    use super::*;
++    use std::mem::{size_of, offset_of};
++
++    #[test]
++    fn matches_installed_apple_geometry_abi() {
++        assert_eq!(size_of::<GeometryInfoV1>(), 48);
++        assert_eq!(size_of::<VersionedGeometryInfo>(), 56);
++        assert_eq!(offset_of!(VersionedGeometryInfo, info), 8);
++        assert_eq!(offset_of!(GeometryInfoV1, input_primitive), 28);
++        assert_eq!(
++            offset_of!(
++                GeometryInfoV1,
++                max_input_primitives_per_mesh_threadgroup
++            ),
++            32
++        );
++        assert_eq!(offset_of!(GeometryInfoV1, instance_count), 40);
++    }
++}
++
++
+ /// `IRVersionedMSInfo` (version followed by `IRMSInfo_1_0`). The single-member union
+ /// is 4-aligned, so flattening it preserves the C layout: 32 bytes, threads at offset 20.
+ #[repr(C)]
+@@ -828,6 +884,168 @@ impl Msc {
+     }
+ 
+     /// Compiles `dxil` and hands the converter's output object to `f`.
++
++    /// Experimental geometry-only conversion. Never uses the normal
++    /// metallib cache or changes ordinary shader compilation.
++    pub(crate) fn convert_geometry_uncached(
++        &self,
++        dxil: &[u8],
++        entry: Option<&str>,
++        layout: Option<&RootLayout>,
++    ) -> Result<GeometryConversion, ConvError> {
++
++        let h = self.h;
++
++        self.compiled_mode(
++            dxil, entry, layout, false, None, true,
++            |object| unsafe {
++
++                let fail = || ConvError {
++                    code: u32::MAX,
++                    msg: "geometry conversion or reflection failed".into(),
++                };
++
++                type CopyGeometry = unsafe extern "C" fn(
++                    *const c_void,
++                    u32,
++                    *mut VersionedGeometryInfo,
++                ) -> bool;
++
++                type ReleaseGeometry = unsafe extern "C" fn(
++                    *mut VersionedGeometryInfo
++                ) -> bool;
++
++                let copy = libc::dlsym(
++                    h, c"IRShaderReflectionCopyGeometryInfo".as_ptr()
++                );
++
++                let release = libc::dlsym(
++                    h, c"IRShaderReflectionReleaseGeometryInfo".as_ptr()
++                );
++
++                if copy.is_null() || release.is_null() {
++                    return Err(fail());
++                }
++
++                let copy: CopyGeometry =
++                    std::mem::transmute_copy(&copy);
++
++                let release: ReleaseGeometry =
++                    std::mem::transmute_copy(&release);
++
++                let reflection = sym::<Create>(
++                    h, "IRShaderReflectionCreate"
++                )();
++
++                if reflection.is_null() {
++                    return Err(fail());
++                }
++
++                let result = (|| {
++
++                    if !sym::<GetLib>(
++                        h, "IRObjectGetReflection"
++                    )(object, STAGE_GEOMETRY, reflection) {
++                        return Err(fail());
++                    }
++
++                    let name = sym::<unsafe extern "C" fn(
++                        *const c_void
++                    ) -> *const c_char>(
++                        h, "IRShaderReflectionGetEntryPointFunctionName"
++                    )(reflection);
++
++                    if name.is_null() {
++                        return Err(fail());
++                    }
++
++                    let entry = CStr::from_ptr(name)
++                        .to_string_lossy().into_owned();
++
++                    let mut raw: VersionedGeometryInfo =
++                        std::mem::zeroed();
++
++                    if !copy(
++                        reflection,
++                        REFLECTION_VERSION_1_0,
++                        &mut raw
++                    ) {
++                        return Err(fail());
++                    }
++
++                    let mut result = GeometryConversion {
++                        metallib: Vec::new(),
++                        entry,
++                        input_primitive: raw.info.input_primitive,
++                        max_input_primitives:
++                            raw.info.max_input_primitives_per_mesh_threadgroup,
++                        max_payload_bytes:
++                            raw.info.max_payload_size_in_bytes,
++                        instance_count: raw.info.instance_count,
++                        output_count: raw.info.num_vertex_outputs,
++                        passthrough: raw.info.is_passthrough,
++                    };
++
++                    let version = raw.version;
++                    release(&mut raw);
++
++                    if version != REFLECTION_VERSION_1_0
++                        || result.entry.is_empty()
++                        || result.max_input_primitives == 0
++                    {
++                        return Err(fail());
++                    }
++
++                    let lib = sym::<Create>(
++                        h, "IRMetalLibBinaryCreate"
++                    )();
++
++                    if lib.is_null() {
++                        return Err(fail());
++                    }
++
++                    let extracted = (|| {
++                        if !sym::<GetLib>(
++                            h, "IRObjectGetMetalLibBinary"
++                        )(object, STAGE_GEOMETRY, lib) {
++                            return Err(fail());
++                        }
++
++                        let n = sym::<LibSize>(
++                            h, "IRMetalLibGetBytecodeSize"
++                        )(lib);
++
++                        if n == 0 {
++                            return Err(fail());
++                        }
++
++                        let mut bytes = vec![0u8; n];
++
++                        sym::<LibBytes>(
++                            h, "IRMetalLibGetBytecode"
++                        )(lib, bytes.as_mut_ptr());
++
++                        Ok(bytes)
++                    })();
++
++                    sym::<Destroy>(
++                        h, "IRMetalLibBinaryDestroy"
++                    )(lib);
++
++                    result.metallib = extracted?;
++
++                    Ok(result)
++                })();
++
++                sym::<Destroy>(
++                    h, "IRShaderReflectionDestroy"
++                )(reflection);
++
++                result
++            }
++        )
++    }
++
+     fn compiled<T>(
+         &self,
+         dxil: &[u8],
+@@ -836,11 +1054,52 @@ impl Msc {
+         dual_source: bool,
+         target: Option<&Target>,
+         f: impl FnOnce(*mut c_void) -> Result<T, ConvError>,
++    ) -> Result<T, ConvError> {
++        self.compiled_mode(
++            dxil, entry, layout, dual_source, target, false, f
++        )
++    }
++
++    fn compiled_mode<T>(
++        &self,
++        dxil: &[u8],
++        entry: Option<&str>,
++        layout: Option<&RootLayout>,
++        dual_source: bool,
++        target: Option<&Target>,
++        geometry: bool,
++        f: impl FnOnce(*mut c_void) -> Result<T, ConvError>,
+     ) -> Result<T, ConvError> {
+         let h = self.h;
+         // SAFETY: the symbols are the converter's documented C API; every object is destroyed below.
+         unsafe {
+             let comp = sym::<Create>(h, "IRCompilerCreate")();
++
++            if comp.is_null() {
++                return Err(ConvError {
++                    code: u32::MAX,
++                    msg: "unable to create Metal converter".into(),
++                });
++            }
++
++            if geometry {
++                let set = libc::dlsym(
++                    h,
++                    c"IRCompilerEnableGeometryAndTessellationEmulation".as_ptr()
++                );
++
++                if set.is_null() {
++                    sym::<Destroy>(h, "IRCompilerDestroy")(comp);
++                    return Err(ConvError {
++                        code: u32::MAX,
++                        msg: "Apple geometry emulation unavailable".into(),
++                    });
++                }
++
++                let enable: SetBool = std::mem::transmute_copy(&set);
++                enable(comp, true);
++            }
++
+             if self.unaligned_typed(dxil) {
+                 let set = libc::dlsym(h, UNALIGNED_TYPED.as_ptr());
+                 let set: SetBool = std::mem::transmute_copy(&set);
+diff --git a/crates/baremetal-shader/src/emit/gfx_refusal_tests.rs b/crates/baremetal-shader/src/emit/gfx_refusal_tests.rs
+index e523114..4398253 100644
+--- a/crates/baremetal-shader/src/emit/gfx_refusal_tests.rs
++++ b/crates/baremetal-shader/src/emit/gfx_refusal_tests.rs
+@@ -1060,6 +1060,98 @@ fn a_join_of_data_with_a_stale_descriptor_dword_translates_with_stale_joins() {
+     assert!(made.is_ok(), "{:?}", made.err());
+ }
+ 
++/// [`a_join_of_data_with_a_stale_descriptor_dword_translates_with_stale_joins`]'s join over a
++/// sampler heap's dword: one path leaves `s27` holding dword 3 of a sampler loaded from the
++/// dynamic sampler heap (inferred at `s11` beside the resource heap at `s10`, as the console
++/// compiler places them), the other writes data into the reused register, and it is read after
++/// the join under the condition that guarded the write. The host keeps none of the console's
++/// sampler words, and shader model 6.6's sampler heap hands out sampler objects, not words, so
++/// no program reads the dword's value through the join: a guess (#914, marked in the notes).
++/// The last retry (`lower::SAMPLER_JOINS`) takes it by default, the refusal naming the heap
++/// (`lower::SAMPLER_DWORD`); the same join over a buffer's dword (dword 7 of an eight-dword load
++/// of a table buffer) still refuses, `BAREMETAL_STALE_JOINS=1` still takes it. Only the outcome
++/// is checked: these helpers do not run the program, so the 0 the edge brings is not.
++#[test]
++fn a_join_of_data_with_a_sampler_heaps_dword_translates_and_a_buffers_still_refuses() {
++    struct RestoreSamplerTest(bool);
++    impl Drop for RestoreSamplerTest {
++        fn drop(&mut self) {
++            lower::SAMPLER_TEST_ENABLED.set(self.0);
++        }
++    }
++    let _guard = RestoreSamplerTest(
++        lower::SAMPLER_TEST_ENABLED.replace(true)
++    );
++    use crate::native::tests::{fspx, fspx_resource};
++    // A raw UAV at table dword 0 (the output), the buffer at dword 8 (the second program).
++    let resources = [fspx_resource(3, 3, 0, 0, 4, 0), fspx_resource(0, 3, 8, 0, 4, 0)];
++    // Twelve user SGPRs, so the undeclared heaps at s10 and s11 are inside them and inferred.
++    // The loads stay clear of the two: nothing writes them, and nothing reads them but the
++    // address copies.
++    let container = |tail: &[u32]| {
++        let head = [
++            0xBE85_0380, // s_mov_b32 s5, 0
++            0x7E04_0280, // v_mov_b32 v2, 0
++            0xF408_0902,
++            0xFA00_0000, // s_load_dwordx4 s[36:39], s[4:5], 0 (the output UAV at table dword 0)
++            0xBE8C_030A, // s_mov_b32 s12, s10 (the resource heap at s10, inferred)
++            0xBE8D_0380, // s_mov_b32 s13, 0
++            0xF40C_0406,
++            0xFA00_0000, // s_load_dwordx8 s[16:23], s[12:13], 0 (the image)
++            0xBE8E_030B, // s_mov_b32 s14, s11 (the sampler heap at s11, inferred)
++            0xBE8F_0380, // s_mov_b32 s15, 0
++            0xF408_0607,
++            0xFA00_0010, // s_load_dwordx4 s[24:27], s[14:15], 0x10 (the sampler)
++            0xBF8C_C07F, // s_waitcnt lgkmcnt(0)
++            0xF09C_0F08,
++            0x00C4_0400, // image_sample_lz v[4:7], v[0:1], s[16:23], s[24:27] dmask:0xf dim:2D
++        ];
++        let code: Vec<u32> = head.iter().chain(tail).copied().collect();
++        let part = fspx(&bytes_of(&code), 12 << 1, [32, 1, 1], true, &resources);
++        crate::dxbc::build(&[(FourCC::ACCC, &part)])
++    };
++    let made = translate_with(&container(&[
++        0xBF06_8010, // s_cmp_eq_u32 s16, 0 (the image's dword 0: a run-time value)
++        0xBF85_0001, // s_cbranch_scc1 past the write
++        0xBE9B_0387, // s_mov_b32 s27, 7 (the register of the sampler's dword 3, reused)
++        0xBF06_8010, // s_cmp_eq_u32 s16, 0
++        0xBF85_0001, // s_cbranch_scc1 past the read
++        0x7E04_021B, // v_mov_b32 v2, s27
++        0xBF8C_3F70, // s_waitcnt vmcnt(0)
++        0xE070_0000,
++        0x8009_0200, // buffer_store_dword v2, off, s[36:39], 0
++        0xBF81_0000, // s_endpgm
++    ]), Options::default());
++    assert!(made.is_ok(), "{:?}", made.err());
++    // The same join over a buffer's dword: the retry leaves it refused.
++    let refused = &[
++        0xF40C_0702,
++        0xFA00_0020, // s_load_dwordx8 s[28:35], s[4:5], 0x20 (the buffer at table dword 8)
++        0xE030_1000,
++        0x8007_0100, // buffer_load_dword v1, v0, s[28:31], 0 offen
++        0xBF06_8010, // s_cmp_eq_u32 s16, 0
++        0xBF85_0001, // s_cbranch_scc1 past the write
++        0xBEA3_0387, // s_mov_b32 s35, 7 (the register of the buffer's dword 7, reused)
++        0xBF06_8010, // s_cmp_eq_u32 s16, 0
++        0xBF85_0001, // s_cbranch_scc1 past the read
++        0x7E04_0223, // v_mov_b32 v2, s35
++        0xBF8C_3F70, // s_waitcnt vmcnt(0)
++        0xE070_0000,
++        0x8009_0200, // buffer_store_dword v2, off, s[36:39], 0
++        0xBF81_0000, // s_endpgm
++    ];
++    let err = translate_with(&container(refused), Options::default()).err();
++    assert!(
++        matches!(err, Some(ShaderError::Unsupported { what, .. }) if what.ends_with("a dword outside the descriptor")),
++        "{err:?}"
++    );
++    // The experiment still takes it, as it does the sampler's dword.
++    lower::STALE_JOINS.set(Some(true));
++    let made = translate_with(&container(refused), Options::default());
++    lower::STALE_JOINS.set(None);
++    assert!(made.is_ok(), "{:?}", made.err());
++}
++
+ /// `BAREMETAL_STALE_JOINS` at a spill join: a lane one path fills with a descriptor dword that has
+ /// no host value (dword 7 of an eight-dword load of buffer A) and the other with a constant
+ /// translates with the switch (two variables sharing the lane). Where the other path fills it
+diff --git a/crates/baremetal-shader/src/emit/lockstep.rs b/crates/baremetal-shader/src/emit/lockstep.rs
+index 94fefea..2f4054b 100644
+--- a/crates/baremetal-shader/src/emit/lockstep.rs
++++ b/crates/baremetal-shader/src/emit/lockstep.rs
+@@ -436,7 +436,10 @@ fn group_split(
+                                 || once_above.once[j]
+                                     && st.reach[j] == structure::Bool::TRUE
+                                     && st.guards[j][i].is_none()
+-                                    && lanes_alike(p, st, &defs, &split, j, r.1, 8))
++                                    && lanes_alike(
++        p, st, &defs, &split,
++        once_above.once, j, r.1, 8
++    ))
+                     });
+                 // `s_cmp_eq_u64` / `s_cmp_lg_u64` of such a mask with 0 (`branches` makes them for
+                 // `s_cbranch_vccz` and the like): the wave's launch EXEC is never 0.
+@@ -567,6 +570,7 @@ fn lanes_alike(
+     st: &Structured,
+     defs: &crate::structure::Map<Value, (usize, usize)>,
+     split: &crate::structure::Set<Value>,
++    once: &[bool],
+     b: usize,
+     v: Value,
+     depth: u32,
+@@ -590,14 +594,22 @@ fn lanes_alike(
+         ["mac", "dot"].iter().any(|k| name.contains(k))
+             || f.src.iter().any(|o| matches!(*o, gfx10::Operand::Vector { reg, dwords } if (u16::from(reg)..u16::from(reg) + u16::from(dwords)).contains(&u16::from(n))))
+     };
++    // A definition in an earlier, universally
++    // reached block can also hold one uniform value.
++    let same_execution =
++        db == b
++        || (!p.thread_counts
++            && once[db]
++            && st.reach[db] == structure::Bool::TRUE);
++
+     depth > 0
+-        && db == b
++        && same_execution
+         && st.guards[db][i].is_none()
+         && lanewise
+         && inst.reads.iter().all(|&(r, x)| match r {
+             // The old value of a destination no operand reads: every lane writes it here.
+             Reg::V(n) if !source(n) => inst.writes.iter().any(|w| w.0 == r),
+-            Reg::V(_) => lanes_alike(p, st, defs, split, b, x, depth - 1),
++            Reg::V(_) => lanes_alike(p, st, defs, split, once, db, x, depth - 1),
+             // Every vector instruction reads EXEC; `lanewise` rules out reading it as data.
+             Reg::S(s) if s == EXEC || s == EXEC + 1 => true,
+             _ => !split.contains(&x),
+@@ -1019,6 +1031,46 @@ mod tests {
+         assert!(!swap, "a swapped-in lane value is accepted as alike");
+     }
+ 
++
++    #[test]
++    fn v45_uniform_value_across_blocks() {
++        let program = |source: u32| {
++            vec![
++                source,
++                0xBF06_8005,
++                0xBF85_0001,
++                0xBE86_0380,
++                0x7E18_0502,
++                0xBE8D_0380,
++                0xBF8A_0000,
++                0x808D_810D,
++                0xBF09_0C0D,
++                0xBF84_FFFC,
++                0xBF81_0000,
++            ]
++        };
++
++        GROUP_LOOPS.set(true);
++
++        let uniform = barriers_alike(
++            &program(0x7E04_0204)
++        );
++
++        let divergent = barriers_alike(
++            &program(0x7E04_0300)
++        );
++
++        let counted = barriers_alike_with(
++            &program(0x7E04_0204), true
++        );
++
++        GROUP_LOOPS.set(false);
++
++        assert!(uniform);
++        assert!(!divergent);
++        assert!(!counted);
++    }
++
+     /// #308 review of #440: a vector operand ending at the last VGPR (`v255`, `v[254:255]`). Its
+     /// exclusive end is 256, past `u8`: it overflowed (a panic in debug builds, 0 in release).
+     #[test]
+diff --git a/crates/baremetal-shader/src/emit/lower.rs b/crates/baremetal-shader/src/emit/lower.rs
+index da35ac1..63d2ee8 100644
+--- a/crates/baremetal-shader/src/emit/lower.rs
++++ b/crates/baremetal-shader/src/emit/lower.rs
+@@ -419,6 +419,12 @@ thread_local! {
+     /// proof (`bits`). Off, everything translates as before it, so outputs do not change.
+     pub(super) static DEAD_LANES: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+ 
++    // Experimental sampler-only retry (#914).
++    pub(super) static SAMPLER_JOINS: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
++
++    #[cfg(test)]
++    pub(super) static SAMPLER_TEST_ENABLED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
++
+     /// Set while `emit_kept` takes the fast path's per-lane reading of such a join after the
+     /// lockstep retry refused the program: each lane keeps the value of the edge it took.
+     pub(super) static PER_LANE_SCALAR_JOINS: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+@@ -531,6 +537,25 @@ fn stale_joins() -> bool {
+     *ON.get_or_init(|| baremetal_core::env_on("BAREMETAL_STALE_JOINS"))
+ }
+ 
++/// A sampler heap's dword read only as data: the host keeps none of the console's sampler words,
++/// so the dword has no host value ([`Lower::view_addresses`] names the heap in its refusal).
++/// [`SAMPLER_JOINS`]'s retry takes a join of it with data where it takes no other dword's (#914).
++pub(super) const SAMPLER_DWORD: Why = "a descriptor read only as data: a sampler heap's dword";
++
++/// Whether `why` names a sampler heap's dword ([`SAMPLER_DWORD`]), a reason no other heap's
++/// dword gives.
++pub(super) fn sampler_dword(why: Why) -> bool {
++    why.starts_with(SAMPLER_DWORD)
++}
++
++/// Whether the stale-join judgement ([`stale_joins`]) may take a join whose one edge brings the
++/// descriptor dword `why` with no host value: with the `BAREMETAL_STALE_JOINS` experiment, any
++/// such dword; with [`SAMPLER_JOINS`] set (the retry's last attempt, #914), only a sampler heap's
++/// dword, so buffer, constant buffer and image dwords keep their refusal there.
++fn stale_ok(why: Why) -> bool {
++    stale_joins() || (SAMPLER_JOINS.get() && sampler_dword(why))
++}
++
+ #[cfg(test)]
+ thread_local! {
+     /// [`stale_joins`] for the test running on this thread.
+@@ -3510,7 +3535,7 @@ impl<'a> Lower<'a> {
+                 let mut xs = Vec::new();
+                 for &a in &p.blocks[b].phis[i].args {
+                     let x = self.spill_slot(a, lane, seen, false);
+-                    xs.push(if stale_joins() { x } else { Ok(x?) });
++                    xs.push(if matches!(&x, Err(why) if stale_ok(why)) { x } else { Ok(x?) });
+                 }
+                 self.stale_spills(xs, v, lane)?;
+                 return Ok(self.s.m.i32(0));
+@@ -3519,7 +3544,7 @@ impl<'a> Lower<'a> {
+                 let mut xs = Vec::new();
+                 for &a in &p.blocks[b].phis[i].args {
+                     let x = self.spill_slot(a, lane, seen, true);
+-                    xs.push(if stale_joins() { x } else { Ok(x?) });
++                    xs.push(if matches!(&x, Err(why) if stale_ok(why)) { x } else { Ok(x?) });
+                 }
+                 let xs = self.stale_spills(xs, v, lane)?;
+                 let incoming: Vec<_> = xs.into_iter().zip(p.blocks[b].preds.iter().copied()).collect();
+@@ -3566,7 +3591,7 @@ impl<'a> Lower<'a> {
+                     _ if mask => Ok(self.s.m.i32(0)),
+                     // [`stale_joins`]: a descriptor dword with no host value spilled to the lane;
+                     // the join above decides (`Self::stale_spills`).
+-                    Some(&Val::Missing(why)) if stale_joins() && no_host_value(why) => Err(why),
++                    Some(&Val::Missing(why)) if stale_ok(why) && no_host_value(why) => Err(why),
+                     None if !make => Ok(self.s.m.i32(0)),
+                     _ => Err(NOT),
+                 };
+@@ -7418,7 +7443,318 @@ impl<'a> Lower<'a> {
+     }
+ 
+     /// LDS (thread-group shared memory) and `ds_swizzle`.
++
++    fn geometry_load_word(
++        &mut self,
++        vertex: u32,
++        slot: usize,
++    ) -> Result<V, Why> {
++
++        if self.s.gs != Some(3) || vertex >= 3 {
++            return Err("unsupported geometry input invocation");
++        }
++
++        let mut selected = None;
++
++        for (id, element) in self.s.inputs.iter().enumerate() {
++
++            let Some(row) = element.row else {
++                continue;
++            };
++
++            if row >= 32 {
++                return Err("geometry input register out of bounds");
++            }
++
++            let start = (row as usize) * 4
++                + usize::from(element.col);
++
++            let end = start + usize::from(element.cols);
++
++            if slot >= start && slot < end {
++                if selected.is_some() {
++                    return Err("ambiguous geometry input slot");
++                }
++
++                selected = Some((
++                    id,
++                    (slot - start) as u8,
++                    element.comp,
++                ));
++            }
++        }
++
++        let (id, col, comp) =
++            selected.ok_or("missing geometry input slot")?;
++
++        let (ty, suffix) = match comp {
++            9 => (self.s.t.f32, ".f32"),
++            4 | 5 => (self.s.t.i32, ".i32"),
++            _ => return Err("unsupported geometry input type"),
++        };
++
++        self.s.inputs[id].usage |= 1u8 << col;
++
++        let args = [
++            self.s.m.i32(id as u32),
++            self.s.m.i32(0),
++            self.s.m.i8(col),
++            self.s.m.i32(vertex),
++        ];
++
++        let value = self.s.op(
++            self.cur,
++            &format!("loadInput{suffix}"),
++            Attr::ReadNone,
++            ty,
++            4,
++            &args,
++        );
++
++        if comp == 9 {
++            Ok(self.s.m.cast(
++                self.cur,
++                Cast::Bitcast,
++                value,
++                self.s.t.i32,
++            ))
++        } else {
++            Ok(value)
++        }
++    }
++
++    fn geometry_emit_vertex(
++        &mut self,
++        words: &[(usize, Value)],
++    ) -> Result<(), Why> {
++
++        if self.s.gs != Some(3) {
++            return Err("unsupported geometry output invocation");
++        }
++
++        let mut slots = std::collections::BTreeMap::new();
++
++        for &(slot, value) in words {
++            if slots.insert(slot, value).is_some() {
++                return Err("duplicate geometry output slot");
++            }
++        }
++
++        let mut mapping = Vec::new();
++
++        for (id, element) in self.s.outputs.iter().enumerate() {
++
++            let row = element.row
++                .ok_or("geometry output without register")?;
++
++            if row >= 32 {
++                return Err("geometry output register out of bounds");
++            }
++
++            let start = (row as usize) * 4
++                + usize::from(element.col);
++
++            if !matches!(element.comp, 4 | 5 | 9) {
++                return Err("unsupported geometry output type");
++            }
++
++            for col in 0..element.cols {
++
++                let slot = start + usize::from(col);
++
++                let value = slots.remove(&slot)
++                    .ok_or("missing geometry output component")?;
++
++                mapping.push((
++                    id as u32,
++                    col,
++                    element.comp,
++                    value,
++                ));
++            }
++        }
++
++        if !slots.is_empty() || mapping.is_empty() {
++            return Err("unmapped geometry output data");
++        }
++
++        let mut ready = Vec::new();
++
++        for (id, col, comp, value) in mapping {
++
++            let word = self.i32_of(value)?;
++
++            let typed = if comp == 9 {
++                self.s.m.cast(
++                    self.cur,
++                    Cast::Bitcast,
++                    word,
++                    self.s.t.f32,
++                )
++            } else {
++                word
++            };
++
++            ready.push((id, col, comp, typed));
++        }
++
++        for (id, col, comp, value) in ready {
++
++            let suffix =
++                if comp == 9 { ".f32" } else { ".i32" };
++
++            let args = [
++                self.s.m.i32(id),
++                self.s.m.i32(0),
++                self.s.m.i8(col),
++                value,
++            ];
++
++            self.s.op(
++                self.cur,
++                &format!("storeOutput{suffix}"),
++                Attr::NoUnwind,
++                self.s.t.void,
++                5,
++                &args,
++            );
++
++            self.s.outputs[id as usize].usage |= 1u8 << col;
++        }
++
++        let stream = [self.s.m.i8(0)];
++
++        self.s.op(
++            self.cur,
++            "emitStream",
++            Attr::NoUnwind,
++            self.s.t.void,
++            97,
++            &stream,
++        );
++
++        Ok(())
++    }
++
++    fn geometry_cut_stream(&mut self) -> Result<(), Why> {
++
++        if self.s.gs != Some(3) {
++            return Err("unsupported geometry stream");
++        }
++
++        let stream = [self.s.m.i8(0)];
++
++        self.s.op(
++            self.cur,
++            "cutStream",
++            Attr::NoUnwind,
++            self.s.t.void,
++            98,
++            &stream,
++        );
++
++        Ok(())
++    }
++
+     fn ds(&mut self, inst: &Inst, b: usize, i: usize) -> Result<(), Why> {
++        if self.x.native.stage == HwStage::Gs
++            && self.s.gs == Some(3)
++        {
++            if b != 0 || self.x.p.blocks.len() != 1 {
++                return Err("unsupported geometry LDS control flow");
++            }
++
++            let Fields::Ds {
++                addr: Some(Operand::Vector { reg, dwords: 1 }),
++                offset0,
++                offset1,
++                gds: false,
++                ..
++            } = &inst.fields else {
++                return Err("unsupported geometry LDS instruction");
++            };
++
++            let address = inst.reads.iter()
++                .find(|&&(r, _)| r == Reg::V(*reg))
++                .map(|&(_, value)| value)
++                .ok_or("missing geometry LDS address")?;
++
++
++            if inst.name() == "ds_write2_b32" {
++
++                let next_emit = self.x.p.blocks[0].insts
++                    .iter()
++                    .enumerate()
++                    .skip(i + 1)
++                    .find(|(_, x)| x.name() == "s_sendmsg")
++                    .map(|(site, _)| site)
++                    .ok_or("geometry store without emit")?;
++
++                let row = self.s.outputs.iter()
++                    .filter_map(|e| e.row)
++                    .max()
++                    .ok_or("missing geometry output signature")?;
++
++                if row >= 32 {
++                    return Err("invalid geometry output signature");
++                }
++
++                crate::gfx10::geometry::geometry_output_at(
++                    self.x.p,
++                    next_emit,
++                    (row as usize + 1) * 4,
++                )?;
++
++                return Ok(());
++            }
++
++            let vertex =
++                crate::gfx10::geometry::geometry_vertex_index(
++                    self.x.p, address
++                )?;
++
++            let slots = match inst.name() {
++                "ds_read_b32" => {
++                    let bytes = usize::from(*offset0)
++                        + usize::from(*offset1) * 256;
++
++                    if bytes % 4 != 0 {
++                        return Err("unaligned geometry input");
++                    }
++
++                    vec![bytes / 4]
++                }
++
++                "ds_read2_b32" => {
++                    vec![
++                        usize::from(*offset0),
++                        usize::from(*offset1),
++                    ]
++                }
++
++                _ => return Err(
++                    "geometry output dispatch not connected"
++                ),
++            };
++
++            if inst.writes.len() != slots.len()
++                || inst.writes.iter().any(
++                    |(r, _)| !matches!(r, Reg::V(_))
++                )
++            {
++                return Err("unexpected geometry input registers");
++            }
++
++            for (&(_, value), slot) in
++                inst.writes.iter().zip(slots)
++            {
++                let word = self.geometry_load_word(vertex, slot)?;
++                self.vals.insert(value, Val::I32(word));
++            }
++
++            return Ok(());
++        }
++
+         let Fields::Ds {
+             dst,
+             addr,
+@@ -7886,6 +8222,49 @@ impl<'a> Lower<'a> {
+ 
+     // ---- instructions ----
+ 
++
++    fn geometry_sendmsg(
++        &mut self,
++        b: usize,
++        i: usize,
++        imm: u16,
++    ) -> Result<(), Why> {
++
++        if b != 0 || self.s.gs != Some(3) {
++            return Err("unsupported geometry message context");
++        }
++
++        match imm {
++
++            34 => {
++
++                let row = self.s.outputs.iter()
++                    .filter_map(|e| e.row)
++                    .max()
++                    .ok_or("missing geometry output signature")?;
++
++                if row >= 32 {
++                    return Err("invalid geometry output row");
++                }
++
++                let stride = (row as usize + 1) * 4;
++
++                let words =
++                    crate::gfx10::geometry::geometry_output_at(
++                        self.x.p, i, stride
++                    )?;
++
++                self.geometry_emit_vertex(&words)
++            }
++
++            18 => self.geometry_cut_stream(),
++
++            3 => Ok(()),
++
++            _ => Err("unsupported legacy geometry message"),
++        }
++    }
++
+     fn inst(&mut self, b: usize, i: usize) -> Result<(), Stop> {
+         self.here = i;
+         let inst: &'a Inst = &self.x.p.blocks[b].insts[i];
+@@ -7912,6 +8291,15 @@ impl<'a> Lower<'a> {
+                 self.group_barrier(self.writes_uavs);
+                 Ok(())
+             }
++
++            Fields::Sopp { imm }
++                if self.x.native.stage == HwStage::Gs
++                    && self.s.gs == Some(3)
++                    && name == "s_sendmsg" =>
++            {
++                return self.geometry_sendmsg(b, i, *imm)
++                    .map_err(|why| unsupported(offset, why));
++            }
+             Fields::Sopp { .. } => Ok(()),
+             Fields::Smem { .. } => self.smem(inst, (b, i)),
+             Fields::Valu(_) if name.starts_with("v_interp_") => self.interp(inst, (b, i)),
+@@ -10264,6 +10652,14 @@ impl<'a> Lower<'a> {
+             self.x.native.layout.get(a.param).map(|p| p.root),
+             Some(RootType::Table | RootType::ResourceHeap)
+         ) {
++            // The host keeps none of the console's sampler words, and shader model 6.6's sampler
++            // heap hands out sampler objects, not words, so the dword has no host value and no
++            // program can edit the words and sample with them. Named, so the stale-join retry
++            // (`SAMPLER_JOINS`, #914's guess) can tell it apart from a buffer's, a constant
++            // buffer's or an image's dword, which keep their refusal.
++            if matches!(self.x.native.layout.get(a.param).map(|p| p.root), Some(RootType::SamplerHeap)) {
++                return Err(SAMPLER_DWORD);
++            }
+             return Err("a descriptor read only as data");
+         }
+         // A size query loads the half of the descriptor it needs (dwords 0-3), which is the
+@@ -21349,7 +21745,7 @@ impl<'a> Lower<'a> {
+             let hi = high.map(|h| self.i32_of(h.args[n]));
+             self.mask_ok = was;
+             let mut stale = |r: Result<V, Why>, this: &mut Self| match r {
+-                Err(why) if stale_joins() && no_host_value(why) => {
++                Err(why) if stale_ok(why) && no_host_value(why) => {
+                     stale_why = Some(why);
+                     Ok(this.s.m.i32(0))
+                 }
+@@ -21571,7 +21967,7 @@ impl<'a> Lower<'a> {
+                     // another brings data, so a read of the join is a read of the data.
+                     (Some(Val::Missing(why)), false)
+                         if read
+-                            && stale_joins()
++                            && stale_ok(why)
+                             && no_host_value(why)
+                             && self.join_brings(
+                                 phi.value,
+@@ -21644,7 +22040,10 @@ impl<'a> Lower<'a> {
+                     {
+                         y = Ok(self.s.m.i32(0));
+                     }
+-                    ys.push(if stale_joins() { y } else { Ok(y.map_err(|w| unsupported(p.blocks[b].offset, w))?) });
++                    ys.push(
++                        if matches!(&y, Err(why) if stale_ok(why)) { y }
++                        else { Ok(y.map_err(|w| unsupported(p.blocks[b].offset, w))?) },
++                    );
+                     qbs.push(qb);
+                 }
+                 let v = p.blocks[b].phis[i].value;
+@@ -21863,7 +22262,7 @@ impl<'a> Lower<'a> {
+                         // [`stale_joins`]: the register is not a mask along this edge, where some
+                         // path into the join brings a mask or data (not only the joins' own cycle).
+                         if let Err(why) = word
+-                            && stale_joins()
++                            && stale_ok(why)
+                             && no_host_value(why)
+                             && self.join_brings(phi.value, |a| self.passed_on(a), |a| self.real_number(a))
+                         {
+diff --git a/crates/baremetal-shader/src/emit/mod.rs b/crates/baremetal-shader/src/emit/mod.rs
+index 0e01b57..bb0ec0b 100644
+--- a/crates/baremetal-shader/src/emit/mod.rs
++++ b/crates/baremetal-shader/src/emit/mod.rs
+@@ -778,8 +778,195 @@ fn translate_kept(container: &[u8], options: Options, keep: Option<&lower::KeptO
+         .part(FourCC::DXIL)
+         .or(c.part(FourCC::ACCC))
+         .ok_or(ShaderError::Malformed("no DXIL part"))?;
+-    let native = crate::native_programs(dxil.data)?
+-        .into_iter()
++    let programs = crate::native_programs(dxil.data)?;
++
++    let legacy_geometry =
++        programs.iter().any(|p| p.stage == HwStage::Gs)
++        && (
++            stage == Some(HwStage::Gs)
++            || stage.is_none()
++                && !programs.iter().any(|p| matches!(
++                    p.stage,
++                    HwStage::Vs | HwStage::Ps |
++                    HwStage::Cs | HwStage::Ms
++                ))
++        );
++
++    if legacy_geometry {
++        let metadata =
++            crate::gfx10::geometry::GeometryIo::from_container(container)
++            .ok_or(ShaderError::Unsupported {
++                offset: 0,
++                what: "invalid or missing legacy geometry pipeline metadata",
++            })?;
++
++        if baremetal_core::env_flag("BAREMETAL_GS_METADATA", false) {
++            eprintln!("GEOMETRY IO: {:?}", metadata);
++        }
++
++        let n = programs.iter()
++            .find(|p| p.stage == HwStage::Gs)
++            .ok_or(ShaderError::Malformed("missing geometry program"))?;
++
++        let (p, st) = crate::range::build_with_thread_counts(
++            &n.patched_code(),
++            n.wave64,
++            n.vgprs,
++            false,
++        )?;
++
++        let _ = st?;
++
++        let plan = crate::gfx10::geometry::collect_outputs(
++            &p, &metadata
++        ).map_err(|what| ShaderError::Unsupported {
++            offset: 0,
++            what,
++        })?;
++
++        let inputs = crate::gfx10::geometry::collect_inputs(
++            &p, &metadata, &plan
++        ).map_err(|what| ShaderError::Unsupported {
++            offset: 0,
++            what,
++        })?;
++
++        let linked =
++            crate::gfx10::geometry::link_geometry_signatures(
++                container, &metadata, &inputs, &plan
++            ).map_err(|what| ShaderError::Unsupported {
++                offset: 0,
++                what,
++            })?;
++
++        if baremetal_core::env_flag("BAREMETAL_GS_METADATA", false) {
++            eprintln!("GS SIGNATURE INPUT: {:?}", linked.inputs);
++            eprintln!("GS SIGNATURE OUTPUT: {:?}", linked.outputs);
++
++            eprintln!(
++                "GS SIGNATURE LINK: input={} output={}",
++                linked.input_layout_matches,
++                linked.output_layout_matches
++            );
++        }
++
++
++        if baremetal_core::env_flag("BAREMETAL_GS_METADATA", false) {
++            eprintln!(
++                "GEOMETRY INPUT PLAN: records={} slots={:?}",
++                inputs.len(),
++                inputs.iter().map(|v| v.words.len())
++                    .collect::<Vec<_>>()
++            );
++        }
++
++        if baremetal_core::env_flag("BAREMETAL_GS_METADATA", false) {
++            eprintln!(
++                "GEOMETRY OUTPUT PLAN: stride={} vertices={} primitives={} slots={:?}",
++                plan.stride_bytes,
++                plan.vertices.len(),
++                plan.primitives.len(),
++                plan.vertices.iter().map(|v| v.len()).collect::<Vec<_>>()
++            );
++        }
++
++
++        let mut order = Vec::new();
++
++        for record in &inputs {
++            let vertex =
++                crate::gfx10::geometry::geometry_vertex_index(
++                    &p, record.address
++                ).map_err(|what| ShaderError::Unsupported {
++                    offset: 0,
++                    what,
++                })?;
++
++            order.push(vertex);
++        }
++
++        let mut unique = order.clone();
++        unique.sort_unstable();
++
++        if unique != vec![0, 1, 2] {
++            return Err(ShaderError::Unsupported {
++                offset: 0,
++                what: "geometry primitive input mapping is not bijective",
++            });
++        }
++
++        eprintln!("GS VERTEX ORDER: {:?}", order);
++
++
++        let stride =
++            crate::gfx10::geometry::geometry_vertex_stride(
++                plan.stride_bytes,
++                plan.vertices.len(),
++            ).map_err(|what| ShaderError::Unsupported {
++                offset: 0,
++                what,
++            })?;
++
++        eprintln!(
++            "GS STRIDE: primitive={} bytes vertex={} DWORDs",
++            plan.stride_bytes, stride
++        );
++
++        let mut emitted = 0usize;
++
++        for (site, inst) in p.blocks[0].insts.iter().enumerate() {
++
++            if inst.name() != "s_sendmsg"
++                || !matches!(
++                    inst.fields,
++                    crate::gfx10::Fields::Sopp { imm: 34 }
++                )
++            {
++                continue;
++            }
++
++            let words =
++                crate::gfx10::geometry::geometry_output_at(
++                    &p, site, stride
++                ).map_err(|what| ShaderError::Unsupported {
++                    offset: 0,
++                    what,
++                })?;
++
++            let mut expected = plan.vertices.get(emitted)
++                .ok_or(ShaderError::Unsupported {
++                    offset: 0,
++                    what: "unexpected geometry vertex",
++                })?.clone();
++
++            expected.sort_unstable_by_key(|&(slot, _)| slot);
++
++            if words != expected {
++                return Err(ShaderError::Unsupported {
++                    offset: 0,
++                    what: "geometry output SSA mismatch",
++                });
++            }
++
++            emitted += 1;
++        }
++
++        if emitted != 3 {
++            return Err(ShaderError::Unsupported {
++                offset: 0,
++                what: "incomplete geometry output dispatch",
++            });
++        }
++
++        eprintln!("GS OUTPUT DISPATCH: 3/3 SSA EXACT");
++
++        return Err(ShaderError::Unsupported {
++            offset: 0,
++            what: "legacy geometry GPU lowering not implemented",
++        });
++    }
++
++    let native = programs.into_iter()
+         .find(|p| {
+             stage.map_or(matches!(p.stage, HwStage::Vs | HwStage::Ps | HwStage::Cs | HwStage::Ms), |want| p.stage == want)
+         })
+@@ -986,25 +1173,71 @@ fn emit_retried(
+     retry_dead_lanes(tries)
+ }
+ 
+-fn retry_dead_lanes(emit: impl Fn() -> Result<HostShader, ShaderError>) -> Result<HostShader, EmitFailure> {
++fn retry_dead_lanes(
++    emit: impl Fn() -> Result<HostShader, ShaderError>
++) -> Result<HostShader, EmitFailure> {
++    // Research only: do not activate speculative
++    // sampler semantics in production builds.
++    #[cfg(test)]
++    let experimental = lower::SAMPLER_TEST_ENABLED.get();
++    #[cfg(not(test))]
++    let experimental = false;
++
++    let sampler_retry =
++        |error: ShaderError, dead: bool| {
++            let previous_dead =
++                lower::DEAD_LANES.replace(dead);
++
++            let previous_sampler =
++                lower::SAMPLER_JOINS.replace(true);
++
++            let result = emit();
++
++            lower::SAMPLER_JOINS.set(previous_sampler);
++            lower::DEAD_LANES.set(previous_dead);
++
++            result.map_err(|later| EmitFailure {
++                unmade_mask_join:
++                    is_unmade_mask_join(&later),
++                error,
++            })
++        };
++
+     match emit() {
+-        // Refused for a descriptor dword with no host value: everything again with the
+-        // demanded-lanes proof (`lower::DEAD_LANES`), so what translated without it keeps its
+-        // output. Still refused: the earlier reason.
+-        Err(e @ ShaderError::Unsupported { what, .. }) if lower::no_host_value(what) && !lower::DEAD_LANES.get() => {
++        Err(e @ ShaderError::Unsupported { what, .. })
++            if lower::no_host_value(what)
++                && !lower::DEAD_LANES.get() =>
++        {
+             lower::DEAD_LANES.set(true);
+-            let r = emit();
++            let result = emit();
+             lower::DEAD_LANES.set(false);
+-            r.map_err(|later| EmitFailure {
+-                // Keep the first diagnostic if mesh spill proof cannot finish the translation.
+-                unmade_mask_join: is_unmade_mask_join(&later),
+-                error: e,
+-            })
++
++            match result {
++                Err(_) if experimental
++                    && lower::sampler_dword(what)
++                    && !lower::SAMPLER_JOINS.get() =>
++                {
++                    sampler_retry(e, true)
++                }
++                r => r.map_err(|later| EmitFailure {
++                    unmade_mask_join:
++                        is_unmade_mask_join(&later),
++                    error: e,
++                }),
++            }
++        }
++        Err(e @ ShaderError::Unsupported { what, .. })
++            if experimental
++                && lower::sampler_dword(what)
++                && !lower::SAMPLER_JOINS.get() =>
++        {
++            sampler_retry(e, false)
+         }
+         r => r.map_err(EmitFailure::from),
+     }
+ }
+ 
++
+ /// [`emit_retried`] without its swap retry: the fast path, lockstep, and the barrier fallbacks.
+ #[allow(clippy::too_many_arguments)]
+ fn emit_plain(
+diff --git a/crates/baremetal-shader/src/gfx10/mod.rs b/crates/baremetal-shader/src/gfx10/mod.rs
+index 22c366f..efb9353 100644
+--- a/crates/baremetal-shader/src/gfx10/mod.rs
++++ b/crates/baremetal-shader/src/gfx10/mod.rs
+@@ -772,3 +772,5 @@ mod tests {
+         }
+     }
+ }
++
++pub(crate) mod geometry;
+diff --git a/crates/baremetal-shader/src/gfx10/sp3.rs b/crates/baremetal-shader/src/gfx10/sp3.rs
+index 6f0795f..f5cd0f1 100644
+--- a/crates/baremetal-shader/src/gfx10/sp3.rs
++++ b/crates/baremetal-shader/src/gfx10/sp3.rs
+@@ -423,7 +423,7 @@ fn waitcnt(imm: u16) -> String {
+ }
+ 
+ fn sendmsg(imm: u16) -> String {
+-    let (msg, op, stream) = (imm & 0xF, imm >> 4 & 7, imm >> 8 & 3);
++    let (msg, op, stream) = super::geometry::fields(imm);
+     let msg_name = match msg {
+         2 => "MSG_GS".into(),
+         3 => "MSG_GS_DONE".into(),
+diff --git a/crates/baremetal-shader/src/structure.rs b/crates/baremetal-shader/src/structure.rs
+index 3a90da4..62b5e6b 100644
+--- a/crates/baremetal-shader/src/structure.rs
++++ b/crates/baremetal-shader/src/structure.rs
+@@ -73,6 +73,7 @@ pub struct Bools {
+     nodes: Vec<(u32, Bool, Bool)>,
+     unique: Map<(u32, Bool, Bool), Bool>,
+     memo: Map<(Bool, Bool, Bool), Bool>,
++    memo_previous: Map<(Bool, Bool, Bool), Bool>,
+     atoms: Vec<Atom>,
+     /// Reverse-postorder index of the block that defines each atom.
+     born: Vec<usize>,
+@@ -168,6 +169,7 @@ impl Bools {
+             ],
+             unique: Map::default(),
+             memo: Map::default(),
++            memo_previous: Map::default(),
+             atoms: Vec::new(),
+             born: Vec::new(),
+             ids: Map::default(),
+@@ -247,6 +249,9 @@ impl Bools {
+         if self.overflow {
+             return Bool::FALSE;
+         }
++        let g = if f == g { Bool::TRUE } else { g };
++        let h = if f == h { Bool::FALSE } else { h };
++
+         if f == Bool::TRUE || g == h {
+             return g;
+         }
+@@ -256,7 +261,21 @@ impl Bools {
+         if (g, h) == (Bool::TRUE, Bool::FALSE) {
+             return f;
+         }
+-        if let Some(&r) = self.memo.get(&(f, g, h)) {
++        // Canonicalize commutative AND and OR.
++        let (f, g, h) =
++            if h == Bool::FALSE && f.0 > g.0 {
++                (g, f, h)
++            } else if g == Bool::TRUE && f.0 > h.0 {
++                (h, g, f)
++            } else {
++                (f, g, h)
++            };
++
++        let key = (f, g, h);
++
++        if let Some(&r) = self.memo.get(&key)
++            .or_else(|| self.memo_previous.get(&key))
++        {
+             return r;
+         }
+         let top = |b: Bool| self.nodes[b.0 as usize].0;
+@@ -266,10 +285,14 @@ impl Bools {
+         let hi = self.ite(f1, g1, h1);
+         let r = self.mk(v, lo, hi);
+         if !self.overflow {
+-            if self.memo.len() >= MAX_MEMO {
++            if self.memo.len() >= MAX_MEMO / 2 {
++                std::mem::swap(
++                    &mut self.memo,
++                    &mut self.memo_previous,
++                );
+                 self.memo.clear();
+             }
+-            self.memo.insert((f, g, h), r);
++            self.memo.insert(key, r);
+         }
+         r
+     }
+@@ -5083,3 +5106,53 @@ mod tests {
+         }
+     }
+ }
++
++
++#[cfg(test)]
++mod v45_bdd_tests {
++    use super::*;
++
++    #[test]
++    fn v45_ite_exhaustive_equivalence() {
++        let mut b = Bools::new();
++        let mut functions = Vec::new();
++
++        for mask in 0u32..16 {
++            let bit = |i: u32| {
++                if mask & (1u32 << i) != 0 {
++                    Bool::TRUE
++                } else {
++                    Bool::FALSE
++                }
++            };
++            let lo = b.mk(1, bit(0), bit(2));
++            let hi = b.mk(1, bit(1), bit(3));
++            functions.push(b.mk(0, lo, hi));
++        }
++
++        for f in 0usize..16 {
++            for g in 0usize..16 {
++                for h in 0usize..16 {
++                    let actual = b.ite(
++                        functions[f],
++                        functions[g],
++                        functions[h],
++                    );
++                    let expected =
++                        ((f & g) | (!f & h)) & 15;
++
++                    assert_eq!(
++                        actual,
++                        functions[expected]
++                    );
++                }
++            }
++        }
++
++        assert!(!b.overflow);
++        assert!(
++            b.memo.len() + b.memo_previous.len()
++                <= MAX_MEMO
++        );
++    }
++}
+diff --git a/tools/macos/lift-all.sh b/tools/macos/lift-all.sh
+index 98266a6..dd78aab 100755
+--- a/tools/macos/lift-all.sh
++++ b/tools/macos/lift-all.sh
+@@ -42,7 +42,13 @@ CFLAGS=(-arch arm64 -O2 -ffp-contract=off -mcpu=apple-m1 -mllvm -disable-machine
+ log() { echo "$(date +%H:%M:%S) $*"; }
+ mkdir -p "$LIFT/rt" "$LIFT/input"
+ shopt -s nullglob
+-images=("$GAME"/*.exe "$GAME"/*.dll)
++if [[ -n "${BMVI_LIFT_EXE:-}" ]]; then
++  [[ "$BMVI_LIFT_EXE" != */* ]]
++  [[ -f "$GAME/$BMVI_LIFT_EXE" ]]
++  images=("$GAME/$BMVI_LIFT_EXE" "$GAME"/*.dll)
++else
++  images=("$GAME"/*.exe "$GAME"/*.dll)
++fi
+ (( ${#images[@]} > 0 )) || { echo "No input images in $GAME" >&2; exit 2; }
+ runtime="$ROOT/crates/baremetal-recomp/src"
+ # Match lift_input's code patches to the current launcher switches. The patched
+diff --git a/tools/macos/native-binary.sh b/tools/macos/native-binary.sh
+index ac783a5..b33ee0a 100644
+--- a/tools/macos/native-binary.sh
++++ b/tools/macos/native-binary.sh
+@@ -167,9 +167,7 @@ stage_native_bundle_locked() {
+ PLIST
+   if [[ "$name" != baremetal ]]; then
+     /usr/bin/plutil -replace CFBundleDisplayName -string "$name" "$plist.tmp" || return 1
+-    if (( ${#name} <= 15 )); then
+-      /usr/bin/plutil -replace CFBundleName -string "$name" "$plist.tmp" || return 1
+-    fi
++    /usr/bin/plutil -replace CFBundleName -string "$name" "$plist.tmp" || return 1
+   fi
+   if [[ -n "$source_icon" && ! -f "$source_icon" ]]; then
+     [[ -z "${BAREMETAL_APP_ICON+x}" ]] || echo "App icon not found: $source_icon" >&2
+diff --git a/crates/baremetal-shader/src/gfx10/geometry.rs b/crates/baremetal-shader/src/gfx10/geometry.rs
+new file mode 100644
+index 0000000..3bd7098
+--- /dev/null
++++ b/crates/baremetal-shader/src/gfx10/geometry.rs
+@@ -0,0 +1,1412 @@
++//! Legacy geometry stream semantics.
++//! One stream state per geometry invocation.
++//! Unsupported messages fail explicitly.
++
++#[derive(Debug, Clone, Copy, PartialEq, Eq)]
++pub(crate) enum Event {
++    Emit,
++    Cut,
++    EmitCut,
++    Done,
++}
++
++pub(crate) fn fields(
++    imm: u16
++) -> (u16, u16, u16) {
++    (imm & 15, (imm >> 4) & 7, (imm >> 8) & 3)
++}
++
++pub(crate) fn decode_event(
++    imm: u16
++) -> Result<Event, &'static str> {
++    let (msg, op, stream) = fields(imm);
++
++    if stream != 0 || imm & 0xFC80 != 0 {
++        return Err("unsupported geometry stream or flags");
++    }
++
++    match (msg, op) {
++        (2, 1) => Ok(Event::Cut),
++        (2, 2) => Ok(Event::Emit),
++        (2, 3) => Ok(Event::EmitCut),
++        (3, 0) => Ok(Event::Done),
++        _ => Err("unsupported geometry message"),
++    }
++}
++
++#[derive(Debug, Clone, Copy, PartialEq, Eq)]
++pub(crate) enum Topology {
++    Points,
++    LineStrip,
++    TriangleStrip,
++}
++
++#[derive(Debug, Clone, PartialEq, Eq)]
++pub(crate) enum Primitive {
++    Point(u32),
++    Line([u32; 2]),
++    Triangle([u32; 3]),
++}
++
++pub(crate) struct GeometryStream<T> {
++    topology: Topology,
++    limit: u32,
++    vertices: Vec<T>,
++    primitives: Vec<Primitive>,
++    strip: Vec<u32>,
++    done: bool,
++}
++
++impl<T> GeometryStream<T> {
++    pub(crate) fn new(
++        topology: Topology,
++        limit: u32
++    ) -> Self {
++        Self {
++            topology,
++            limit,
++            vertices: Vec::new(),
++            primitives: Vec::new(),
++            strip: Vec::new(),
++            done: false,
++        }
++    }
++
++    fn emit(&mut self, vertex: T)
++        -> Result<(), &'static str>
++    {
++        if self.vertices.len() >= self.limit as usize {
++            return Err("geometry vertex limit exceeded");
++        }
++
++        let id = self.vertices.len() as u32;
++
++        self.vertices.push(vertex);
++        self.strip.push(id);
++
++        let n = self.strip.len();
++
++        match self.topology {
++            Topology::Points => {
++                self.primitives.push(
++                    Primitive::Point(id)
++                );
++            }
++
++            Topology::LineStrip if n >= 2 => {
++                self.primitives.push(
++                    Primitive::Line([
++                        self.strip[n - 2],
++                        self.strip[n - 1],
++                    ])
++                );
++            }
++
++            Topology::TriangleStrip if n >= 3 => {
++                let a = self.strip[n - 3];
++                let b = self.strip[n - 2];
++                let c = self.strip[n - 1];
++
++                let indices = if n % 2 == 1 {
++                    [a, b, c]
++                } else {
++                    [b, a, c]
++                };
++
++                self.primitives.push(
++                    Primitive::Triangle(indices)
++                );
++            }
++
++            _ => {}
++        }
++
++        Ok(())
++    }
++
++    pub(crate) fn apply(
++        &mut self,
++        event: Event,
++        vertex: Option<T>
++    ) -> Result<(), &'static str> {
++        if self.done {
++            return Err("geometry invocation already finished");
++        }
++
++        match (event, vertex) {
++            (Event::Emit, Some(v)) => self.emit(v),
++
++            (Event::EmitCut, Some(v)) => {
++                self.emit(v)?;
++                self.strip.clear();
++                Ok(())
++            }
++
++            (Event::Cut, None) => {
++                self.strip.clear();
++                Ok(())
++            }
++
++            (Event::Done, None) => {
++                self.strip.clear();
++                self.done = true;
++                Ok(())
++            }
++
++            _ => Err("invalid geometry event payload"),
++        }
++    }
++
++    pub(crate) fn finish(
++        self
++    ) -> Result<(Vec<T>, Vec<Primitive>), &'static str> {
++        if !self.done {
++            return Err("missing geometry completion");
++        }
++
++        Ok((self.vertices, self.primitives))
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn legacy_messages() {
++        assert_eq!(decode_event(18), Ok(Event::Cut));
++        assert_eq!(decode_event(34), Ok(Event::Emit));
++        assert_eq!(decode_event(50), Ok(Event::EmitCut));
++        assert_eq!(decode_event(3), Ok(Event::Done));
++
++        assert!(decode_event(9).is_err());
++        assert!(decode_event(0x122).is_err());
++        assert!(decode_event(0x8022).is_err());
++    }
++
++    #[test]
++    fn three_vertices_one_triangle() {
++        let mut g = GeometryStream::new(
++            Topology::TriangleStrip, 3
++        );
++
++        for v in [10, 20, 30] {
++            g.apply(Event::Emit, Some(v)).unwrap();
++        }
++
++        g.apply(Event::Cut, None).unwrap();
++        g.apply(Event::Done, None).unwrap();
++
++        let (vertices, primitives) = g.finish().unwrap();
++
++        assert_eq!(vertices, vec![10, 20, 30]);
++        assert_eq!(
++            primitives,
++            vec![Primitive::Triangle([0, 1, 2])]
++        );
++    }
++
++    #[test]
++    fn strip_winding_and_cut() {
++        let mut g = GeometryStream::new(
++            Topology::TriangleStrip, 7
++        );
++
++        for v in 0..4 {
++            g.apply(Event::Emit, Some(v)).unwrap();
++        }
++
++        g.apply(Event::Cut, None).unwrap();
++
++        g.apply(Event::Emit, Some(4)).unwrap();
++        g.apply(Event::Emit, Some(5)).unwrap();
++        g.apply(Event::EmitCut, Some(6)).unwrap();
++        g.apply(Event::Done, None).unwrap();
++
++        let (_, primitives) = g.finish().unwrap();
++
++        assert_eq!(
++            primitives,
++            vec![
++                Primitive::Triangle([0, 1, 2]),
++                Primitive::Triangle([2, 1, 3]),
++                Primitive::Triangle([4, 5, 6]),
++            ]
++        );
++    }
++
++    #[test]
++    fn points_and_lines() {
++        let mut p = GeometryStream::new(
++            Topology::Points, 1
++        );
++
++        p.apply(Event::Emit, Some(8)).unwrap();
++        p.apply(Event::Done, None).unwrap();
++
++        assert_eq!(
++            p.finish().unwrap().1,
++            vec![Primitive::Point(0)]
++        );
++
++        let mut l = GeometryStream::new(
++            Topology::LineStrip, 3
++        );
++
++        for v in 0..3 {
++            l.apply(Event::Emit, Some(v)).unwrap();
++        }
++
++        l.apply(Event::Done, None).unwrap();
++
++        assert_eq!(
++            l.finish().unwrap().1,
++            vec![
++                Primitive::Line([0, 1]),
++                Primitive::Line([1, 2]),
++            ]
++        );
++    }
++
++    #[test]
++    fn fail_closed() {
++        let mut g = GeometryStream::new(
++            Topology::TriangleStrip, 1
++        );
++
++        assert!(g.apply(Event::Emit, None).is_err());
++
++        g.apply(Event::Emit, Some(1)).unwrap();
++
++        assert!(g.apply(Event::Emit, Some(2)).is_err());
++
++        g.apply(Event::Done, None).unwrap();
++
++        assert!(g.apply(Event::Cut, None).is_err());
++        assert_eq!(g.finish().unwrap().0, vec![1]);
++
++        assert!(
++            GeometryStream::<u32>::new(
++                Topology::Points, 1
++            ).finish().is_err()
++        );
++    }
++}
++
++
++/// Standard DXIL pipeline metadata.
++/// Independent of the console's LDS layout.
++#[derive(Debug, Clone, PartialEq, Eq)]
++pub(crate) struct GeometryIo {
++    pub input_primitive: u32,
++    pub output_topology: u32,
++    pub stream_mask: u32,
++    pub has_position: bool,
++    pub max_vertices: u16,
++    pub input_elements: u8,
++    pub output_elements: u8,
++    pub input_vectors: u8,
++    pub output_vectors: [u8; 4],
++}
++
++fn word(bytes: &[u8], at: usize) -> Option<u32> {
++    Some(u32::from_le_bytes(
++        bytes.get(at..at.checked_add(4)?)?
++            .try_into().ok()?
++    ))
++}
++
++impl GeometryIo {
++    pub(crate) fn from_psv(
++        bytes: &[u8]
++    ) -> Option<Self> {
++
++        let size = word(bytes, 0)? as usize;
++
++        if size < 36 || size % 4 != 0 {
++            return None;
++        }
++
++        let r = bytes.get(4..4usize.checked_add(size)?)?;
++
++        // DXIL Geometry shader kind.
++        if r[24] != 2 {
++            return None;
++        }
++
++        let max_vertices =
++            u16::from_le_bytes([r[26], r[27]]);
++
++        let stream_mask = word(r, 8)?;
++
++        if !(1..=1024).contains(&max_vertices)
++            || stream_mask == 0
++            || stream_mask & !15 != 0
++            || r[12] > 1
++        {
++            return None;
++        }
++
++        Some(Self {
++            input_primitive: word(r, 0)?,
++            output_topology: word(r, 4)?,
++            stream_mask,
++            has_position: r[12] != 0,
++            max_vertices,
++            input_elements: r[28],
++            output_elements: r[29],
++            input_vectors: r[31],
++            output_vectors: r[32..36].try_into().ok()?,
++        })
++    }
++
++    pub(crate) fn from_container(
++        bytes: &[u8]
++    ) -> Option<Self> {
++
++        if bytes.get(..4)? != b"DXBC" {
++            return None;
++        }
++
++        let size = word(bytes, 24)? as usize;
++        let bytes = bytes.get(..size)?;
++        let count = word(bytes, 28)? as usize;
++
++        let end = 32usize.checked_add(
++            count.checked_mul(4)?
++        )?;
++
++        if end > bytes.len() {
++            return None;
++        }
++
++        let mut result = None;
++
++        for i in 0..count {
++            let at = word(bytes, 32 + i * 4)? as usize;
++
++            if at < end {
++                return None;
++            }
++
++            let start = at.checked_add(8)?;
++            let tag = bytes.get(at..at.checked_add(4)?)?;
++            let len = word(bytes, at.checked_add(4)?)? as usize;
++
++            let payload = bytes.get(
++                start..start.checked_add(len)?
++            )?;
++
++            if tag == b"PSV0" {
++                if result.is_some() {
++                    return None;
++                }
++
++                result = Some(Self::from_psv(payload)?);
++            }
++        }
++
++        result
++    }
++}
++
++#[cfg(test)]
++mod metadata_tests {
++    use super::*;
++
++    fn fixture() -> Vec<u8> {
++        let mut b = vec![0u8; 40];
++
++        b[0..4].copy_from_slice(&36u32.to_le_bytes());
++        b[4..8].copy_from_slice(&3u32.to_le_bytes());
++        b[8..12].copy_from_slice(&5u32.to_le_bytes());
++        b[12..16].copy_from_slice(&1u32.to_le_bytes());
++
++        b[16] = 1;
++        b[28] = 2;
++        b[30..32].copy_from_slice(&3u16.to_le_bytes());
++
++        b[32] = 2;
++        b[33] = 5;
++        b[35] = 2;
++        b[36] = 5;
++
++        b
++    }
++
++    #[test]
++    fn reads_geometry_metadata() {
++        let g = GeometryIo::from_psv(&fixture()).unwrap();
++
++        assert_eq!(g.input_primitive, 3);
++        assert_eq!(g.output_topology, 5);
++        assert_eq!(g.stream_mask, 1);
++        assert_eq!(g.max_vertices, 3);
++        assert_eq!(g.input_elements, 2);
++        assert_eq!(g.output_elements, 5);
++        assert!(g.has_position);
++    }
++
++    #[test]
++    fn rejects_invalid_metadata() {
++        let mut b = fixture();
++
++        assert!(GeometryIo::from_psv(&b[..39]).is_none());
++
++        b[28] = 0;
++        assert!(GeometryIo::from_psv(&b).is_none());
++
++        b[28] = 2;
++        b[30] = 0;
++        assert!(GeometryIo::from_psv(&b).is_none());
++    }
++
++    #[test]
++    fn reads_psv_from_container() {
++        let psv = fixture();
++        let size = 44 + psv.len();
++
++        let mut b = vec![0u8; size];
++
++        b[..4].copy_from_slice(b"DXBC");
++        b[24..28].copy_from_slice(&(size as u32).to_le_bytes());
++        b[28..32].copy_from_slice(&1u32.to_le_bytes());
++        b[32..36].copy_from_slice(&36u32.to_le_bytes());
++        b[36..40].copy_from_slice(b"PSV0");
++        b[40..44].copy_from_slice(&(psv.len() as u32).to_le_bytes());
++        b[44..].copy_from_slice(&psv);
++
++        assert_eq!(
++            GeometryIo::from_container(&b),
++            GeometryIo::from_psv(&psv)
++        );
++
++        b[40..44].copy_from_slice(&u32::MAX.to_le_bytes());
++
++        assert!(GeometryIo::from_container(&b).is_none());
++    }
++}
++
++
++use crate::ir::{Program, Reg, Value};
++use super::{Fields, Operand};
++
++/// Preserves the original SSA outputs and execution mask.
++/// Physical LDS slots are not yet Metal semantics.
++#[derive(Debug)]
++pub(crate) struct GeometryOutputPlan {
++    pub base: Value,
++    pub exec: [Value; 2],
++    pub stride_bytes: usize,
++    pub vertices: Vec<Vec<(usize, Value)>>,
++    pub primitives: Vec<Primitive>,
++}
++
++pub(crate) fn collect_outputs(
++    p: &Program,
++    io: &GeometryIo,
++) -> Result<GeometryOutputPlan, &'static str> {
++
++    if !p.wave64
++        || p.blocks.len() != 1
++        || io.input_primitive != 3
++        || io.output_topology != 5
++        || io.stream_mask != 1
++        || io.max_vertices != 3
++        || !io.has_position
++    {
++        return Err("unsupported legacy geometry configuration");
++    }
++
++    let words = usize::from(io.output_vectors[0]) * 4;
++
++    let expected: Vec<usize> = match words {
++        20 => vec![
++            0,1,2,3,4,8,9,10,11,12,13,16,17,18
++        ],
++        16 => vec![
++            0,1,2,3,4,8,9,10,11,12,13,14
++        ],
++        _ => return Err("unsupported geometry record width"),
++    };
++
++    let block = &p.blocks[0];
++
++    if !block.phis.is_empty()
++        || block.insts.last().map(|i| i.name())
++            != Some("s_endpgm")
++    {
++        return Err("unsupported geometry control flow");
++    }
++
++    let mut stream = GeometryStream::new(
++        Topology::TriangleStrip,
++        3
++    );
++
++    let mut record =
++        std::collections::BTreeMap::<usize, Value>::new();
++
++    let mut base: Option<Value> = None;
++    let mut mask: Option<[Value; 2]> = None;
++    let mut emitted = 0usize;
++    let mut cut = false;
++    let mut done = false;
++
++    for inst in &block.insts {
++
++        let name = inst.name();
++
++        let read = |reg: Reg| {
++            inst.reads.iter()
++                .find(|r| r.0 == reg)
++                .map(|r| r.1)
++        };
++
++        if base.is_some() && inst.writes.iter().any(
++            |w| matches!(w.0, Reg::S(126) | Reg::S(127))
++        ) {
++            return Err("geometry output mask changed");
++        }
++
++        match &inst.fields {
++
++            Fields::Ds {
++                addr: Some(Operand::Vector {
++                    reg: address, dwords: 1
++                }),
++                data,
++                offset0,
++                offset1,
++                gds: false,
++                ..
++            } if name == "ds_write2_b32" => {
++
++                if emitted >= 3 || cut || done || data.len() != 2 {
++                    return Err("invalid geometry write phase");
++                }
++
++                let b = read(Reg::V(*address))
++                    .ok_or("missing geometry LDS base")?;
++
++                let m = [
++                    read(Reg::S(126)).ok_or("missing EXEC low")?,
++                    read(Reg::S(127)).ok_or("missing EXEC high")?,
++                ];
++
++                if base.is_some_and(|v| v != b)
++                    || mask.is_some_and(|v| v != m)
++                {
++                    return Err("inconsistent geometry output base");
++                }
++
++                base = Some(b);
++                mask = Some(m);
++
++                for (operand, offset) in data.iter().zip([
++                    *offset0 as usize,
++                    *offset1 as usize,
++                ]) {
++
++                    let Operand::Vector {
++                        reg, dwords: 1
++                    } = operand else {
++                        return Err("unsupported geometry store operand");
++                    };
++
++                    let slot = offset.checked_sub(emitted * words)
++                        .ok_or("geometry store before record")?;
++
++                    if slot >= words {
++                        return Err("geometry store beyond record");
++                    }
++
++                    let v = read(Reg::V(*reg))
++                        .ok_or("missing geometry output value")?;
++
++                    if record.insert(slot, v).is_some() {
++                        return Err("duplicate geometry output slot");
++                    }
++                }
++            }
++
++            Fields::Ds { .. } => {
++                if base.is_some()
++                    || !matches!(name, "ds_read_b32" | "ds_read2_b32")
++                {
++                    return Err("unsupported geometry LDS operation");
++                }
++            }
++
++            Fields::Sopp { imm }
++                if matches!(name, "s_sendmsg" | "s_sendmsghalt") =>
++            {
++                match decode_event(*imm)? {
++
++                    Event::Emit => {
++
++                        if emitted >= 3 || cut || done {
++                            return Err("unexpected geometry emit");
++                        }
++
++                        if record.keys().copied()
++                            .collect::<Vec<_>>() != expected
++                        {
++                            return Err("incomplete geometry record");
++                        }
++
++                        let vertex = std::mem::take(&mut record)
++                            .into_iter().collect::<Vec<_>>();
++
++                        stream.apply(Event::Emit, Some(vertex))?;
++
++                        emitted += 1;
++                    }
++
++                    Event::Cut if emitted == 3 && !cut && !done => {
++                        stream.apply(Event::Cut, None)?;
++                        cut = true;
++                    }
++
++                    Event::Done if cut && !done => {
++                        stream.apply(Event::Done, None)?;
++                        done = true;
++                    }
++
++                    _ => return Err("unsupported geometry event order"),
++                }
++            }
++
++            _ => {}
++        }
++    }
++
++    if emitted != 3 || !cut || !done || !record.is_empty() {
++        return Err("unfinished geometry output");
++    }
++
++    let base = base.ok_or("missing geometry output base")?;
++    let exec = mask.ok_or("missing geometry execution mask")?;
++
++    // Check that the actual SSA address definition has
++    // the expected per-invocation record stride.
++    let stride_bytes = words * 4 * 3;
++
++    let def = block.insts.iter()
++        .find(|i| i.writes.iter().any(|w| w.1 == base))
++        .ok_or("missing geometry address definition")?;
++
++    let Fields::Valu(v) = &def.fields else {
++        return Err("unsupported geometry address definition");
++    };
++
++    if def.name() != "v_mad_u32_u24"
++        || !matches!(
++            v.src.first(),
++            Some(Operand::Literal(n))
++                if *n as usize == stride_bytes
++        )
++    {
++        return Err("geometry address stride mismatch");
++    }
++
++    let (vertices, primitives) = stream.finish()?;
++
++    Ok(GeometryOutputPlan {
++        base,
++        exec,
++        stride_bytes,
++        vertices,
++        primitives,
++    })
++}
++
++
++/// Physical input record with original SSA address
++/// and byte-offset-to-value mapping.
++#[derive(Debug)]
++pub(crate) struct GeometryInputRecord {
++    pub address: Value,
++    pub words: Vec<(usize, Value)>,
++}
++
++pub(crate) fn collect_inputs(
++    p: &Program,
++    io: &GeometryIo,
++    output: &GeometryOutputPlan,
++) -> Result<Vec<GeometryInputRecord>, &'static str> {
++
++    if !p.wave64 || p.blocks.len() != 1 {
++        return Err("unsupported geometry input control flow");
++    }
++
++    let expected: &[usize] = match io.input_vectors {
++        1 => &[0, 4, 8],
++        2 => &[0, 4, 8, 16, 20],
++        _ => return Err("unsupported geometry input width"),
++    };
++
++    let mut records: Vec<GeometryInputRecord> = Vec::new();
++    let mut writing = false;
++
++    for inst in &p.blocks[0].insts {
++
++        let Fields::Ds {
++            dst,
++            addr,
++            offset0,
++            offset1,
++            gds,
++            ..
++        } = &inst.fields else {
++            continue;
++        };
++
++        if *gds {
++            return Err("geometry GDS not supported");
++        }
++
++        let name = inst.name();
++
++        if name == "ds_write2_b32" {
++            writing = true;
++            continue;
++        }
++
++        if writing {
++            return Err("geometry read after output write");
++        }
++
++        let offsets = match name {
++            "ds_read_b32" => {
++                vec![
++                    usize::from(*offset0)
++                    + 256 * usize::from(*offset1)
++                ]
++            }
++            "ds_read2_b32" => {
++                vec![
++                    usize::from(*offset0) * 4,
++                    usize::from(*offset1) * 4,
++                ]
++            }
++            _ => return Err("unsupported geometry input load"),
++        };
++
++        let Some(Operand::Vector {
++            reg: ar, dwords: 1
++        }) = addr else {
++            return Err("unsupported geometry input address");
++        };
++
++        let Some(Operand::Vector {
++            reg: dr, dwords
++        }) = dst else {
++            return Err("unsupported geometry input destination");
++        };
++
++        if usize::from(*dwords) != offsets.len() {
++            return Err("geometry load width mismatch");
++        }
++
++        let read = |reg: Reg| {
++            inst.reads.iter()
++                .find(|r| r.0 == reg)
++                .map(|r| r.1)
++        };
++
++        let address = read(Reg::V(*ar))
++            .ok_or("missing geometry input address")?;
++
++        let exec = [
++            read(Reg::S(126)).ok_or("missing input EXEC low")?,
++            read(Reg::S(127)).ok_or("missing input EXEC high")?,
++        ];
++
++        if exec != output.exec {
++            return Err("geometry input/output mask mismatch");
++        }
++
++        let index = match records.iter().position(
++            |r| r.address == address
++        ) {
++            Some(i) => i,
++            None => {
++                records.push(GeometryInputRecord {
++                    address,
++                    words: Vec::new(),
++                });
++                records.len() - 1
++            }
++        };
++
++        for (i, offset) in offsets.into_iter().enumerate() {
++
++            let reg = dr.checked_add(i as u8)
++                .ok_or("geometry register overflow")?;
++
++            let value = inst.writes.iter()
++                .find(|w| w.0 == Reg::V(reg))
++                .map(|w| w.1)
++                .ok_or("missing geometry input SSA value")?;
++
++            if records[index].words.iter().any(
++                |w| w.0 == offset
++            ) {
++                return Err("duplicate geometry input slot");
++            }
++
++            records[index].words.push((offset, value));
++        }
++    }
++
++    if records.len() != 3 {
++        return Err("geometry input primitive width mismatch");
++    }
++
++    for record in &mut records {
++
++        record.words.sort_by_key(|w| w.0);
++
++        let slots: Vec<usize> =
++            record.words.iter().map(|w| w.0).collect();
++
++        if slots.as_slice() != expected {
++            return Err("incomplete geometry input record");
++        }
++    }
++
++    Ok(records)
++}
++
++
++#[derive(Debug, Clone, PartialEq, Eq)]
++pub(crate) struct GeometrySignatureElement {
++    pub semantic: String,
++    pub index: u32,
++    pub system_value: u32,
++    pub component_type: u32,
++    pub register: u32,
++    pub mask: u8,
++    pub usage_mask: u8,
++    pub min_precision: u32,
++}
++
++fn signature_part<'a>(
++    bytes: &'a [u8],
++    wanted: &[u8; 4],
++) -> Option<&'a [u8]> {
++
++    if bytes.get(..4)? != b"DXBC" {
++        return None;
++    }
++
++    let bytes = bytes.get(..word(bytes, 24)? as usize)?;
++    let count = word(bytes, 28)? as usize;
++
++    let end = 32usize.checked_add(
++        count.checked_mul(4)?
++    )?;
++
++    if end > bytes.len() {
++        return None;
++    }
++
++    let mut result = None;
++
++    for i in 0..count {
++
++        let at = word(bytes, 32 + i * 4)? as usize;
++
++        if at < end {
++            return None;
++        }
++
++        let tag = bytes.get(at..at.checked_add(4)?)?;
++        let size = word(bytes, at.checked_add(4)?)? as usize;
++
++        let start = at.checked_add(8)?;
++
++        let part = bytes.get(
++            start..start.checked_add(size)?
++        )?;
++
++        if tag == wanted {
++            if result.is_some() {
++                return None;
++            }
++
++            result = Some(part);
++        }
++    }
++
++    result
++}
++
++fn read_geometry_signature(
++    bytes: &[u8],
++) -> Option<Vec<GeometrySignatureElement>> {
++
++    let count = word(bytes, 0)? as usize;
++    let start = word(bytes, 4)? as usize;
++
++    let end = start.checked_add(count.checked_mul(32)?)?;
++
++    if count > 128 || start < 8 || end > bytes.len() {
++        return None;
++    }
++
++    let mut result = Vec::new();
++
++    for i in 0..count {
++
++        let p = start + i * 32;
++
++        let stream = word(bytes, p)?;
++        let name = word(bytes, p + 4)? as usize;
++        let register = word(bytes, p + 20)?;
++        let mask = bytes[p + 24];
++        let usage = bytes[p + 25];
++
++        if stream != 0
++            || name < end
++            || register >= 32
++            || mask == 0
++            || mask & !15 != 0
++        {
++            return None;
++        }
++
++        let tail = bytes.get(name..)?;
++        let n = tail.iter().position(|b| *b == 0)?;
++        let semantic = std::str::from_utf8(
++            &tail[..n]
++        ).ok()?.to_owned();
++
++        if semantic.is_empty() {
++            return None;
++        }
++
++        result.push(GeometrySignatureElement {
++            semantic,
++            index: word(bytes, p + 8)?,
++            system_value: word(bytes, p + 12)?,
++            component_type: word(bytes, p + 16)?,
++            register,
++            mask,
++            usage_mask: usage,
++            min_precision: word(bytes, p + 28)?,
++        });
++    }
++
++    Some(result)
++}
++
++#[derive(Debug)]
++pub(crate) struct GeometrySignatureLink {
++    pub inputs: Vec<GeometrySignatureElement>,
++    pub outputs: Vec<GeometrySignatureElement>,
++    pub input_layout_matches: bool,
++    pub output_layout_matches: bool,
++}
++
++fn signature_slots(
++    elements: &[GeometrySignatureElement],
++    input: bool,
++    used_only: bool,
++) -> Vec<usize> {
++
++    let mut result = Vec::new();
++
++    for e in elements {
++
++        let mask = if !used_only {
++            e.mask
++        } else if input {
++            e.mask & e.usage_mask
++        } else {
++            e.mask & !e.usage_mask
++        };
++
++        for component in 0..4usize {
++
++            if mask & (1u8 << component) != 0 {
++                result.push(
++                    e.register as usize * 4 + component
++                );
++            }
++        }
++    }
++
++    result.sort_unstable();
++    result.dedup();
++    result
++}
++
++pub(crate) fn link_geometry_signatures(
++    container: &[u8],
++    io: &GeometryIo,
++    input: &[GeometryInputRecord],
++    output: &GeometryOutputPlan,
++) -> Result<GeometrySignatureLink, &'static str> {
++
++    let inputs = read_geometry_signature(
++        signature_part(container, b"ISG1")
++            .ok_or("missing geometry input signature")?
++    ).ok_or("invalid geometry input signature")?;
++
++    let outputs = read_geometry_signature(
++        signature_part(container, b"OSG1")
++            .ok_or("missing geometry output signature")?
++    ).ok_or("invalid geometry output signature")?;
++
++    if inputs.len() != usize::from(io.input_elements)
++        || outputs.len() != usize::from(io.output_elements)
++    {
++        return Err("geometry signature count mismatch");
++    }
++
++    let input_slots: Vec<usize> = input.first()
++        .ok_or("missing physical geometry inputs")?
++        .words.iter().map(|w| w.0 / 4).collect();
++
++    let output_slots: Vec<usize> = output.vertices.first()
++        .ok_or("missing physical geometry outputs")?
++        .iter().map(|w| w.0).collect();
++
++    let input_layout_matches =
++        input_slots == signature_slots(&inputs, true, false)
++        || input_slots == signature_slots(&inputs, true, true);
++
++    let output_layout_matches =
++        output_slots == signature_slots(&outputs, false, false)
++        || output_slots == signature_slots(&outputs, false, true);
++
++    Ok(GeometrySignatureLink {
++        inputs,
++        outputs,
++        input_layout_matches,
++        output_layout_matches,
++    })
++}
++
++
++/// Recover the logical input vertex from packed ES-GS offsets.
++/// Reject address forms outside the recognized RDNA2 layout.
++pub(crate) fn geometry_vertex_index(
++    p: &Program,
++    address: Value,
++) -> Result<u32, &'static str> {
++
++    if !p.wave64 || p.blocks.len() != 1 {
++        return Err("unsupported geometry input control flow");
++    }
++
++    let def = |v: Value| {
++        p.blocks[0].insts.iter().find(
++            |i| i.writes.iter().any(|&(_, w)| w == v)
++        )
++    };
++
++    let entry = |r: Reg, v: Value| {
++        p.inputs.iter().any(|&(reg, val)| reg == r && val == v)
++    };
++
++    let inst = def(address)
++        .ok_or("geometry input address has no definition")?;
++
++    let Fields::Valu(v) = &inst.fields else {
++        return Err("unsupported geometry input address");
++    };
++
++    if v.neg != 0 || v.abs != 0
++        || v.clamp || v.omod != 0
++        || v.dpp.is_some()
++    {
++        return Err("modified geometry input address");
++    }
++
++    if inst.name() == "v_and_b32" && v.sdwa.is_none() {
++
++        let [
++            Operand::Literal(mask),
++            Operand::Vector { reg, dwords: 1 }
++        ] = v.src.as_slice()
++        else {
++            return Err("unsupported geometry address mask");
++        };
++
++        if *mask != 0x3fffc {
++            return Err("unexpected geometry address mask");
++        }
++
++        let shifted = inst.reads.iter()
++            .find(|&&(r, _)| r == Reg::V(*reg))
++            .map(|&(_, value)| value)
++            .ok_or("missing geometry shifted address")?;
++
++        let shift = def(shifted)
++            .ok_or("missing geometry shift definition")?;
++
++        let Fields::Valu(s) = &shift.fields else {
++            return Err("invalid geometry address shift");
++        };
++
++        if shift.name() != "v_lshlrev_b32"
++            || s.sdwa.is_some()
++            || s.dpp.is_some()
++            || s.neg != 0
++            || s.abs != 0
++            || s.clamp
++            || s.omod != 0
++        {
++            return Err("unsupported geometry address shift");
++        }
++
++        let [
++            Operand::Const(130),
++            Operand::Vector { reg: source, dwords: 1 }
++        ] = s.src.as_slice()
++        else {
++            return Err("unsupported geometry offset source");
++        };
++
++        let value = shift.reads.iter()
++            .find(|&&(r, _)| r == Reg::V(*source))
++            .map(|&(_, value)| value)
++            .ok_or("missing packed geometry offset")?;
++
++        if !entry(Reg::V(*source), value) {
++            return Err("geometry offset is not an entry register");
++        }
++
++        return match *source {
++            0 => Ok(0),
++            1 => Ok(2),
++            _ => Err("unexpected packed geometry offset register"),
++        };
++    }
++
++    if inst.name() == "v_lshlrev_b32" {
++
++        let sw = v.sdwa.as_ref()
++            .ok_or("missing geometry high-half selection")?;
++
++        if sw.dst_sel != 6
++            || sw.dst_unused != 0
++            || sw.src_sel != [6, 5]
++            || sw.sext != 0
++        {
++            return Err("unsupported geometry SDWA selection");
++        }
++
++        let [
++            Operand::Scalar { code, dwords: 1 },
++            Operand::Vector { reg: 0, dwords: 1 }
++        ] = v.src.as_slice()
++        else {
++            return Err("unsupported geometry high-half operands");
++        };
++
++        let amount = inst.reads.iter()
++            .find(|&&(r, _)| r == Reg::S(*code))
++            .map(|&(_, value)| value)
++            .ok_or("missing geometry shift amount")?;
++
++        let amount_def = def(amount)
++            .ok_or("missing geometry shift constant")?;
++
++        if amount_def.name() != "s_mov_b32" {
++            return Err("dynamic geometry shift");
++        }
++
++        let Fields::Sop { src, .. } = &amount_def.fields else {
++            return Err("invalid geometry shift constant");
++        };
++
++        if !matches!(src.as_slice(), [Operand::Const(130)]) {
++            return Err("unexpected geometry shift constant");
++        }
++
++        let packed = inst.reads.iter()
++            .find(|&&(r, _)| r == Reg::V(0))
++            .map(|&(_, value)| value)
++            .ok_or("missing geometry vertex one")?;
++
++        if entry(Reg::V(0), packed) {
++            return Ok(1);
++        }
++    }
++
++    Err("unproven geometry vertex index")
++}
++
++
++/// Convert the complete primitive record size to DWORDs per vertex.
++pub(crate) fn geometry_vertex_stride(
++    bytes: usize,
++    vertices: usize,
++) -> Result<usize, &'static str> {
++
++    if vertices != 3 || bytes % 12 != 0 {
++        return Err("invalid geometry primitive stride");
++    }
++
++    let words = bytes / 12;
++
++    if !matches!(words, 16 | 20) {
++        return Err("unsupported geometry vertex stride");
++    }
++
++    Ok(words)
++}
++
++#[cfg(test)]
++mod v45_geometry_stride_tests {
++    use super::*;
++
++    #[test]
++    fn primitive_stride_is_not_vertex_stride() {
++        assert_eq!(geometry_vertex_stride(240, 3), Ok(20));
++        assert_eq!(geometry_vertex_stride(192, 3), Ok(16));
++        assert!(geometry_vertex_stride(240, 1).is_err());
++        assert!(geometry_vertex_stride(241, 3).is_err());
++        assert!(geometry_vertex_stride(80, 3).is_err());
++    }
++}
++
++/// Recover output SSA words for the selected geometry emit.
++pub(crate) fn geometry_output_at(
++    p: &Program,
++    site: usize,
++    stride: usize,
++) -> Result<Vec<(usize, Value)>, &'static str> {
++
++    if !p.wave64 || p.blocks.len() != 1
++        || !matches!(stride, 16 | 20)
++    {
++        return Err("unsupported geometry output layout");
++    }
++
++    let insts = &p.blocks[0].insts;
++
++    let target = insts.get(site)
++        .ok_or("missing geometry emit site")?;
++
++    if target.name() != "s_sendmsg"
++        || !matches!(target.fields, Fields::Sopp { imm: 34 })
++    {
++        return Err("not a geometry emit site");
++    }
++
++    let mut vertex = 0usize;
++    let mut words = Vec::new();
++    let mut base = None;
++    let mut exec = None;
++
++    for inst in &insts[..site] {
++
++        if inst.name() == "s_sendmsg" {
++
++            if !matches!(
++                inst.fields,
++                Fields::Sopp { imm: 34 }
++            ) {
++                return Err("unexpected geometry message");
++            }
++
++            vertex += 1;
++            words.clear();
++            continue;
++        }
++
++        if inst.name() != "ds_write2_b32" {
++            continue;
++        }
++
++        let Fields::Ds {
++            addr: Some(Operand::Vector { reg, dwords: 1 }),
++            data,
++            offset0,
++            offset1,
++            gds: false,
++            ..
++        } = &inst.fields else {
++            return Err("unsupported geometry output store");
++        };
++
++        if data.len() != 2 || vertex >= 3 {
++            return Err("invalid geometry output store");
++        }
++
++        let read = |reg: Reg| {
++            inst.reads.iter()
++                .find(|&&(r, _)| r == reg)
++                .map(|&(_, v)| v)
++        };
++
++        let address = read(Reg::V(*reg))
++            .ok_or("missing geometry output address")?;
++
++        let mask = [
++            read(Reg::S(126))
++                .ok_or("missing geometry EXEC low")?,
++            read(Reg::S(127))
++                .ok_or("missing geometry EXEC high")?,
++        ];
++
++        if base.is_some_and(|v| v != address)
++            || exec.is_some_and(|v| v != mask)
++        {
++            return Err("inconsistent geometry output ring");
++        }
++
++        base = Some(address);
++        exec = Some(mask);
++
++        for (operand, offset) in data.iter().zip([
++            usize::from(*offset0),
++            usize::from(*offset1),
++        ]) {
++
++            let Operand::Vector { reg, dwords: 1 } = operand
++            else {
++                return Err("unsupported geometry output operand");
++            };
++
++            let slot = offset.checked_sub(vertex * stride)
++                .ok_or("geometry output before vertex base")?;
++
++            if slot >= stride
++                || words.iter().any(|&(s, _)| s == slot)
++            {
++                return Err("invalid geometry output slot");
++            }
++
++            let value = read(Reg::V(*reg))
++                .ok_or("missing geometry output SSA value")?;
++
++            words.push((slot, value));
++        }
++    }
++
++    if vertex >= 3 {
++        return Err("too many geometry vertices");
++    }
++
++    let expected: &[usize] = match stride {
++        20 => &[0,1,2,3,4,8,9,10,11,12,13,16,17,18],
++        16 => &[0,1,2,3,4,8,9,10,11,12,13,14],
++        _ => return Err("invalid geometry vertex stride"),
++    };
++
++    words.sort_unstable_by_key(|&(slot, _)| slot);
++
++    if words.iter().map(|&(s, _)| s)
++        .collect::<Vec<_>>().as_slice() != expected
++    {
++        return Err("incomplete geometry output vertex");
++    }
++
++    Ok(words)
++}

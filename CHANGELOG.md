@@ -1,5 +1,9 @@
 # Changelog
 
+## v48.0 (2026-12-06)
+
+- Archive the V48.0 unified engine source delta; local ARM64 build and gameplay observed, experimental shader paths remain incomplete.
+
 ## Shader-first research checkpoint — 2026-12-06
 
 - V45–V45.1: local bounded BDD memoization, conservative uniformity analysis, 25,781 of 25,985 unique offline containers translated; 665 shader tests passed.

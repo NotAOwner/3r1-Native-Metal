@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "checkpoint": "v48.0",
+  "files": [
+    {
+      "path": "baremetal/patches/v48.0-unified-engine.patch",
+      "intended_path": "baremetal/patches/v48.0-unified-engine.patch",
+      "bytes": 107120,
+      "sha256": "6f791f6378ece96d0770832772a9e52d31c644b99a359f97d4bad469a5429e3e",
+      "license": "GPL-3.0",
+      "license_evidence": "upstream-notices/LICENSE"
+    }
+  ]
+}
