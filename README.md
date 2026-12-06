@@ -27,14 +27,24 @@ ARM64 · Metal · BareMetalVI</p>
 
 ## Latest research — shader-first checkpoint (December 6, 2026)
 
-| Local evidence | Result |
-| --- | ---: |
-| V45.1 offline shader translation | 25,781 / 25,985 (99.21%) |
-| V45.6 experimental geometry conversion and Metal loading | 195 / 195 |
-| Combined experimental catalog coverage | 25,976 / 25,985 (99.97%) |
-| V46.2b offline sampler pipeline creation | 54 / 57 |
-| V47.4.2 descriptor argument-word comparisons | 37,053,175 valid, zero differences |
-| V47.7 matched-sample frame time | 300.75 → 268.75 ms |
+<p align="center">
+  <img src="docs/assets/native-metal-progress.svg" width="900" alt="Measured Native Metal research progress on M1 Max: shader translation, geometry, sampler, regression tests and equivalent FPS">
+</p>
+
+| Area | Measured result | Remaining work |
+| --- | ---: | --- |
+| Shader translation — V45.1 | **99.21%** (25,781/25,985) | 204 refusals in reference build |
+| Combined experimental coverage | **99.97%** (25,976/25,985) | 6 barriers and 3 unclassified containers |
+| Geometry shader conversion / Metal load | **100%** (195/195) | Draw integration and GPU correctness |
+| Offline sampler recovery | **94.74%** (54/57) | 3 refusals and semantic validation of recovered targets |
+| Lane-mask graphics | **0/20** | Pipeline recovery |
+| V45.1 shader regression | **665 pass**, 0 fail, 3 ignored | Further correctness tests |
+| Descriptor batching | **37,053,175** valid comparisons, 0 differences | More scenes and GPU output validation |
+| Native ARM64 / direct Metal | Local free roam | Full compatibility and independent reproduction |
+| V47.7 performance | **3.72 / 30 FPS** equivalent (12.4% of target) | Sustained 30 FPS and controlled benchmark |
+| V45–V48 local source | Synchronization pending | Review and publish eligible patches |
+
+Percentages measure the stated individual targets, not overall port completion.
 
 Native ARM64 free roam is reported locally. Geometry draw integration, sampler semantics and lane-mask lowering remain open. The combined coverage is not production gameplay correctness. V47.7 is experimental; its 530 matched sample pairs still differ in draw counts. V48 scheduler changes are not a validated new build. Source synchronization remains pending.
 
