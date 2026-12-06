@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="735" viewBox="0 0 900 735" role="img" aria-labelledby="title desc">
+<title id="title">3r1 Native Metal — research progress</title>
+<desc id="desc">Local M1 Max results. Stable offline shader translation 99.21 percent; experimental coverage 99.97 percent; geometry conversion 195 of 195; sampler recovery 54 of 57; lane-mask recovery zero of 20; 665 shader tests passed; reciprocal median 3.72 FPS toward 30 FPS. No overall port percentage.</desc>
+<rect x="1" y="1" width="898" height="733" rx="17" fill="#0d1117" stroke="#30363d" stroke-width="2"/>
+<g font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif">
+<rect x="30" y="25" width="5" height="53" rx="2.5" fill="#2dd4bf"/>
+<text x="48" y="45" font-size="25" font-weight="700" fill="#f1f5f9">3r1 Native Metal</text>
+<text x="48" y="68" font-size="14" fill="#94a3b8">Shader-first research · M1 Max / 32 GiB UMA</text>
+<text x="864" y="43" font-size="13" font-weight="600" text-anchor="end" fill="#5eead4">V47.7.2</text>
+<text x="864" y="66" font-size="12" text-anchor="end" fill="#94a3b8">06 DEC 2026</text>
+<path d="M30 90 H870" stroke="#30363d"/>
+<text x="30" y="137" font-size="16" font-weight="600" fill="#e2e8f0">Shader translation · V45.1</text>
+<text x="30" y="158" font-size="12" fill="#94a3b8">25,781 / 25,985 · 204 refusals</text>
+<rect x="432" y="123" width="292" height="11" rx="5.5" fill="#263346"/>
+<rect x="432" y="123" width="289.71" height="11" rx="5.5" fill="#5eead4"/>
+<text x="864" y="134" text-anchor="end" font-size="17" font-weight="700" fill="#5eead4">99.21%</text>
+<text x="30" y="204" font-size="16" font-weight="600" fill="#e2e8f0">Experimental catalog coverage</text>
+<text x="30" y="225" font-size="12" fill="#94a3b8">25,976 / 25,985 · 9 remaining</text>
+<rect x="432" y="190" width="292" height="11" rx="5.5" fill="#263346"/>
+<rect x="432" y="190" width="291.90" height="11" rx="5.5" fill="#fbbf24"/>
+<text x="864" y="201" text-anchor="end" font-size="17" font-weight="700" fill="#fbbf24">99.97%</text>
+<text x="30" y="271" font-size="16" font-weight="600" fill="#e2e8f0">Geometry · conversion / Metal load</text>
+<text x="30" y="292" font-size="12" fill="#94a3b8">195 / 195 · draw integration pending</text>
+<rect x="432" y="257" width="292" height="11" rx="5.5" fill="#263346"/>
+<rect x="432" y="257" width="292.00" height="11" rx="5.5" fill="#fbbf24"/>
+<text x="864" y="268" text-anchor="end" font-size="17" font-weight="700" fill="#fbbf24">100%</text>
+<text x="30" y="338" font-size="16" font-weight="600" fill="#e2e8f0">Sampler · offline pipeline creation</text>
+<text x="30" y="359" font-size="12" fill="#94a3b8">54 / 57 · semantics not proven</text>
+<rect x="432" y="324" width="292" height="11" rx="5.5" fill="#263346"/>
+<rect x="432" y="324" width="276.63" height="11" rx="5.5" fill="#fbbf24"/>
+<text x="864" y="335" text-anchor="end" font-size="17" font-weight="700" fill="#fbbf24">94.74%</text>
+<text x="30" y="405" font-size="16" font-weight="600" fill="#e2e8f0">Lane-mask · graphics recovery</text>
+<text x="30" y="426" font-size="12" fill="#94a3b8">0 / 20 pipeline pairs</text>
+<rect x="432" y="391" width="292" height="11" rx="5.5" fill="#263346"/>
+
+<text x="864" y="402" text-anchor="end" font-size="17" font-weight="700" fill="#f87171">0%</text>
+<text x="30" y="472" font-size="16" font-weight="600" fill="#e2e8f0">Shader regression · V45.1</text>
+<text x="30" y="493" font-size="12" fill="#94a3b8">665 passed · 0 failed · 3 ignored</text>
+<rect x="432" y="458" width="292" height="11" rx="5.5" fill="#263346"/>
+<rect x="432" y="458" width="292.00" height="11" rx="5.5" fill="#5eead4"/>
+<text x="864" y="469" text-anchor="end" font-size="17" font-weight="700" fill="#5eead4">665 PASS</text>
+<text x="30" y="539" font-size="16" font-weight="600" fill="#e2e8f0">Performance · toward 30 FPS</text>
+<text x="30" y="560" font-size="12" fill="#94a3b8">268.75 ms median · reciprocal FPS only</text>
+<rect x="432" y="525" width="292" height="11" rx="5.5" fill="#263346"/>
+<rect x="432" y="525" width="36.22" height="11" rx="5.5" fill="#fbbf24"/>
+<text x="864" y="536" text-anchor="end" font-size="17" font-weight="700" fill="#fbbf24">3.72 / 30</text>
+<path d="M30 603 H870" stroke="#30363d"/>
+<text x="30" y="628" font-size="14" font-weight="600" fill="#5eead4">ARM64 free roam observed</text>
+<text x="864" y="628" font-size="14" text-anchor="end" fill="#cbd5e1">37,053,175 valid descriptor comparisons · 0 differences</text>
+<text x="30" y="653" font-size="12" fill="#94a3b8">Geometry draw integration, sampler semantics and source synchronization remain open.</text>
+<text x="30" y="673" font-size="12" fill="#94a3b8">Local evidence only · no overall port completion estimate · no sustained 30 FPS claim.</text>
+<circle cx="35" cy="703" r="4" fill="#5eead4"/><text x="47" y="707" font-size="12" fill="#94a3b8">Measured local result</text>
+<circle cx="230" cy="703" r="4" fill="#fbbf24"/><text x="242" y="707" font-size="12" fill="#94a3b8">Experimental / target</text>
+<circle cx="437" cy="703" r="4" fill="#f87171"/><text x="449" y="707" font-size="12" fill="#94a3b8">Open</text>
+</g></svg>
