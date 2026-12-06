@@ -5,7 +5,7 @@ ARM64 · Metal · BareMetalVI</p>
 
 <p align="center">
   <a href="docs/REPRODUCE.md"><img src="https://img.shields.io/badge/Platform-Apple%20Silicon-374151?style=flat-square" alt="Platform: Apple Silicon"></a>
-  <a href="docs/V45_V48_SHADER_CHECKPOINT.md"><img src="https://img.shields.io/badge/Local%20research-V47.7.2-0f766e?style=flat-square" alt="Ricerca locale: V47.7.2"></a>
+  <a href="docs/V45_V48_SHADER_CHECKPOINT.md"><img src="https://img.shields.io/badge/Local%20research-V48.0-0f766e?style=flat-square" alt="Ricerca locale: V48.0"></a>
   <a href="docs/ROADMAP.md"><img src="https://img.shields.io/badge/Status-Experimental-b45309?style=flat-square" alt="Status: Experimental"></a>
 </p>
 <p align="center">
@@ -24,10 +24,10 @@ ARM64 · Metal · BareMetalVI</p>
 >
 > Consulta la [politica di sicurezza](SECURITY.md).
 
-## Ultimo checkpoint di ricerca — priorità shader (6 dicembre 2026)
+## V48.0 — Native Metal Unified Engine (6 dicembre 2026)
 
 <p align="center">
-  <img src="docs/assets/native-metal-progress-v47.7.2.svg" width="100%" alt="Avanzamento misurato Native Metal su M1 Max: traduzione, geometry, sampler, test e FPS equivalenti">
+  <img src="docs/assets/native-metal-progress-v48.0.svg" width="100%" alt="Avanzamento misurato Native Metal su M1 Max: traduzione, geometry, sampler, test e FPS equivalenti">
 </p>
 
 | Area | Risultato misurato | Cosa manca |
@@ -37,24 +37,24 @@ ARM64 · Metal · BareMetalVI</p>
 | Geometry Shader | **100%** (195/195) | Integrazione dei draw e correttezza GPU |
 | Sampler recovery offline | **94,74%** (54/57) | 3 rifiuti e verifica semantica dei 54 recuperi |
 | Lane-mask graphics | **0/20** | Recupero delle pipeline |
-| Regressione shader V45.1 | **665 pass**, 0 fail, 3 ignorati | Ulteriori test di correttezza |
+| Regressioni V48.0 | **674 shader + 1.022 GPU**, 0 falliti | Ulteriori test di correttezza |
 | Descriptor batching | **37.053.175** confronti validi, 0 differenze | Copertura di altre scene e output GPU |
 | ARM64 nativo / Metal diretto | Free roam locale | Compatibilità completa e riproduzione indipendente |
 | Avvio, filmati e menu | Avvio fino alla storia osservato | Validazione sistematica dei filmati, menu e input |
 | Modalità storia | Controllo personaggio e free roam riportati | Campagna completa e progressione |
-| Stabilità | 0 runtime trap nelle sessioni V47 campionate | Test prolungati, crash e blocchi di altro tipo |
-| Memoria su M1 Max 32 GiB | 17,04 GB app / 13,75 GB Metal (HUD, singolo campione) | Picchi e pressione UMA sotto carichi differenti |
+| Stabilità | 0 runtime trap nella sessione V48.0 campionata | Test prolungati, crash e blocchi di altro tipo |
+| Memoria su M1 Max 32 GiB | 16,38 GB app / 13,80 GB Metal (HUD V48.0, singolo campione) | Picchi e pressione UMA sotto carichi differenti |
 | Memoria su sistemi 16 GiB | Non verificata | Test dedicati su hardware 16 GiB |
 | Scenario e streaming | Interni ed esterni osservati | Copertura delle aree e fedeltà grafica |
 | Personaggi e animazioni | Personaggio visibile e controllabile | Audit di modelli, animazioni e materiali |
 | Illuminazione, ombre ed effetti | Rendering visibile, verifica parziale | Confronti sistematici di fedeltà |
 | Audio e input | Controllo personaggio riportato | Audio e compatibilità periferiche |
-| Prestazioni V47.7 | **3,72 / 30 FPS** equivalenti (12,4% del target) | 30 FPS sostenuti; benchmark controllato |
-| Sorgenti locali V45–V48 | Sincronizzazione pendente | Revisione e pubblicazione delle patch idonee | 
+| Prestazioni V48.0 | **3,49 FPS HUD**, 269,40 ms mediani (3,71 FPS equivalenti) | 30 FPS sostenuti; benchmark controllato |
+| Sorgenti V48.0 | **[PR #6 integrata](https://github.com/fabriziodee/3r1-Native-Metal/pull/6)** | Integrazione shader V48.1 |
 
 Le percentuali misurano i singoli obiettivi indicati, non una percentuale complessiva di porting.
 
-Free roam ARM64 nativo riportato localmente. Restano aperte l'integrazione dei draw Geometry, la semantica sampler e le maschere lane. La copertura sperimentale non prova la correttezza in gameplay. I 530 campioni abbinati differiscono ancora nel numero di draw call; V47.7 è sperimentale. V48 non è una nuova build validata. La sincronizzazione dei sorgenti locali resta pendente.
+Free roam ARM64 nativo riportato localmente. Restano aperte l'integrazione dei draw Geometry, la semantica sampler e le maschere lane. La copertura sperimentale non prova la correttezza in gameplay. I 530 campioni abbinati differiscono ancora nel numero di draw call; V47.7 è sperimentale. V48.0 è una nuova build ARM64, verificata localmente in free roam; la [patch GPL-3.0 esatta](baremetal/patches/v48.0-unified-engine.patch) è pubblicata su main. La copertura del catalogo rimane quella misurata nella V45.1, non un nuovo audit V48.0.
 
 [Checkpoint tecnico completo](docs/V45_V48_SHADER_CHECKPOINT.md). La priorità torna alla correttezza degli shader; 30 FPS sostenuti non raggiunti.
 
