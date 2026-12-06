@@ -9,33 +9,9 @@ Base: 31ec834e583b49942413437665aba5c0834a07a7
 Includes the published V48.0 cumulative changes.
 Not an independently verified V48.1 build.
 
-Excluded binary fixtures must be reviewed separately.
+24 synthetic DXIL test fixtures restored with exact Git blob verification.
 
 - crates/baremetal-formats/src/bcpack-tables.bin
-- crates/baremetal-metal/tests/affine.dxil
-- crates/baremetal-metal/tests/fixtures/heap_ps.dxil
-- crates/baremetal-metal/tests/fixtures/heap_rw.dxil
-- crates/baremetal-metal/tests/fixtures/mesh_exec_ms.dxil
-- crates/baremetal-metal/tests/fixtures/mesh_fullscreen_ms.dxil
-- crates/baremetal-metal/tests/fixtures/mesh_limit_ms.dxil
-- crates/baremetal-metal/tests/fixtures/mesh_limit_ps.dxil
-- crates/baremetal-metal/tests/fixtures/mesh_over_ms.dxil
-- crates/baremetal-metal/tests/fixtures/mesh_part_ms.dxil
-- crates/baremetal-metal/tests/fixtures/mesh_part_right_ms.dxil
-- crates/baremetal-metal/tests/fixtures/mesh_ps.dxil
-- crates/baremetal-metal/tests/fixtures/mesh_solid_ps.dxil
-- crates/baremetal-metal/tests/fixtures/sample2d.dxil
-- crates/baremetal-metal/tests/fixtures/sample2d_grad.dxil
-- crates/baremetal-metal/tests/fixtures/sample2darray.dxil
-- crates/baremetal-metal/tests/fixtures/sample3d.dxil
-- crates/baremetal-metal/tests/fixtures/tex_fill.dxil
-- crates/baremetal-metal/tests/fixtures/tri_as.dxil
-- crates/baremetal-metal/tests/fixtures/tri_ms.dxil
-- crates/baremetal-metal/tests/fixtures/tri_ms_payload.dxil
-- crates/baremetal-metal/tests/fixtures/tri_ps.dxil
-- crates/baremetal-metal/tests/fixtures/tri_vs.dxil
-- crates/baremetal-metal/tests/fixtures/uint_fill.dxil
-- crates/baremetal-metal/tests/fixtures/water_minmax_fill.dxil
 
 ## Building the source snapshot
 
@@ -50,5 +26,23 @@ BAREMETAL_BCPACK_TABLES must point to an authorized
 local table file when BCPack functionality is needed.
 
 Compilation requires no game data.
-Runtime functionality and excluded fixtures require
-separate validation.
+Runtime functionality requires separate validation.
+
+## Verified source regression
+
+Apple Silicon ARM64 - 2026-12-06.
+
+- Native executable build: PASS.
+- Shader regression: 674 passed, 0 failed, 3 ignored.
+- GPU regression: 1022 passed, 0 failed, 18 ignored.
+- Total: 1696 passed, 0 failed.
+- Synthetic DXIL fixtures: 24.
+- Publication guard: PASS.
+
+The fixtures originate from BareMetalVI and are
+restricted by exact path and Git blob hash.
+
+BCPack tables remain external and are not distributed.
+
+These results do not establish gameplay compatibility
+or sustained gameplay performance.
