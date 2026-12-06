@@ -15,7 +15,7 @@ ARM64 · Metal · BareMetalVI</p>
   <a href="https://github.com/fabriziodee/3r1-Native-Metal/stargazers"><img src="https://img.shields.io/github/stars/fabriziodee/3r1-Native-Metal?style=flat-square&color=64748b" alt="GitHub stars"></a>
 </p>
 
-<p align="center"><a href="README.it.md">Italiano</a> · <a href="docs/CHECKPOINT.md">Status</a> · <a href="docs/ARCHITECTURE.md">Architecture</a> · <a href="docs/ROADMAP.md">Roadmap</a> · <a href="CONTRIBUTING.md">Contributing</a> · <a href="https://github.com/fabriziodee/3r1-Native-Metal/actions">CI</a></p>
+<p align="center"><a href="README.it.md">Italiano</a> · <a href="docs/TUTORIAL_V48.md">Tutorial</a> · <a href="docs/CHECKPOINT.md">Status</a> · <a href="docs/ARCHITECTURE.md">Architecture</a> · <a href="docs/ROADMAP.md">Roadmap</a> · <a href="CONTRIBUTING.md">Contributing</a> · <a href="https://github.com/fabriziodee/3r1-Native-Metal/actions">CI</a></p>
 <p align="center">Companion project: <a href="https://github.com/fabriziodee/3r1-MetalBridge">MetalBridge</a> · <a href="SECURITY.md">Security</a></p>
 
 > [!IMPORTANT]
@@ -58,6 +58,12 @@ Percentages measure the stated individual targets, not overall port completion.
 Native ARM64 free roam is reported locally. Geometry draw integration, sampler semantics and lane-mask lowering remain open. The combined coverage is not production gameplay correctness. V47.7 is experimental; its 530 matched sample pairs still differ in draw counts. V48.0 is a new ARM64 build with local free-roam evidence; the [exact GPL-3.0 source delta](baremetal/patches/v48.0-unified-engine.patch) is published on main. Catalog coverage remains the V45.1 measurement, not a fresh V48.0 audit.
 
 [Full shader-first checkpoint and validation boundaries](docs/V45_V48_SHADER_CHECKPOINT.md). Shader correctness is the next priority; sustained 30 FPS remains unachieved.
+
+## Tutorial — V48.0 build and testing
+
+**[Full English tutorial](docs/TUTORIAL_V48.md)** · [Guida in italiano](docs/TUTORIAL_V48.it.md)
+
+Apple Silicon requirements, exact source patch, ARM64 build, shader/GPU tests, archive verification and local testing guidance. This tutorial is not an installer and includes no game files.
 
 ## Historical evidence at a glance
 
