@@ -200,3 +200,25 @@ Your support helps fund hardware testing, performance research and continued dev
 [![Support via PayPal](https://img.shields.io/badge/Support%20via-PayPal-0070BA?style=flat-square&logo=paypal&logoColor=white)](https://paypal.me/fabri115i)
 
 All contributions are voluntary and greatly appreciated.
+
+## Native engine source
+
+The V48.0 native engine is available directly in [engine/](engine/),
+with upstream GPL-3.0 attribution.
+
+### Build on Apple Silicon
+
+    cd engine
+    rustup run 1.98.1 cargo build --locked -p baremetal
+
+### Local validation
+
+- ARM64 executable: PASS
+- Shader regression: 674 passed
+- GPU regression: 1022 passed
+- Total: 1696 passed, 0 failed, 21 ignored
+- Synthetic test fixtures: 24
+
+See [build documentation](engine/SOURCE_IMPORT.md).
+No game data is distributed.
+Gameplay and external BCPack resources require separate validation.

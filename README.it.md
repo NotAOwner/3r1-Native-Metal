@@ -171,3 +171,25 @@ Progetto indipendente, non affiliato a Rockstar Games, Apple o ai maintainer di 
 ## Recupero dei sorgenti
 
 La patch effettiva V42.5.3 è archiviata con lo SHA-256. I log locali registrano una build release riuscita e 11 test degli indirizzi passati. La verifica in gioco e il confronto prestazionale restano aperti. Il picco HUD documentato resta 5,9 FPS su M1 Max. Consulta il [manifest dei sorgenti](reports/recovered-sources.json) e la [procedura di sincronizzazione](docs/SOURCE_ARCHIVE.md).
+
+## Codice sorgente del motore nativo
+
+Il motore V48.0 e disponibile direttamente in [engine/](engine/),
+con attribuzione upstream GPL-3.0.
+
+### Compilazione su Apple Silicon
+
+    cd engine
+    rustup run 1.98.1 cargo build --locked -p baremetal
+
+### Validazione locale
+
+- Eseguibile ARM64: PASS
+- Test shader: 674 superati
+- Test GPU: 1022 superati
+- Totale: 1696 superati, 0 falliti, 21 ignorati
+- Fixture sintetiche: 24
+
+Consultare la [documentazione](engine/SOURCE_IMPORT.md).
+Nessun file di gioco distribuito.
+Gameplay e risorse BCPack richiedono validazione separata.
