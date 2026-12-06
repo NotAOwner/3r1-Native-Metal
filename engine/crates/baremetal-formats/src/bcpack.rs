@@ -121,7 +121,11 @@ impl Reader<'_> {
 impl Tables {
     /// The tables baremetal ships with.
     pub fn builtin() -> Result<Tables, Error> {
-        Tables::parse(include_bytes!("bcpack-tables.bin"))
+        let path = std::env::var_os("BAREMETAL_BCPACK_TABLES")
+            .ok_or(Error("BCPack tables not configured"))?;
+        let bytes = std::fs::read(path)
+            .map_err(|_| Error("cannot read BCPack tables"))?;
+        Tables::parse(&bytes)
     }
 
     /// Reads the table file: 128 x 9 u16 model frequencies (per bucket, the

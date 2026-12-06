@@ -36,3 +36,19 @@ Excluded binary fixtures must be reviewed separately.
 - crates/baremetal-metal/tests/fixtures/tri_vs.dxil
 - crates/baremetal-metal/tests/fixtures/uint_fill.dxil
 - crates/baremetal-metal/tests/fixtures/water_minmax_fill.dxil
+
+## Building the source snapshot
+
+Requirements: Apple Silicon, Xcode CLT and Rust 1.98.1.
+
+    cd engine
+    rustup run 1.98.1 cargo check --locked -p baremetal
+    rustup run 1.98.1 cargo build --locked -p baremetal
+
+BCPack tables are external resources.
+BAREMETAL_BCPACK_TABLES must point to an authorized
+local table file when BCPack functionality is needed.
+
+Compilation requires no game data.
+Runtime functionality and excluded fixtures require
+separate validation.
