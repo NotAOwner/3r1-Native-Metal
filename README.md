@@ -5,7 +5,7 @@ ARM64 · Metal · BareMetalVI</p>
 
 <p align="center">
   <a href="docs/REPRODUCE.md"><img src="https://img.shields.io/badge/Platform-Apple%20Silicon-374151?style=flat-square" alt="Platform: Apple Silicon"></a>
-  <a href="docs/V42_BAREMETALVI.md"><img src="https://img.shields.io/badge/Local%20checkpoint-V42.5.3-0f766e?style=flat-square" alt="Local checkpoint: V42.5.3"></a>
+  <a href="docs/V45_V48_SHADER_CHECKPOINT.md"><img src="https://img.shields.io/badge/Local%20research-V47.7.2-0f766e?style=flat-square" alt="Local research: V47.7.2"></a>
   <a href="docs/ROADMAP.md"><img src="https://img.shields.io/badge/Status-Experimental-b45309?style=flat-square" alt="Status: Experimental"></a>
   <a href="https://paypal.me/fabri115i"><img src="https://img.shields.io/badge/Support%20via-PayPal-0070BA?style=flat-square&amp;logo=paypal&amp;logoColor=white" alt="Support via PayPal"/></a>
 </p>
@@ -25,7 +25,22 @@ ARM64 · Metal · BareMetalVI</p>
 >
 > See our [Security Policy](SECURITY.md).
 
-## Evidence at a glance
+## Latest research — shader-first checkpoint (December 6, 2026)
+
+| Local evidence | Result |
+| --- | ---: |
+| V45.1 offline shader translation | 25,781 / 25,985 (99.21%) |
+| V45.6 experimental geometry conversion and Metal loading | 195 / 195 |
+| Combined experimental catalog coverage | 25,976 / 25,985 (99.97%) |
+| V46.2b offline sampler pipeline creation | 54 / 57 |
+| V47.4.2 descriptor argument-word comparisons | 37,053,175 valid, zero differences |
+| V47.7 matched-sample frame time | 300.75 → 268.75 ms |
+
+Native ARM64 free roam is reported locally. Geometry draw integration, sampler semantics and lane-mask lowering remain open. The combined coverage is not production gameplay correctness. V47.7 is experimental; its 530 matched sample pairs still differ in draw counts. V48 scheduler changes are not a validated new build. Source synchronization remains pending.
+
+[Full shader-first checkpoint and validation boundaries](docs/V45_V48_SHADER_CHECKPOINT.md). Shader correctness is the next priority; sustained 30 FPS remains unachieved.
+
+## Historical evidence at a glance
 
 | Evidence | Result |
 | --- | --- |
@@ -35,7 +50,7 @@ ARM64 · Metal · BareMetalVI</p>
 
 These results do not establish sustained 30 FPS on M1 Max or full compatibility. CI does not certify gameplay. [MetalWatch VI](https://metalwatch-vi.github.io/) is an external assessment, not a project benchmark.
 
-## Latest development — V42.5.3 (December 2, 2026)
+## Earlier development — V42.5.3 (December 2, 2026)
 
 **ARM64 AOT host running with direct Metal via upstream [BareMetalVI](https://github.com/BareMetalVI/BareMetalVI).** Local M1 Max (32 GB) free-roam rendering observed at 2.0–5.9 HUD FPS across different sessions. Peak 5.9 FPS is not sustained or a controlled speedup. Wine-free V42 is separate from the historical hybrid V41 track.
 
