@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "date": "2026-12-02",
+  "date": "2026-12-06",
   "project": "3r1 Native Metal ARM64 UMA",
   "hardware": {
     "chip": "Apple M1 Max",
@@ -8,7 +8,7 @@
   },
   "reference": "Graphics V5 (historical hybrid); BareMetalVI ARM64 AOT (V42)",
   "recovery_candidate": "V38.4.1",
-  "latest_local_checkpoint": "V42.5.3",
+  "latest_local_checkpoint": "V47.7.2",
   "evidence": "Developer-reported local terminal results; not independently reproduced",
   "free_roam_reached": true,
   "full_native_game_port": false,
@@ -65,7 +65,7 @@
     "local_repositories_found": 2,
     "heavy_files_relocated": false
   },
-  "next_gate": "V42.5.3: matched gameplay benchmark; hybrid R1 remains open separately",
+  "next_gate": "Review and synchronize eligible local source deltas; prioritize geometry draw integration, sampler semantics, lane masks and barrier correctness. V48.2 scheduler experiment paused.",
   "targets": [
     {
       "fps": 15,
@@ -80,7 +80,7 @@
       "achieved": false
     }
   ],
-  "latest_proposed_checkpoint": "V42.5.3",
+  "latest_proposed_checkpoint": "V48.2",
   "v42": {
     "upstream": "https://github.com/BareMetalVI/BareMetalVI",
     "upstream_commit": "31ec834e583b49942413437665aba5c0834a07a7",
@@ -149,5 +149,56 @@
   },
   "source_archive_index": "reports/source-archive-index.json",
   "complete_source_history_verified": false,
-  "recovered_sources": "reports/recovered-sources.json"
+  "recovered_sources": "reports/recovered-sources.json",
+  "v45_v48": {
+    "documentation": "docs/V45_V48_SHADER_CHECKPOINT.md",
+    "evidence": "Developer-reported local results, not independently reproduced",
+    "stable_runtime": "V45.1",
+    "stable_shader_catalog": {
+      "containers": 25985,
+      "translated": 25781,
+      "refused": 204,
+      "tests_passed": 665,
+      "tests_failed": 0,
+      "tests_ignored": 3
+    },
+    "geometry_experiment": {
+      "targets": 195,
+      "metal_library_loads": 195,
+      "draw_integration_verified": false
+    },
+    "combined_experimental_catalog": {
+      "translated_or_converted": 25976,
+      "containers": 25985,
+      "remaining": 9,
+      "production_integrated": false
+    },
+    "sampler_offline": {
+      "targets": 57,
+      "pipelines_created": 54,
+      "semantic_equivalence_verified": false
+    },
+    "lane_mask_offline": {
+      "pairs": 20,
+      "recovered": 0
+    },
+    "descriptor_batch_check": {
+      "submissions": 25238,
+      "compared": 37053175,
+      "differences": 0,
+      "invalidated": 4395,
+      "ordered_slots": 5777573
+    },
+    "performance_reference": "V47.4.3",
+    "experimental_profile": "V47.7",
+    "matched_samples": {
+      "pairs": 530,
+      "baseline_wall_ms": 300.75,
+      "experimental_wall_ms": 268.75,
+      "draw_count_change_percent": -7.4,
+      "controlled_benchmark": false
+    },
+    "scheduler_v48_2_validated": false,
+    "source_synchronized": false
+  }
 }
