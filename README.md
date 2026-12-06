@@ -149,3 +149,13 @@ Related project: [3r1 MetalBridge](https://github.com/fabriziodee/3r1-MetalBridg
 The repository contains historical native source snapshots, development documentation and local log-analysis tools. Five original V41 source/patch files have been copied to `main` from [research/v41-live-contract](https://github.com/fabriziodee/3r1-Native-Metal/tree/research/v41-live-contract), with identical Git blob hashes. The [applied V42.5.3 patch](baremetal/patches/v42.5.3-memory-table.patch) and the [earlier proposal](baremetal/proposals/v42.5.3-memory-table.patch) have separate provenance and hashes. The [source manifest](reports/recovered-sources.json) maps exact historical bytes to checkpoints and dependencies. Complete V0–V42 source history is not yet verified. A clone alone is not a runnable build. No game executable, extracted shader binary, proprietary runtime, keys or assets are provided. Use legally obtained inputs; retain applicable third-party notices and review redistribution rights.
 
 Independent research, not affiliated with Rockstar Games, Apple or the VIctory maintainers. Thank you to everyone following, testing and contributing.
+
+## Support Development
+
+If you appreciate our work on Metal graphics engineering, Apple Silicon optimization and open-source research, consider supporting our development.
+
+Your support helps fund hardware testing, performance research and continued development.
+
+[![Support via PayPal](https://img.shields.io/badge/Support%20via-PayPal-0070BA?style=flat-square&logo=paypal&logoColor=white)](https://paypal.me/fabri115i)
+
+All contributions are voluntary and greatly appreciated.
