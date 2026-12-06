@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1085" viewBox="0 0 900 1085" role="img" aria-labelledby="title desc">
+<title id="title">3r1 Native Metal — research progress</title>
+<desc id="desc">Local M1 Max results for shader translation, geometry, samplers, lane masks, tests, native boot, story, stability, memory, scenery, characters, lighting, audio, input, descriptors, performance and source publication. Percentages apply to measured individual targets only.</desc>
+<rect x="1" y="1" width="898" height="1083" rx="17" fill="#0d1117" stroke="#30363d" stroke-width="2"/>
+<g font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif">
+<rect x="30" y="25" width="5" height="53" rx="2.5" fill="#2dd4bf"/>
+<text x="48" y="45" font-size="25" font-weight="700" fill="#f1f5f9">3r1 Native Metal</text>
+<text x="48" y="68" font-size="14" fill="#94a3b8">Shader-first research · M1 Max / 32 GiB UMA</text>
+<text x="864" y="43" font-size="13" font-weight="600" text-anchor="end" fill="#5eead4">V48.0</text>
+<text x="864" y="66" font-size="12" text-anchor="end" fill="#94a3b8">06 DEC 2026</text>
+<path d="M30 90 H870" stroke="#30363d"/>
+<text x="30" y="112" font-size="12" font-weight="700" letter-spacing="1.5" fill="#5eead4">01 / SHADER ENGINE</text>
+<path d="M30 393 H870" stroke="#30363d"/>
+<text x="30" y="414" font-size="12" font-weight="700" letter-spacing="1.5" fill="#5eead4">02 / RUNTIME, VISUALS AND PERFORMANCE</text>
+<text x="30" y="139" font-size="16" font-weight="600" fill="#e2e8f0">Shader translation · V45.1</text>
+<text x="30" y="159" font-size="12" fill="#94a3b8">25,781 / 25,985 · 204 refusals</text>
+<rect x="470" y="125" width="208" height="11" rx="5.5" fill="#263346"/><rect x="470" y="125" width="206.37" height="11" rx="5.5" fill="#5eead4"/>
+<text x="864" y="136" text-anchor="end" font-size="15" font-weight="700" fill="#5eead4">99.21%</text>
+<text x="30" y="183" font-size="16" font-weight="600" fill="#e2e8f0">Experimental catalog coverage</text>
+<text x="30" y="203" font-size="12" fill="#94a3b8">25,976 / 25,985 · 9 remaining</text>
+<rect x="470" y="169" width="208" height="11" rx="5.5" fill="#263346"/><rect x="470" y="169" width="207.93" height="11" rx="5.5" fill="#fbbf24"/>
+<text x="864" y="180" text-anchor="end" font-size="15" font-weight="700" fill="#fbbf24">99.97%</text>
+<text x="30" y="227" font-size="16" font-weight="600" fill="#e2e8f0">Geometry · conversion / Metal load</text>
+<text x="30" y="247" font-size="12" fill="#94a3b8">195 / 195 · draw integration pending</text>
+<rect x="470" y="213" width="208" height="11" rx="5.5" fill="#263346"/><rect x="470" y="213" width="208.00" height="11" rx="5.5" fill="#fbbf24"/>
+<text x="864" y="224" text-anchor="end" font-size="15" font-weight="700" fill="#fbbf24">100%</text>
+<text x="30" y="271" font-size="16" font-weight="600" fill="#e2e8f0">Sampler · offline pipeline creation</text>
+<text x="30" y="291" font-size="12" fill="#94a3b8">54 / 57 · semantics not proven</text>
+<rect x="470" y="257" width="208" height="11" rx="5.5" fill="#263346"/><rect x="470" y="257" width="197.05" height="11" rx="5.5" fill="#fbbf24"/>
+<text x="864" y="268" text-anchor="end" font-size="15" font-weight="700" fill="#fbbf24">94.74%</text>
+<text x="30" y="315" font-size="16" font-weight="600" fill="#e2e8f0">Lane-mask · graphics recovery</text>
+<text x="30" y="335" font-size="12" fill="#94a3b8">20 targeted pairs · recovery not yet validated</text>
+<path d="M470 307 H678" stroke="#30363d" stroke-dasharray="3 5"/>
+<text x="864" y="312" text-anchor="end" font-size="15" font-weight="700" fill="#fbbf24">IN RESEARCH</text>
+<text x="30" y="359" font-size="16" font-weight="600" fill="#e2e8f0">Shader / GPU regression · V48.0</text>
+<text x="30" y="379" font-size="12" fill="#94a3b8">674 shader + 1,022 GPU tests passed · 0 failed</text>
+<path d="M470 351 H678" stroke="#30363d" stroke-dasharray="3 5"/>
+<text x="864" y="356" text-anchor="end" font-size="15" font-weight="700" fill="#5eead4">1,696 PASS</text>
+<text x="30" y="440" font-size="16" font-weight="600" fill="#e2e8f0">Boot, movies and menus</text>
+<text x="30" y="460" font-size="12" fill="#94a3b8">Boot reaches story; media and input suite not validated</text>
+<path d="M470 432 H678" stroke="#30363d" stroke-dasharray="3 5"/>
+<text x="864" y="437" text-anchor="end" font-size="15" font-weight="700" fill="#5eead4">BOOT OBSERVED</text>
+<text x="30" y="484" font-size="16" font-weight="600" fill="#e2e8f0">Native ARM64 / direct Metal</text>
+<text x="30" y="504" font-size="12" fill="#94a3b8">New V48.0 ARM64 binary · free roam observed</text>
+<path d="M470 476 H678" stroke="#30363d" stroke-dasharray="3 5"/>
+<text x="864" y="481" text-anchor="end" font-size="15" font-weight="700" fill="#5eead4">RUNNING</text>
+<text x="30" y="528" font-size="16" font-weight="600" fill="#e2e8f0">Story mode / free roam</text>
+<text x="30" y="548" font-size="12" fill="#94a3b8">Character control reported; full campaign untested</text>
+<path d="M470 520 H678" stroke="#30363d" stroke-dasharray="3 5"/>
+<text x="864" y="525" text-anchor="end" font-size="15" font-weight="700" fill="#5eead4">PLAYABLE LOCALLY</text>
+<text x="30" y="572" font-size="16" font-weight="600" fill="#e2e8f0">Stability</text>
+<text x="30" y="592" font-size="12" fill="#94a3b8">No runtime traps in sampled V48.0 session; not a soak test</text>
+<path d="M470 564 H678" stroke="#30363d" stroke-dasharray="3 5"/>
+<text x="864" y="569" text-anchor="end" font-size="15" font-weight="700" fill="#fbbf24">PARTIAL</text>
+<text x="30" y="616" font-size="16" font-weight="600" fill="#e2e8f0">Unified memory · 32 GiB</text>
+<text x="30" y="636" font-size="12" fill="#94a3b8">16.38 GB app / 13.80 GB Metal · one V48.0 HUD sample</text>
+<path d="M470 608 H678" stroke="#30363d" stroke-dasharray="3 5"/>
+<text x="864" y="613" text-anchor="end" font-size="15" font-weight="700" fill="#fbbf24">MEASURED</text>
+<text x="30" y="660" font-size="16" font-weight="600" fill="#e2e8f0">Memory · 16 GiB systems</text>
+<text x="30" y="680" font-size="12" fill="#94a3b8">No validated local 16 GiB gameplay result</text>
+<path d="M470 652 H678" stroke="#30363d" stroke-dasharray="3 5"/>
+<text x="864" y="657" text-anchor="end" font-size="15" font-weight="700" fill="#94a3b8">UNTESTED</text>
+<text x="30" y="704" font-size="16" font-weight="600" fill="#e2e8f0">World scenery / streaming</text>
+<text x="30" y="724" font-size="12" fill="#94a3b8">Interior and outdoor scenes observed; coverage incomplete</text>
+<path d="M470 696 H678" stroke="#30363d" stroke-dasharray="3 5"/>
+<text x="864" y="701" text-anchor="end" font-size="15" font-weight="700" fill="#fbbf24">VISIBLE</text>
+<text x="30" y="748" font-size="16" font-weight="600" fill="#e2e8f0">Characters / animation</text>
+<text x="30" y="768" font-size="12" fill="#94a3b8">Character rendered and controlled; fidelity not audited</text>
+<path d="M470 740 H678" stroke="#30363d" stroke-dasharray="3 5"/>
+<text x="864" y="745" text-anchor="end" font-size="15" font-weight="700" fill="#fbbf24">VISIBLE</text>
+<text x="30" y="792" font-size="16" font-weight="600" fill="#e2e8f0">Lighting / shadows / effects</text>
+<text x="30" y="812" font-size="12" fill="#94a3b8">Scene lighting visible; full visual fidelity not verified</text>
+<path d="M470 784 H678" stroke="#30363d" stroke-dasharray="3 5"/>
+<text x="864" y="789" text-anchor="end" font-size="15" font-weight="700" fill="#fbbf24">PARTIAL</text>
+<text x="30" y="836" font-size="16" font-weight="600" fill="#e2e8f0">Audio / input</text>
+<text x="30" y="856" font-size="12" fill="#94a3b8">Character control reported; audio and device matrix untested</text>
+<path d="M470 828 H678" stroke="#30363d" stroke-dasharray="3 5"/>
+<text x="864" y="833" text-anchor="end" font-size="15" font-weight="700" fill="#fbbf24">PARTIAL</text>
+<text x="30" y="880" font-size="16" font-weight="600" fill="#e2e8f0">Descriptor correctness</text>
+<text x="30" y="900" font-size="12" fill="#94a3b8">37,053,175 valid comparisons · zero differences</text>
+<path d="M470 872 H678" stroke="#30363d" stroke-dasharray="3 5"/>
+<text x="864" y="877" text-anchor="end" font-size="15" font-weight="700" fill="#5eead4">CHECK PASS</text>
+<text x="30" y="924" font-size="16" font-weight="600" fill="#e2e8f0">Performance · toward 30 FPS</text>
+<text x="30" y="944" font-size="12" fill="#94a3b8">269.40 ms median · 3.49 HUD FPS observed</text>
+<rect x="470" y="910" width="208" height="11" rx="5.5" fill="#263346"/><rect x="470" y="910" width="25.74" height="11" rx="5.5" fill="#fbbf24"/>
+<text x="864" y="921" text-anchor="end" font-size="15" font-weight="700" fill="#fbbf24">3.71 / 30</text>
+<text x="30" y="968" font-size="16" font-weight="600" fill="#e2e8f0">Public source synchronization</text>
+<text x="30" y="988" font-size="12" fill="#94a3b8">Exact V48.0 GPL-3.0 delta · PR #6 merged</text>
+<path d="M470 960 H678" stroke="#30363d" stroke-dasharray="3 5"/>
+<text x="864" y="965" text-anchor="end" font-size="15" font-weight="700" fill="#5eead4">PUBLISHED</text>
+<path d="M30 994 H870" stroke="#30363d"/>
+<text x="30" y="1015" font-size="12" fill="#94a3b8">Local evidence only · no overall port completion estimate · no sustained 30 FPS claim.</text>
+<text x="30" y="1033" font-size="12" fill="#94a3b8">Bars are measured ratios; dashed lines indicate qualitative status, not a percentage.</text>
+<circle cx="35" cy="1059" r="4" fill="#5eead4"/><text x="47" y="1063" font-size="12" fill="#94a3b8">Observed / measured</text>
+<circle cx="245" cy="1059" r="4" fill="#fbbf24"/><text x="257" y="1063" font-size="12" fill="#94a3b8">Partial / experimental</text>
+<circle cx="475" cy="1059" r="4" fill="#f87171"/><text x="487" y="1063" font-size="12" fill="#94a3b8">Open</text>
+<circle cx="585" cy="1059" r="4" fill="#94a3b8"/><text x="597" y="1063" font-size="12" fill="#94a3b8">Untested</text>
+</g></svg>
