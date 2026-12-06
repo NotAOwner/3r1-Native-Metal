@@ -1,8 +1,8 @@
 # Reproduction and development guide
 
-This repository is a research snapshot, not a standalone installer. A fresh clone cannot reproduce the latest local candidate without reviewed patches and independently obtained compatible dependencies.
+The V48.0 public engine can now be compiled from engine/ without applying patches. Start with the [V48.0 tutorial](TUTORIAL_V48.md) ([Italiano](TUTORIAL_V48.it.md)). This is not a standalone installer or a verified V48.1 build. The following legacy instructions concern the historical V31/V41 track, not the current native engine.
 
-## Requirements
+## Historical V31/V41 requirements
 
 Apple Silicon Mac, Metal-capable macOS, Xcode command-line tools and, for integration, a compatible VIctory/Wine environment with Rust Windows GNU toolchain. Reference machine: M1 Max, 32 GB UMA. Use legally obtained inputs. Keep the workspace on the internal SSD, outside cloud synchronization.
 
@@ -267,7 +267,7 @@ python3 -m unittest tests.test_verify_r1_evidence_bundle \
   tests.test_verify_r1_provenance -v
 ```
 
-## Current local integration order
+## Historical V41 local integration order
 
 1. Preserve Graphics V5 and V38.4.1 recovery candidate; record exact hashes and settings.
 2. Use the versioned V41.2 candidate and verify the actual executable, bridge and service loaded. Do not overwrite the working executable.

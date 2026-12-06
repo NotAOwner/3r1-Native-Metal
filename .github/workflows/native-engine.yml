@@ -1,0 +1,44 @@
+name: Native Engine ARM64
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native-build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    env:
+      CARGO_BUILD_JOBS: 2
+      CARGO_INCREMENTAL: 0
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify architecture
+        run: test "$(uname -m)" = arm64
+
+      - name: Publication guard
+        run: python3 tools/check_public_content.py
+
+      - name: Install Rust
+        run: rustup toolchain install 1.98.1 --profile minimal
+
+      - name: Native executable build
+        working-directory: engine
+        run: rustup run 1.98.1 cargo build --locked -p baremetal
+
+      - name: Executable validation
+        working-directory: engine
+        run: |
+          test "$(lipo -archs target/debug/baremetal)" = arm64
+          target/debug/baremetal --help
+
+      - name: Shader regression
+        working-directory: engine
+        run: rustup run 1.98.1 cargo test --locked -p baremetal-shader --lib

@@ -8,6 +8,8 @@ A new ARM64 release build passed 674 shader tests and 1,022 GPU tests, with zero
 
 The exact cumulative source delta (107,120 bytes, GPL-3.0) is archived on main via [PR #6](https://github.com/fabriziodee/3r1-Native-Metal/pull/6), with [SHA-256 manifest](../reports/sync-v48.0.json). The three PR workflows passed; those workflows check the public archive, content guard and validation tools, not full physical GPU correctness. Geometry draw integration and speculative sampler semantics remain incomplete. The V45.1 executable is preserved as fallback.
 
+The materialized source was subsequently merged in [PR #7](https://github.com/fabriziodee/3r1-Native-Metal/pull/7): [engine/](../engine/), with a separate local ARM64 build and 1,696 passing regression tests. This public source snapshot has not been independently verified in gameplay. See [source import notes](../engine/SOURCE_IMPORT.md).
+
 ## Shader translation
 
 | Scope | Result | Validation boundary |

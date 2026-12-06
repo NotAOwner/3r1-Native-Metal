@@ -8,7 +8,7 @@ Never attach proprietary game data, extracted shader binaries, copyrighted asset
 
 Keep experimental changes isolated, preserve the reference runtime, and avoid suppressing unverified dispatches. Explain fallback behavior and GPU lifetime assumptions. For performance changes, include comparable frame-time measurements and report regressions as well as improvements.
 
-The public source snapshots are historical. Exact newer local patches need review and synchronization before a runnable public distribution can be considered.
+For current development, build and test the V48.0 source in [engine/](engine/) using the [tutorial](docs/TUTORIAL_V48.md). Submit focused changes to the engine and report the exact revision and test results. Preserve upstream GPL-3.0 attribution and the fixture allowlist. Later local changes require source review and synchronization; this repository is not a playable release.
 
 ## Review checklist
 

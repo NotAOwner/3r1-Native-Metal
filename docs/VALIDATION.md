@@ -1,6 +1,19 @@
 # Validation and performance evidence
 
-## Current local evidence — December 1, 2026
+## Current public source evidence — December 6, 2026
+
+| Scope | Result | Boundary |
+| --- | --- | --- |
+| Published V48.0 source | ARM64 build and CLI PASS | Local, no game data required |
+| Shader suite | 674 passed, 3 ignored | Local regression |
+| GPU-crate suite | 1,022 passed, 18 ignored | Local regression, not full physical GPU certification |
+| Publication | 24 synthetic fixtures, 8/8 hosted public checks on PR #7 | No Game Data, Python tools and source hashes; not gameplay |
+| Independent ARM64 Rust CI | Under validation | PR #8 |
+| Public snapshot gameplay | Unverified | Original local V48.0 session is separate |
+
+[Source details](../engine/SOURCE_IMPORT.md) · [Original local shader-first evidence](V45_V48_SHADER_CHECKPOINT.md).
+
+## Historical local evidence — December 1, 2026
 
 | Checkpoint | Observation | Limitation |
 | --- | --- | --- |
@@ -13,7 +26,7 @@
 | V41 | ARM64 typed-view library compiled | No real-resource import proven |
 | V41.2 | Rust PE candidate compiled in 86 seconds, 12 warnings, original dispatch retained | Not launched or validated in gameplay |
 
-No new shader payload, game data or raw capture is published. The exact current local source is not yet synchronized. The native import and live correctness gates remain open.
+No new shader payload, game data or raw capture is published. At this historical checkpoint the exact local source was not yet synchronized. The native import and live correctness gates remain open.
 
 ### Current benchmark rule
 
@@ -62,4 +75,4 @@ The subsequent V37 expansion report found no samples passing its zero-pending-pi
 
 Keep reference settings, resolution, location, camera and warm-up consistent. Report sample count, median and percentile frame time, GPU and CPU time, draw counts, shader compilation and texture pending counts, memory pressure, visual errors and crashes. Compare an original baseline and candidate over repeated matched free-roam runs. Do not equate present counter, loading-screen FPS or individual shader latency with real gameplay FPS.
 
-Record exact version, binary hash and local build provenance without publishing private paths or game assets. The public repository does not yet include the exact newer runtime source revisions.
+Record exact version, binary hash and local build provenance without publishing private paths or game assets. The V48.0 source baseline is published; later local runtime revisions must still be reviewed and synchronized.

@@ -11,15 +11,18 @@ Not an independently verified V48.1 build.
 
 24 synthetic DXIL test fixtures restored with exact Git blob verification.
 
-- crates/baremetal-formats/src/bcpack-tables.bin
+Excluded from distribution: `crates/baremetal-formats/src/bcpack-tables.bin` (external BCPack resource).
 
 ## Building the source snapshot
 
-Requirements: Apple Silicon, Xcode CLT and Rust 1.98.1.
+Requirements: Apple Silicon, Xcode CLT and Rust 1.98.1. Run from the repository root. See the [complete tutorial](../docs/TUTORIAL_V48.md).
 
     cd engine
     rustup run 1.98.1 cargo check --locked -p baremetal
     rustup run 1.98.1 cargo build --locked -p baremetal
+    target/debug/baremetal --help
+    rustup run 1.98.1 cargo test --locked -p baremetal-shader --lib
+    rustup run 1.98.1 cargo test --locked -p baremetal-gpu --lib -- --test-threads=1
 
 BCPack tables are external resources.
 BAREMETAL_BCPACK_TABLES must point to an authorized

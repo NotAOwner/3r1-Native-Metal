@@ -14,69 +14,36 @@
 
 No game input is needed for the source archive checks or the initial host build and ordinary regression suites.
 
-## 2. Get the exact source
+## 2. Obtain the published source
 
-Run the following in a fresh local workspace outside cloud synchronization. The command stops if the destination exists; choose a fresh name consistently if necessary. The cumulative V48.0 patch is applied once to the pinned GPL-3.0 upstream, not on top of V42.5.3 or another patch.
+Clone the repository once, or update an existing clean checkout. The engine directory already contains the GPL-3.0 base and V48.0 delta; do not reapply the patch. Record the revision.
 
-```bash
-bash <<'SH'
-set -euo pipefail
+    git clone https://github.com/fabriziodee/3r1-Native-Metal.git
+    cd 3r1-Native-Metal
+    git rev-parse HEAD
 
-ROOT="$HOME/Developer/native-metal-v48-tutorial"
-test ! -e "$ROOT"
-mkdir -p "$ROOT"
+See [source provenance](../engine/SOURCE_IMPORT.md) and [archived delta](../baremetal/README.md).
 
-git clone https://github.com/fabriziodee/3r1-Native-Metal.git "$ROOT/3r1-Native-Metal"
-git clone https://github.com/BareMetalVI/BareMetalVI.git "$ROOT/BareMetalVI"
+## 3. Build and validate
 
-PATCH="$ROOT/3r1-Native-Metal/baremetal/patches/v48.0-unified-engine.patch"
-printf '%s  %s\n' \
-  '6f791f6378ece96d0770832772a9e52d31c644b99a359f97d4bad469a5429e3e' \
-  "$PATCH" | shasum -a 256 -c
+From the repository root in an ARM64 Terminal:
 
-cd "$ROOT/BareMetalVI"
-git checkout --detach 31ec834e583b49942413437665aba5c0834a07a7
-git apply --check "$PATCH"
-git apply "$PATCH"
-git diff --check
-git status --short
-SH
-```
+    test "$(uname -m)" = arm64
+    rustup toolchain install 1.98.1 --profile minimal
+    cd engine
+    rustup run 1.98.1 cargo build --locked -p baremetal
+    file target/debug/baremetal
+    lipo -archs target/debug/baremetal
+    target/debug/baremetal --help
+    rustup run 1.98.1 cargo test --locked -p baremetal-shader --lib
+    rustup run 1.98.1 cargo test --locked -p baremetal-gpu --lib -- --test-threads=1
 
-## 3. Build and validate the ARM64 host
-
-```bash
-bash <<'SH'
-set -euo pipefail
-ROOT="$HOME/Developer/native-metal-v48-tutorial"
-test "$(uname -m)" = arm64
-cd "$ROOT/BareMetalVI"
-
-rustup toolchain install 1.98.1 --profile minimal
-unset CARGO_BUILD_TARGET
-export CARGO_TARGET_DIR="$ROOT/build"
-export CARGO_BUILD_JOBS=2
-export CARGO_INCREMENTAL=0
-
-rustup run 1.98.1 cargo test --locked --release -p baremetal-shader --lib
-rustup run 1.98.1 cargo test --locked --release -p baremetal-gpu --lib -- --test-threads=1
-rustup run 1.98.1 cargo build --locked --release -p baremetal
-
-ENGINE="$CARGO_TARGET_DIR/release/baremetal"
-file "$ENGINE"
-lipo -archs "$ENGINE"
-shasum -a 256 "$ENGINE"
-"$ENGINE" --help
-"$ENGINE" run --help
-SH
-```
-
-Reference local results: **674 shader tests passed + 1,022 GPU-crate tests passed, zero failures**. Ignored tests do not count as passed. GPU-crate unit tests are not proof that every shader runs correctly on physical Metal hardware. Build hashes may differ with compiler and environment; the published patch hash must match exactly. The new executable should report ARM64.
+Published V48.0 local baseline: 674 shader and 1,022 GPU-crate tests passed, zero failed, 21 ignored. All 24 synthetic fixtures are included; GPU-crate tests do not certify gameplay. BCPack tables are not distributed: BCPack functionality requires an authorized external resource as documented in the engine.
 
 ## 4. Verify the public archive
 
 ```bash
-cd "$HOME/Developer/native-metal-v48-tutorial/3r1-Native-Metal"
+cd ..
 python3 tools/check_public_content.py
 python3 tools/sync_source_archive.py verify
 python3 -m unittest discover -s tests
@@ -86,7 +53,7 @@ These are the public source-only checks. The historical synthetic Metal validato
 
 ## 5. Optional local runtime testing
 
-A compiled host alone cannot start a title: the ARM64 AOT path requires compatible, locally generated modules for lawfully obtained, authorized inputs. Consult the [pinned upstream recompiler guide](https://github.com/BareMetalVI/BareMetalVI/blob/31ec834e583b49942413437665aba5c0834a07a7/docs/recompiler.md) and [native host guide](https://github.com/BareMetalVI/BareMetalVI/blob/31ec834e583b49942413437665aba5c0834a07a7/docs/native-host.md) for the applicable preparation and run requirements. Keep generated modules and inputs outside both Git checkouts. Do not disable system security or bypass access controls.
+A compiled host alone cannot start a title: the ARM64 AOT path requires compatible, locally generated modules for lawfully obtained, authorized inputs. Consult the [pinned upstream recompiler guide](https://github.com/BareMetalVI/BareMetalVI/blob/31ec834e583b49942413437665aba5c0834a07a7/docs/recompiler.md) and [native host guide](https://github.com/BareMetalVI/BareMetalVI/blob/31ec834e583b49942413437665aba5c0834a07a7/docs/native-host.md) for the applicable preparation and run requirements. Keep generated modules and inputs outside the Git checkout. Do not disable system security or bypass access controls.
 
 The observed V48.0 session used a Series S profile, requested 1280×720 output, upscaler 6, direct UMA reads, a 150 MiB/s texture scanner and descriptor batching. Fence-on-barrier and completion-wake experiments were disabled. This is a research reference, not a universal preset or a guarantee of playability.
 
