@@ -41,6 +41,15 @@ ARM64 · Metal · BareMetalVI</p>
 | V45.1 shader regression | **665 pass**, 0 fail, 3 ignored | Further correctness tests |
 | Descriptor batching | **37,053,175** valid comparisons, 0 differences | More scenes and GPU output validation |
 | Native ARM64 / direct Metal | Local free roam | Full compatibility and independent reproduction |
+| Boot, movies and menus | Boot reaches story locally | Systematic media, menu and input validation |
+| Story mode | Character control and free roam reported | Full campaign and progression |
+| Stability | 0 runtime traps in sampled V47 sessions | Soak testing and other crash/hang modes |
+| Memory on M1 Max 32 GiB | 17.04 GB app / 13.75 GB Metal (single HUD sample) | Peak usage and UMA pressure across workloads |
+| Memory on 16 GiB systems | Not verified | Dedicated 16 GiB hardware tests |
+| World scenery and streaming | Interior and outdoor scenes observed | Area coverage and visual fidelity |
+| Characters and animation | Character rendered and controlled | Model, animation and material fidelity audit |
+| Lighting, shadows and effects | Visible rendering, partial validation | Systematic fidelity comparisons |
+| Audio and input | Character control reported | Audio and peripheral compatibility |
 | V47.7 performance | **3.72 / 30 FPS** equivalent (12.4% of target) | Sustained 30 FPS and controlled benchmark |
 | V45–V48 local source | Synchronization pending | Review and publish eligible patches |
 
