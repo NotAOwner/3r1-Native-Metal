@@ -26,14 +26,24 @@ ARM64 · Metal · BareMetalVI</p>
 
 ## Ultimo checkpoint di ricerca — priorità shader (6 dicembre 2026)
 
-| Evidenza locale | Risultato |
-| --- | ---: |
-| V45.1 traduzione offline | 25.781 / 25.985 (99,21%) |
-| V45.6 Geometry Shader sperimentali convertiti e caricati in Metal | 195 / 195 |
-| Copertura sperimentale combinata del catalogo | 25.976 / 25.985 (99,97%) |
-| V46.2b creazione pipeline sampler offline | 54 / 57 |
-| V47.4.2 confronti parole descriptor | 37.053.175 validi, zero differenze |
-| V47.7 frame time dei campioni abbinati | 300,75 → 268,75 ms |
+<p align="center">
+  <img src="docs/assets/native-metal-progress.svg" width="900" alt="Avanzamento misurato Native Metal su M1 Max: traduzione, geometry, sampler, test e FPS equivalenti">
+</p>
+
+| Area | Risultato misurato | Cosa manca |
+| --- | ---: | --- |
+| Shader — V45.1 | **99,21%** (25.781/25.985) | 204 rifiuti nella build di riferimento |
+| Copertura sperimentale combinata | **99,97%** (25.976/25.985) | 6 barriere e 3 container non classificati |
+| Geometry Shader | **100%** (195/195) | Integrazione dei draw e correttezza GPU |
+| Sampler recovery offline | **94,74%** (54/57) | 3 rifiuti e verifica semantica dei 54 recuperi |
+| Lane-mask graphics | **0/20** | Recupero delle pipeline |
+| Regressione shader V45.1 | **665 pass**, 0 fail, 3 ignorati | Ulteriori test di correttezza |
+| Descriptor batching | **37.053.175** confronti validi, 0 differenze | Copertura di altre scene e output GPU |
+| ARM64 nativo / Metal diretto | Free roam locale | Compatibilità completa e riproduzione indipendente |
+| Prestazioni V47.7 | **3,72 / 30 FPS** equivalenti (12,4% del target) | 30 FPS sostenuti; benchmark controllato |
+| Sorgenti locali V45–V48 | Sincronizzazione pendente | Revisione e pubblicazione delle patch idonee | 
+
+Le percentuali misurano i singoli obiettivi indicati, non una percentuale complessiva di porting.
 
 Free roam ARM64 nativo riportato localmente. Restano aperte l'integrazione dei draw Geometry, la semantica sampler e le maschere lane. La copertura sperimentale non prova la correttezza in gameplay. I 530 campioni abbinati differiscono ancora nel numero di draw call; V47.7 è sperimentale. V48 non è una nuova build validata. La sincronizzazione dei sorgenti locali resta pendente.
 
