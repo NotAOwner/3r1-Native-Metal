@@ -1,6 +1,10 @@
-# Current development checkpoint — V42.5.3
+# Current research checkpoint — V47.7.2
 
-Date: 2026-12-02. See [V42 BareMetalVI ARM64 AOT checkpoint](V42_BAREMETALVI.md) for the latest evidence. V42.5.2 is the last reported gameplay candidate. The archived V42.5.3 delta passed a local release build and 11 address tests. The observed 5.9 FPS HUD peak comes from the earlier V42.5 session. The next V42 gate is a matched gameplay benchmark. The V41 hybrid gates remain open separately.
+Date: 2026-12-06. See [shader-first V45–V48 checkpoint](V45_V48_SHADER_CHECKPOINT.md) for the latest local evidence, including V45.1 stable translation coverage, V45.6 experimental geometry conversion, V46 offline sampler work and V47 gameplay profiles. V45.1 remains the preserved executable; V47.7 is an experimental configuration. V48 is not a validated new build. Source synchronization is pending. Prioritize shader correctness and reviewed source publication before further scheduler experiments.
+
+## Historical V42.5.3 checkpoint
+
+Date: 2026-12-02. See [V42 BareMetalVI ARM64 AOT checkpoint](V42_BAREMETALVI.md) for the historical V42 evidence. V42.5.2 is the last reported gameplay candidate. The archived V42.5.3 delta passed a local release build and 11 address tests. The observed 5.9 FPS HUD peak comes from the earlier V42.5 session. The next V42 gate is a matched gameplay benchmark. The V41 hybrid gates remain open separately.
 
 ## Historical V41.2 checkpoint
 
