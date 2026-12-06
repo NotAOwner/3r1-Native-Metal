@@ -40,6 +40,15 @@ ARM64 · Metal · BareMetalVI</p>
 | Regressione shader V45.1 | **665 pass**, 0 fail, 3 ignorati | Ulteriori test di correttezza |
 | Descriptor batching | **37.053.175** confronti validi, 0 differenze | Copertura di altre scene e output GPU |
 | ARM64 nativo / Metal diretto | Free roam locale | Compatibilità completa e riproduzione indipendente |
+| Avvio, filmati e menu | Avvio fino alla storia osservato | Validazione sistematica dei filmati, menu e input |
+| Modalità storia | Controllo personaggio e free roam riportati | Campagna completa e progressione |
+| Stabilità | 0 runtime trap nelle sessioni V47 campionate | Test prolungati, crash e blocchi di altro tipo |
+| Memoria su M1 Max 32 GiB | 17,04 GB app / 13,75 GB Metal (HUD, singolo campione) | Picchi e pressione UMA sotto carichi differenti |
+| Memoria su sistemi 16 GiB | Non verificata | Test dedicati su hardware 16 GiB |
+| Scenario e streaming | Interni ed esterni osservati | Copertura delle aree e fedeltà grafica |
+| Personaggi e animazioni | Personaggio visibile e controllabile | Audit di modelli, animazioni e materiali |
+| Illuminazione, ombre ed effetti | Rendering visibile, verifica parziale | Confronti sistematici di fedeltà |
+| Audio e input | Controllo personaggio riportato | Audio e compatibilità periferiche |
 | Prestazioni V47.7 | **3,72 / 30 FPS** equivalenti (12,4% del target) | 30 FPS sostenuti; benchmark controllato |
 | Sorgenti locali V45–V48 | Sincronizzazione pendente | Revisione e pubblicazione delle patch idonee | 
 
