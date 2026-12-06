@@ -1,5 +1,36 @@
 # Engineering roadmap
 
+Updated 2026-12-06 — active native ARM64 track, V48.0 source baseline.
+
+## Active delivery gates
+
+| Gate | State | Acceptance evidence |
+| --- | --- | --- |
+| Source baseline | Complete | PR #7, 733 engine files, upstream GPL provenance, 24 verified synthetic fixtures, 8/8 public checks |
+| Local build and regression | Complete for V48.0 | Mach-O ARM64 and CLI, 674 shader + 1,022 GPU-crate tests passed, zero failures, 21 ignored |
+| Independent build | In validation | ARM64 CI build, CLI and shader regression; physical GPU tests separately on a tester's Mac |
+| V48.1 source integration | Open | Review exact local changes, update public source and provenance, rerun baseline tests |
+| Geometry | Open | Draw-path integration; compare rendered output with reference on physical Metal hardware |
+| Sampler, lane masks, barriers | Open | Semantic tests, independent output comparisons, explicit unsupported-path reporting |
+| Runtime compatibility | Open | Authorized local inputs only; validate startup, input, visuals, streaming, stability; distinguish original local V48.0 from public snapshot |
+| Performance | Open | Repeated matched free-roam benchmarks on M1 Max 32 GB; 15 FPS intermediate, 30 FPS target, 60 FPS aspirational on higher-end hardware |
+
+## Performance acceptance
+
+| Target | Frame budget | Status |
+| --- | ---: | --- |
+| 15 sustained displayed FPS | 66.67 ms | Not achieved |
+| 30 sustained displayed FPS | 33.33 ms | Not achieved |
+| 60 sustained displayed FPS | 16.67 ms | Aspirational |
+
+Report frame-time median, P95/P99, 1% lows, memory pressure, scene and settings, texture/pipeline backlog and visual correctness. Use [benchmark template](BENCHMARK_TEMPLATE.md). No completion percentage or release date is inferred.
+
+See [current checkpoint](CHECKPOINT.md), [source build tutorial](TUTORIAL_V48.md) and [technical evidence](V45_V48_SHADER_CHECKPOINT.md).
+
+## Historical roadmap (V31–V42)
+
+The following gates and results are retained for provenance. They describe earlier research, not current V48.0 release readiness.
+
 ## Public validation gates — 2026-12-03
 
 - [x] Merge dev-erik's N4134 diagnostic tooling and public validation CI (PR #2).
@@ -7,7 +38,7 @@
 - [ ] Resolve the four refusal categories with synthetic semantics and convergence tests; compare the observed corpus before/after without hiding refusals.
 - [ ] Validate character-screen progression, then matched gameplay on physical hardware. Keep hosted Python/hash checks separate from GPU evidence.
 
-## Active V42 — BareMetalVI ARM64 AOT track (2026-12-02)
+## Historical V42 — BareMetalVI ARM64 AOT track (2026-12-02)
 
 [Technical checkpoint and evidence](V42_BAREMETALVI.md). This is separate from the historical V41 R1–R4 hybrid research gates below. Upstream BareMetalVI supplies the native host, HLE, AOT and Metal backend; 3r1 is evaluating and optimizing this path on M1 Max 32 GB.
 
@@ -45,7 +76,7 @@ candidate are different artifacts: this roadmap keeps their evidence separate.
 | Runtime integration | R3 — guarded replacement | Bypass only a proven eligible dispatch with fail-closed recovery | Blocked on R2 | Repeated correct outputs, writeback completion and fallback evidence |
 | Runtime integration | R4 — measured gameplay | Determine whether native work helps free-roam frame time | Blocked on R3 | Matched baseline/candidate runs, frame-time distribution, memory pressure and visual review |
 
-## Current state
+## Historical V41 state
 
 | Area | Completed | Remaining | What unblocks the next item |
 | --- | ---: | ---: | --- |
@@ -108,7 +139,7 @@ Exit condition: every admitted job has a final completion check and exact output
 
 Exit condition: a reviewer can reproduce every public claim from a command, log and sanitized report without access to game data.
 
-## Runtime integration plan
+## Historical runtime integration plan
 
 These are the remaining tasks. They are sequential: a later gate must not be
 started from synthetic evidence alone.
@@ -224,7 +255,7 @@ items only if they are relevant to the R1 target.
 
 Full gpucapture is not a prerequisite and is not scheduled for repetition. Use targeted instrumentation where it directly supports the next gate.
 
-## Acceptance targets
+## Historical acceptance targets
 
 - [ ] 15 real FPS (66.67 ms/frame).
 - [ ] 30 real FPS (33.33 ms/frame).

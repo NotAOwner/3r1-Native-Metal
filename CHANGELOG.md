@@ -2,6 +2,10 @@
 
 ## v48.0 (2026-12-06)
 
+- Merge the materialized native engine source in PR #7 (`c2a5bfa`): 733 engine files, pinned GPL-3.0 upstream and 24 hash-verified synthetic fixtures.
+- Externalize BCPack tables; no proprietary table file is distributed.
+- Validate the public source locally: ARM64 build and CLI, 674 shader and 1,022 GPU-crate tests passed, zero failures, 21 ignored; PR #7 public checks 8/8.
+- Consolidate bilingual README, source-first tutorials and active roadmap; add ARM64 build CI in PR #8 (result pending verification).
 - Archive the V48.0 unified engine source delta; local ARM64 build and gameplay observed, experimental shader paths remain incomplete.
 
 ## Shader-first research checkpoint — 2026-12-06
@@ -12,7 +16,7 @@
 - V47: native free roam, direct UMA reads, texture scanner tuning and descriptor batching; 37,053,175 valid descriptor word comparisons with zero differences.
 - V47.7: experimental fence-on-barrier profile, 530 retrospectively matched sample pairs with observed median frame time 300.75 → 268.75 ms; not a controlled identical-scene benchmark.
 - V48 scheduler research paused; no validated new build. Shader correctness and eligible source synchronization are the next gates.
-- Public update is documentation and aggregate evidence only; no new local source delta, binary or extracted shader data is claimed to be published. See [checkpoint](docs/V45_V48_SHADER_CHECKPOINT.md).
+- At the time of this earlier checkpoint, the update was documentation and aggregate evidence only. The V48.0 delta and materialized source were subsequently published in PRs #6 and #7; no game binary or extracted shader data is distributed. See [checkpoint](docs/V45_V48_SHADER_CHECKPOINT.md).
 
 ## Public validation and independent reproduction — 2026-12-03
 

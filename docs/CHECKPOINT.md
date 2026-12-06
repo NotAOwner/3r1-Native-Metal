@@ -2,6 +2,12 @@
 
 Date: 2026-12-06. See [shader-first V45–V48 checkpoint](V45_V48_SHADER_CHECKPOINT.md) for the latest local evidence, including V45.1 stable translation coverage, V45.6 experimental geometry conversion, V46 offline sampler work and V47 gameplay profiles. V48.0 is a new locally built ARM64 executable with observed free roam. V45.1 remains a fallback; V47.7 is an experimental configuration. The exact [V48.0 source delta](../baremetal/patches/v48.0-unified-engine.patch) is merged on main via [PR #6](https://github.com/fabriziodee/3r1-Native-Metal/pull/6). Local regression totals: 674 shader and 1,022 GPU tests passed, zero failures. Prioritize geometry draw integration, sampler semantics and lane-mask correctness before further scheduler experiments.
 
+## Public V48.0 source baseline
+
+PR #7 merged on 2026-12-06 (commit `c2a5bfa`): [engine source](../engine/), 733 files including 24 synthetic fixtures. A separate local build from the published source produced an ARM64 executable and passed 674 shader and 1,022 GPU-crate tests, zero failures, 21 ignored. Eight hosted public checks passed; the new independent Rust CI is under validation. This is not a gameplay test of the public snapshot. BCPack tables are external and V48.1 has not been synchronized.
+
+Next: [active roadmap](ROADMAP.md) and [tester tutorial](TUTORIAL_V48.md).
+
 ## Historical V42.5.3 checkpoint
 
 Date: 2026-12-02. See [V42 BareMetalVI ARM64 AOT checkpoint](V42_BAREMETALVI.md) for the historical V42 evidence. V42.5.2 is the last reported gameplay candidate. The archived V42.5.3 delta passed a local release build and 11 address tests. The observed 5.9 FPS HUD peak comes from the earlier V42.5 session. The next V42 gate is a matched gameplay benchmark. The V41 hybrid gates remain open separately.
@@ -25,7 +31,7 @@ Date: 2026-12-01. Reference: M1 Max / 32 GB UMA, Graphics V5, recovery candidate
 - Native execution or byte-exact output for the new buffer target; sustained frame-rate improvement.
 - Exact latest local source synchronization to GitHub.
 
-## Next gate — V41.3
+## Historical next gate — V41.3
 
 Launch the isolated candidate using a versioned copy of the reference launcher; confirm the intended executable is loaded. Collect the bounded N412 TARGET, N412 SLOT and N412 CBV markers in free roam. Resolve host view layout and ownership before any native replacement. A shadow lookup is not proof of actual host slot contents. A pointer is not a persistent resource identifier. Preserve original dispatch and do not add unsynchronized payload access.
 

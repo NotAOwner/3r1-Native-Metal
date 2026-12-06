@@ -7,15 +7,18 @@ README.md / README.it.md
 CHANGELOG.md
 CONTRIBUTING.md
 docs/             architecture, roadmap, validation, reproduction
+engine/           materialized V48.0 engine, Rust crates, Metal backend and tests
+baremetal/        pinned upstream deltas and provenance
+archive/          historical archive index
 native/           historical experimental source snapshots
 reports/          sanitized evidence and source manifest
 tools/            offline marker inspection
 tests/            synthetic tool tests
-.github/          contribution templates
+.github/          contribution templates, funding and CI workflows
 upstream-notices/ third-party notices
 ```
 
-Existing versioned source paths are retained to avoid breaking references and provenance. The public tree is deliberately smaller than the local workspace.
+Existing versioned source paths are retained to avoid breaking references and provenance. The public tree is deliberately smaller than the local workspace. The active V48.0 source builds directly from engine/; the archived patch is retained for provenance, not required for compilation.
 
 ## Local Project Master
 

@@ -16,6 +16,8 @@ patches. See the [GPL text](../upstream-notices/LICENSE).
 - [Technical checkpoint](../docs/V42_BAREMETALVI.md) records build and test
   evidence and prior performance observations.
 
-In a clean checkout of the pinned upstream, use `git apply --check` with the
+For normal V48.0 builds, use [engine/](../engine/) and the [source-first tutorial](../docs/TUTORIAL_V48.md). Do not apply the cumulative patch again to that tree.
+
+For historical patch reconstruction only: in a clean checkout of the pinned upstream, use `git apply --check` with the
 actual patch, then apply it and run the address tests serially under Rust 1.98.1.
 This host-only memory-table change can be tested using synthetic inputs.
