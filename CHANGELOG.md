@@ -1,5 +1,15 @@
 # Changelog
 
+## Shader-first research checkpoint — 2026-12-06
+
+- V45–V45.1: local bounded BDD memoization, conservative uniformity analysis, 25,781 of 25,985 unique offline containers translated; 665 shader tests passed.
+- V45.6: all 195 geometry targets converted and loaded on Metal in an isolated experiment; draw integration remains open.
+- V46: 54 of 57 runtime-derived compute targets made offline with experimental sampler recovery; semantic equivalence unproven. Lane-mask recovery remains open.
+- V47: native free roam, direct UMA reads, texture scanner tuning and descriptor batching; 37,053,175 valid descriptor word comparisons with zero differences.
+- V47.7: experimental fence-on-barrier profile, 530 retrospectively matched sample pairs with observed median frame time 300.75 → 268.75 ms; not a controlled identical-scene benchmark.
+- V48 scheduler research paused; no validated new build. Shader correctness and eligible source synchronization are the next gates.
+- Public update is documentation and aggregate evidence only; no new local source delta, binary or extracted shader data is claimed to be published. See [checkpoint](docs/V45_V48_SHADER_CHECKPOINT.md).
+
 ## Public validation and independent reproduction — 2026-12-03
 
 - Merge dev-erik's PR #2: separate N4134 refusal diagnostics, reject mixed N412/N4134 inputs, add hosted Python validation on macOS and Ubuntu.
