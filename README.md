@@ -28,7 +28,7 @@ ARM64 · Metal · BareMetalVI</p>
 ## Latest research — shader-first checkpoint (December 6, 2026)
 
 <p align="center">
-  <img src="docs/assets/native-metal-progress.svg" width="900" alt="Measured Native Metal research progress on M1 Max: shader translation, geometry, sampler, regression tests and equivalent FPS">
+  <img src="docs/assets/native-metal-progress-v47.7.2.svg" width="100%" alt="Measured Native Metal research progress on M1 Max: shader translation, geometry, sampler, regression tests and equivalent FPS">
 </p>
 
 | Area | Measured result | Remaining work |
