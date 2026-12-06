@@ -5,7 +5,7 @@ ARM64 · Metal · BareMetalVI</p>
 
 <p align="center">
   <a href="docs/REPRODUCE.md"><img src="https://img.shields.io/badge/Platform-Apple%20Silicon-374151?style=flat-square" alt="Platform: Apple Silicon"></a>
-  <a href="docs/V42_BAREMETALVI.md"><img src="https://img.shields.io/badge/Local%20checkpoint-V42.5.3-0f766e?style=flat-square" alt="Local checkpoint: V42.5.3"></a>
+  <a href="docs/V45_V48_SHADER_CHECKPOINT.md"><img src="https://img.shields.io/badge/Local%20research-V47.7.2-0f766e?style=flat-square" alt="Ricerca locale: V47.7.2"></a>
   <a href="docs/ROADMAP.md"><img src="https://img.shields.io/badge/Status-Experimental-b45309?style=flat-square" alt="Status: Experimental"></a>
 </p>
 <p align="center">
@@ -24,7 +24,22 @@ ARM64 · Metal · BareMetalVI</p>
 >
 > Consulta la [politica di sicurezza](SECURITY.md).
 
-## Risultati in breve
+## Ultimo checkpoint di ricerca — priorità shader (6 dicembre 2026)
+
+| Evidenza locale | Risultato |
+| --- | ---: |
+| V45.1 traduzione offline | 25.781 / 25.985 (99,21%) |
+| V45.6 Geometry Shader sperimentali convertiti e caricati in Metal | 195 / 195 |
+| Copertura sperimentale combinata del catalogo | 25.976 / 25.985 (99,97%) |
+| V46.2b creazione pipeline sampler offline | 54 / 57 |
+| V47.4.2 confronti parole descriptor | 37.053.175 validi, zero differenze |
+| V47.7 frame time dei campioni abbinati | 300,75 → 268,75 ms |
+
+Free roam ARM64 nativo riportato localmente. Restano aperte l'integrazione dei draw Geometry, la semantica sampler e le maschere lane. La copertura sperimentale non prova la correttezza in gameplay. I 530 campioni abbinati differiscono ancora nel numero di draw call; V47.7 è sperimentale. V48 non è una nuova build validata. La sincronizzazione dei sorgenti locali resta pendente.
+
+[Checkpoint tecnico completo](docs/V45_V48_SHADER_CHECKPOINT.md). La priorità torna alla correttezza degli shader; 30 FPS sostenuti non raggiunti.
+
+## Risultati storici in breve
 
 | Evidenza | Risultato |
 | --- | --- |
