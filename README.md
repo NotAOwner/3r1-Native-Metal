@@ -7,6 +7,7 @@ ARM64 · Metal · BareMetalVI</p>
   <a href="docs/REPRODUCE.md"><img src="https://img.shields.io/badge/Platform-Apple%20Silicon-374151?style=flat-square" alt="Platform: Apple Silicon"></a>
   <a href="docs/V42_BAREMETALVI.md"><img src="https://img.shields.io/badge/Local%20checkpoint-V42.5.3-0f766e?style=flat-square" alt="Local checkpoint: V42.5.3"></a>
   <a href="docs/ROADMAP.md"><img src="https://img.shields.io/badge/Status-Experimental-b45309?style=flat-square" alt="Status: Experimental"></a>
+  <a href="https://paypal.me/fabri115i"><img src="https://img.shields.io/badge/Support%20via-PayPal-0070BA?style=flat-square&amp;logo=paypal&amp;logoColor=white" alt="Support via PayPal"/></a>
 </p>
 <p align="center">
   <a href="https://github.com/fabriziodee/3r1-Native-Metal/actions/workflows/source-archive.yml"><img src="https://github.com/fabriziodee/3r1-Native-Metal/actions/workflows/source-archive.yml/badge.svg?branch=main" alt="Source archive checks"></a>
