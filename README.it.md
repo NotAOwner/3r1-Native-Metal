@@ -27,7 +27,7 @@ ARM64 · Metal · BareMetalVI</p>
 ## V48.0 — Native Metal Unified Engine (6 dicembre 2026)
 
 <p align="center">
-  <img src="docs/assets/native-metal-progress-v48.0.svg" width="100%" alt="Avanzamento misurato Native Metal su M1 Max: traduzione, geometry, sampler, test e FPS equivalenti">
+  <img src="docs/assets/native-metal-progress-v48.0-r1.svg" width="100%" alt="Avanzamento misurato Native Metal su M1 Max: traduzione, geometry, sampler, test e FPS equivalenti">
 </p>
 
 | Area | Risultato misurato | Cosa manca |
@@ -36,7 +36,7 @@ ARM64 · Metal · BareMetalVI</p>
 | Copertura sperimentale combinata | **99,97%** (25.976/25.985) | 6 barriere e 3 container non classificati |
 | Geometry Shader | **100%** (195/195) | Integrazione dei draw e correttezza GPU |
 | Sampler recovery offline | **94,74%** (54/57) | 3 rifiuti e verifica semantica dei 54 recuperi |
-| Lane-mask graphics | **0/20** | Recupero delle pipeline |
+| Lane-mask graphics | **In ricerca** | 20 coppie di pipeline identificate; nessuna ancora recuperata |
 | Regressioni V48.0 | **674 shader + 1.022 GPU**, 0 falliti | Ulteriori test di correttezza |
 | Descriptor batching | **37.053.175** confronti validi, 0 differenze | Copertura di altre scene e output GPU |
 | ARM64 nativo / Metal diretto | Free roam locale | Compatibilità completa e riproduzione indipendente |
