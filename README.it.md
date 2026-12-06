@@ -27,7 +27,7 @@ ARM64 · Metal · BareMetalVI</p>
 ## Ultimo checkpoint di ricerca — priorità shader (6 dicembre 2026)
 
 <p align="center">
-  <img src="docs/assets/native-metal-progress.svg" width="900" alt="Avanzamento misurato Native Metal su M1 Max: traduzione, geometry, sampler, test e FPS equivalenti">
+  <img src="docs/assets/native-metal-progress-v47.7.2.svg" width="100%" alt="Avanzamento misurato Native Metal su M1 Max: traduzione, geometry, sampler, test e FPS equivalenti">
 </p>
 
 | Area | Risultato misurato | Cosa manca |
