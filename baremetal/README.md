@@ -1,10 +1,11 @@
-# BareMetalVI track — V42
+# BareMetalVI track — V48.0
 
 Upstream [BareMetalVI](https://github.com/BareMetalVI/BareMetalVI/tree/31ec834e583b49942413437665aba5c0834a07a7)
 supplies the native host, HLE, shader translator and AOT path.
 Revision `31ec834e583b49942413437665aba5c0834a07a7` is the GPL-3.0 base for the
 patches. See the [GPL text](../upstream-notices/LICENSE).
 
+- [V48.0 unified engine source delta](patches/v48.0-unified-engine.patch) supersedes the earlier checkpoint as a cumulative patch against the same pinned upstream. Do not stack it on V42.5.3. 107,120 bytes; SHA-256 `6f791f6378ece96d0770832772a9e52d31c644b99a359f97d4bad469a5429e3e`. See [archive manifest](../reports/sync-v48.0.json) and [PR #6](https://github.com/fabriziodee/3r1-Native-Metal/pull/6). Local ARM64 build and free roam observed; geometry draw integration and sampler semantics remain open.
 - [Actual V42.5.3 patch](patches/v42.5.3-memory-table.patch) was recovered from
   the local checkpoint dated 2026-12-02 and matches the working Git diff
   byte for byte. It is 5,537 bytes. SHA-256:
