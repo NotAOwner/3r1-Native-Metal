@@ -2,6 +2,12 @@
 
 Date: 2026-12-06. Developer-reported local evidence on Apple M1 Max (32 GiB UMA), native ARM64 AOT host and direct Metal via BareMetalVI. This is a research status report, not a public runnable release or independent GPU certification.
 
+## V48.0 unified engine — merged source checkpoint
+
+A new ARM64 release build passed 674 shader tests and 1,022 GPU tests, with zero failures. Local free roam was observed at 3.49 Metal HUD FPS in one screenshot, with 16.38 GB application memory and 13.80 GB Metal memory. The last 120 heavy samples reported a median wall time of 269.40 ms; this is not a controlled speedup or sustained presentation rate. No runtime traps were reported in the sampled session. The earlier V45.1 catalog counts are retained until a fresh catalog scan is performed.
+
+The exact cumulative source delta (107,120 bytes, GPL-3.0) is archived on main via [PR #6](https://github.com/fabriziodee/3r1-Native-Metal/pull/6), with [SHA-256 manifest](../reports/sync-v48.0.json). The three PR workflows passed; those workflows check the public archive, content guard and validation tools, not full physical GPU correctness. Geometry draw integration and speculative sampler semantics remain incomplete. The V45.1 executable is preserved as fallback.
+
 ## Shader translation
 
 | Scope | Result | Validation boundary |
@@ -39,7 +45,7 @@ V47.7 additionally experiments with fence-on-barrier scheduling. In a retrospect
 
 The observed median frame-time reduction is 10.64%; draw counts still differ by 7.4%. This is not a controlled identical-scene benchmark or causal speedup. Reciprocal median times correspond to 3.33 and 3.72 FPS, not measured sustained presentation rates. No sustained 5, 15 or 30 FPS claim. V47.7 is experimental; absence of explicit barriers alone does not establish independence.
 
-V48 is profiling and scheduler research, not a new compiled runtime. The proposed completion-wake configuration V48.2 has not been validated. Further scheduler experimentation is paused to prioritize shaders.
+The earlier V48 scheduler profiling was configuration-only. The later V48.0 unified-engine build is distinct and compiled. The proposed completion-wake experiment remains unvalidated. Further scheduler experimentation is paused to prioritize shaders.
 
 ## Publication boundary and next gates
 
@@ -48,4 +54,4 @@ V48 is profiling and scheduler research, not a new compiled runtime. The propose
 - Prioritize geometry draw integration, sampler data semantics, lane-mask lowering, the six barrier refusals and three unclassified containers; verify actual GPU outputs and gameplay.
 - Resume controlled performance profiling after shader correctness; 30 FPS on M1 Max remains a research target.
 
-This documentation does not assert that the V45–V48 local source delta is synchronized or that CI has validated these results. No game files, extracted shader containers, proprietary binaries, keys, saves, caches or raw dumps are included. Historical source archives remain unchanged. See [security policy](../SECURITY.md).
+The V48.0 cumulative source delta is synchronized; temporary research probes and complete historical source coverage are not implied. CI does not certify local gameplay results. No game files, extracted shader containers, proprietary binaries, keys, saves, caches or raw dumps are included. Historical source archives remain unchanged. See [security policy](../SECURITY.md).
