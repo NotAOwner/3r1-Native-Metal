@@ -8,13 +8,13 @@
   },
   "reference": "Graphics V5 (historical hybrid); BareMetalVI ARM64 AOT (V42)",
   "recovery_candidate": "V38.4.1",
-  "latest_local_checkpoint": "V47.7.2",
+  "latest_local_checkpoint": "V48.0",
   "evidence": "Developer-reported local terminal results; not independently reproduced",
   "free_roam_reached": true,
   "full_native_game_port": false,
   "continuous_native_backend_verified": false,
   "end_to_end_zero_copy_verified": false,
-  "latest_local_sources_synced": false,
+  "latest_local_sources_synced": true,
   "fps_gain_verified": false,
   "diagnostic_baseline": {
     "version": "V38.4.1",
@@ -65,7 +65,7 @@
     "local_repositories_found": 2,
     "heavy_files_relocated": false
   },
-  "next_gate": "Review and synchronize eligible local source deltas; prioritize geometry draw integration, sampler semantics, lane masks and barrier correctness. V48.2 scheduler experiment paused.",
+  "next_gate": "V48.1: sampler semantics, geometry draw integration, lane-mask and barrier correctness; preserve V48.0 and V45.1 fallback.",
   "targets": [
     {
       "fps": 15,
@@ -80,7 +80,7 @@
       "achieved": false
     }
   ],
-  "latest_proposed_checkpoint": "V48.2",
+  "latest_proposed_checkpoint": "V48.1",
   "v42": {
     "upstream": "https://github.com/BareMetalVI/BareMetalVI",
     "upstream_commit": "31ec834e583b49942413437665aba5c0834a07a7",
@@ -153,7 +153,7 @@
   "v45_v48": {
     "documentation": "docs/V45_V48_SHADER_CHECKPOINT.md",
     "evidence": "Developer-reported local results, not independently reproduced",
-    "stable_runtime": "V45.1",
+    "stable_runtime": "V48.0",
     "stable_shader_catalog": {
       "containers": 25985,
       "translated": 25781,
@@ -199,6 +199,28 @@
       "controlled_benchmark": false
     },
     "scheduler_v48_2_validated": false,
-    "source_synchronized": false
+    "source_synchronized": true,
+    "source_sync_scope": "Exact persistent V48.0 cumulative delta; temporary probes and historical completeness excluded."
+  },
+  "v48_0": {
+    "source_path": "baremetal/patches/v48.0-unified-engine.patch",
+    "source_sha256": "6f791f6378ece96d0770832772a9e52d31c644b99a359f97d4bad469a5429e3e",
+    "source_bytes": 107120,
+    "merged_pr": 6,
+    "merge_commit": "bae8fcb4736f7e87cb1f439ad664ba9e2106f8d1",
+    "pr_workflows_passed": 3,
+    "local_arm64_release_build_passed": true,
+    "local_free_roam_observed": true,
+    "shader_tests_passed": 674,
+    "gpu_tests_passed": 1022,
+    "tests_failed": 0,
+    "hud_fps_sample": 3.49,
+    "app_memory_gb_sample": 16.38,
+    "metal_memory_gb_sample": 13.8,
+    "heavy_sample_median_wall_ms": 269.4,
+    "controlled_benchmark": false,
+    "geometry_draw_integration_verified": false,
+    "sampler_semantic_equivalence_verified": false,
+    "fallback": "V45.1"
   }
 }
