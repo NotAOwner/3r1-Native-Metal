@@ -14,7 +14,7 @@ ARM64 · Metal · BareMetalVI</p>
   <a href="https://github.com/fabriziodee/3r1-Native-Metal/stargazers"><img src="https://img.shields.io/github/stars/fabriziodee/3r1-Native-Metal?style=flat-square&color=64748b" alt="GitHub stars"></a>
 </p>
 
-<p align="center"><a href="README.md">English</a> · <a href="docs/CHECKPOINT.md">Stato</a> · <a href="docs/ARCHITECTURE.md">Architettura</a> · <a href="docs/ROADMAP.md">Roadmap</a> · <a href="CONTRIBUTING.md">Contribuire</a> · <a href="https://github.com/fabriziodee/3r1-Native-Metal/actions">CI</a></p>
+<p align="center"><a href="README.md">English</a> · <a href="docs/TUTORIAL_V48.it.md">Tutorial</a> · <a href="docs/CHECKPOINT.md">Stato</a> · <a href="docs/ARCHITECTURE.md">Architettura</a> · <a href="docs/ROADMAP.md">Roadmap</a> · <a href="CONTRIBUTING.md">Contribuire</a> · <a href="https://github.com/fabriziodee/3r1-Native-Metal/actions">CI</a></p>
 <p align="center">Progetto complementare: <a href="https://github.com/fabriziodee/3r1-MetalBridge">MetalBridge</a> · <a href="SECURITY.md">Sicurezza</a></p>
 
 > [!IMPORTANT]
@@ -57,6 +57,12 @@ Le percentuali misurano i singoli obiettivi indicati, non una percentuale comple
 Free roam ARM64 nativo riportato localmente. Restano aperte l'integrazione dei draw Geometry, la semantica sampler e le maschere lane. La copertura sperimentale non prova la correttezza in gameplay. I 530 campioni abbinati differiscono ancora nel numero di draw call; V47.7 è sperimentale. V48.0 è una nuova build ARM64, verificata localmente in free roam; la [patch GPL-3.0 esatta](baremetal/patches/v48.0-unified-engine.patch) è pubblicata su main. La copertura del catalogo rimane quella misurata nella V45.1, non un nuovo audit V48.0.
 
 [Checkpoint tecnico completo](docs/V45_V48_SHADER_CHECKPOINT.md). La priorità torna alla correttezza degli shader; 30 FPS sostenuti non raggiunti.
+
+## Tutorial — compilazione e test V48.0
+
+**[Guida completa in italiano](docs/TUTORIAL_V48.it.md)** · [English tutorial](docs/TUTORIAL_V48.md)
+
+Requisiti Apple Silicon, recupero della patch esatta, compilazione ARM64, test shader/GPU, verifica dell'archivio e indicazioni per le prove locali. Il tutorial non è un installer e non include file del gioco.
 
 ## Risultati storici in breve
 
